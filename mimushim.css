@@ -602,3 +602,14 @@ body.menu-open{overflow:hidden}
 .video-toggle .i-play{display:none}
 .video-toggle.is-paused .i-play{display:block}
 .video-toggle.is-paused .i-pause{display:none}
+
+/* סרטון הפתיחה: מסגרת לגובה (2:3) כדי שיראו את יענקי בכיסא הגלגלים */
+.hero-media{width:min(360px,78vw);aspect-ratio:2/3}
+.hero-photo{inset:3% 5%;border-radius:36px;border-width:7px}
+.hero-blob{border-radius:46% 54% 50% 50% / 38% 40% 60% 62%;transform:rotate(-8deg) translate(-6%,2%) scale(1.04,.92)}
+.video-toggle{top:5%;inset-inline-end:9%}
+.tag-1{top:6%;inset-inline-start:-10%}
+.tag-2{bottom:46%;inset-inline-end:-12%}
+.tag-3{bottom:-1%;inset-inline-start:-2%}
+@media (min-width:1000px){ .hero-media{width:min(390px,100%)} }
+@media (max-width:420px){ .tag-1{inset-inline-start:-4%} .tag-2{inset-inline-end:-4%} }
