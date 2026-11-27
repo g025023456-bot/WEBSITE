@@ -177,7 +177,7 @@ def build_teaser(weeks):
       </a>''' for it, aid in items)
     return f'''<!--updates-teaser:start-->
 <!-- ============== מה חדש (נבנה אוטומטית מ-updates/updates.json) ============== -->
-<section class="section" id="news">
+<section class="section" id="news" data-label="מה חדש בזכויות">
   <div class="wrap">
     <div class="section-head reveal">
       <span class="eyebrow">עדכון שבועי · {he_date(weeks[0]['week'])}</span>

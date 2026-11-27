@@ -523,3 +523,47 @@ body.menu-open{overflow:hidden}
   .jr-step .step{opacity:1;transform:none}
   .reveal .title em::after{transform:none}
 }
+
+/* ============================================================
+   בן הלוויה: המשפחה הולכת לאורך כל הדף (mimushim-companion.js)
+   ============================================================ */
+.cmp{position:fixed;z-index:980;pointer-events:none;--p:0;transition:opacity .35s}
+.cmp.cmp-hide,body.menu-open .cmp{opacity:0}
+.cmp.cmp-hide .cmp-dot{pointer-events:none}
+.cmp-fill{position:absolute;background:var(--yellow);border-radius:999px}
+.cmp-dot{position:absolute;padding:0;border-radius:50%;background:#fff;border:3px solid #D9CCEB;cursor:pointer;transition:background .3s,border-color .3s,transform .3s}
+.cmp-dot.on{background:var(--yellow);border-color:var(--yellow)}
+.cmp.arrived .cmp-dot:last-of-type{background:var(--coral);border-color:var(--coral)}
+.cmp-tip{position:absolute;white-space:nowrap;background:var(--purple);color:#fff;font-family:var(--font-body);font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 8px 20px rgb(36 22 58 / .25)}
+.cmp-fam{position:absolute;width:30px;height:38px}
+.cmp-fam svg{width:100%;height:100%;display:block;overflow:visible}
+.cmp-fig{transform-box:fill-box;transform-origin:bottom center}
+.cmp-fig rect,.cmp-fig circle{stroke:#fff;stroke-width:3;paint-order:stroke}
+.cmp.walking .cmp-fig{animation:jrbob .34s ease-in-out infinite alternate}
+.cmp.walking .cmp-fig:nth-child(3){animation-delay:.11s}
+.cmp.walking .cmp-fig:nth-child(4){animation-delay:.22s}
+.cmp.arrived:not(.walking) .cmp-fam{animation:cmphop 1.6s ease-in-out infinite}
+@keyframes cmphop{0%,70%,100%{transform:var(--fam-base) translateY(0)}80%{transform:var(--fam-base) translateY(-8px)}90%{transform:var(--fam-base) translateY(0)}}
+
+/* טלפון וטאבלט: פס קטן בתחתית, מימין לשמאל */
+.cmp{left:92px;right:92px;bottom:18px;height:40px;background:rgb(255 255 255 / .92);border-radius:999px;box-shadow:0 8px 24px rgb(36 22 58 / .18);border:1px solid var(--line)}
+.cmp-track{position:absolute;right:20px;left:20px;bottom:11px;height:4px;background:repeating-linear-gradient(to left,#D9CCEB 0 4px,transparent 4px 10px);border-radius:999px}
+.cmp-fill{top:0;bottom:0;right:0;width:calc(var(--p) * 100%)}
+.cmp-dot{width:10px;height:10px;border-width:2px;bottom:8px;right:calc(20px + var(--at, 0) * (100% - 40px));transform:translateX(50%);pointer-events:none}
+.cmp-tip{display:none}
+.cmp-fam{--fam-base:translateX(50%);bottom:12px;right:calc(20px + var(--p) * (100% - 40px));transform:var(--fam-base);width:22px;height:28px}
+
+/* מחשב רחב: מסלול אנכי בצד שמאל, עם נקודות לחיצות */
+@media (min-width:1300px){
+  .cmp{left:26px;right:auto;top:118px;bottom:48px;width:40px;height:auto;background:none;border:0;box-shadow:none;border-radius:0}
+  .cmp-track{left:50%;right:auto;top:0;bottom:0;width:4px;height:auto;transform:translateX(-50%);background:repeating-linear-gradient(to bottom,#D9CCEB 0 4px,transparent 4px 11px)}
+  .cmp-fill{left:0;right:0;top:0;bottom:auto;width:auto;height:calc(var(--p) * 100%)}
+  .cmp-dot{width:16px;height:16px;border-width:3px;left:50%;right:auto;bottom:auto;top:calc(var(--at, 0) * 100%);transform:translate(-50%,-50%);pointer-events:auto}
+  .cmp-dot:hover,.cmp-dot:focus-visible{transform:translate(-50%,-50%) scale(1.25)}
+  .cmp-tip{display:block;left:26px;top:50%;transform:translateY(-50%)}
+  .cmp-dot:hover .cmp-tip,.cmp-dot:focus-visible .cmp-tip{opacity:1}
+  .cmp-fam{--fam-base:translate(-50%,-100%);left:50%;right:auto;bottom:auto;top:calc(var(--p) * 100%);width:34px;height:44px}
+}
+@media (prefers-reduced-motion:reduce){ .cmp-fam,.cmp-fig{animation:none!important} }
+/* מקום בתחתית הדף, כדי שהפס של בן הלוויה לא יסתיר את הקישורים המשפטיים */
+@media (max-width:1299px){ .footer{padding-bottom:96px} }
