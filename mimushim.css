@@ -523,3 +523,52 @@ body.menu-open{overflow:hidden}
   .jr-step .step{opacity:1;transform:none}
   .reveal .title em::after{transform:none}
 }
+
+/* ============================================================
+   "הילד מהלוגו" רץ בין הדברים בדף (mimushim-kid.js)
+   ============================================================ */
+.kid-wrap{position:fixed;left:0;top:0;z-index:970;width:62px;height:84px;pointer-events:none;transition:opacity .3s;will-change:transform}
+.kid-wrap.kid-hide{opacity:0}
+.kid-flip{width:100%;height:100%;transition:transform .15s}
+.kid{width:100%;height:100%;display:block;overflow:visible}
+.kid .k-shadow{fill:#24163A;opacity:.18}
+.kid .k-torso{fill:#1CA6A6;stroke:#fff;stroke-width:2.5;paint-order:stroke}
+.kid .k-face{fill:#EA6A4C;stroke:#fff;stroke-width:2.5;paint-order:stroke}
+.kid .k-leg,.kid .k-arm{stroke:#3F1F66;stroke-width:6;stroke-linecap:round;fill:none}
+.kid .k-arm{stroke-width:5}
+.kid .k-arm-b,.kid .k-leg-b{stroke:#562E8C}
+.kid .k-eye{fill:#24163A;transform-box:fill-box;transform-origin:center;animation:kBlink 4.2s infinite}
+.kid .k-smile{fill:none;stroke:#3d1405;stroke-width:1.6;stroke-linecap:round}
+.kid .k-cheek{fill:#FFD455;opacity:.8}
+.kid .k-leg,.kid .k-arm{transform-box:fill-box;transform-origin:50% 0;transition:transform .2s}
+.kid .k-body{transform-box:fill-box;transform-origin:50% 100%}
+.kid .k-head{transform-box:fill-box;transform-origin:50% 100%}
+/* ריצה */
+.kid.run .k-leg-f{animation:kLeg .28s ease-in-out infinite alternate}
+.kid.run .k-leg-b{animation:kLeg .28s ease-in-out infinite alternate-reverse}
+.kid.run .k-arm-f{animation:kArm .28s ease-in-out infinite alternate-reverse}
+.kid.run .k-arm-b{animation:kArm .28s ease-in-out infinite alternate}
+.kid.run .k-body{rotate:9deg;animation:kBob .14s ease-in-out infinite alternate}
+/* עמידה, נפנוף, שמחה, הצבעה */
+.kid.idle .k-body{animation:kBreath 2.4s ease-in-out infinite}
+.kid.wave .k-arm-f{animation:kWave .45s ease-in-out infinite alternate}
+.kid.wave .k-head{animation:kTilt 1.8s ease-in-out infinite}
+.kid.cheer .k-arm-f{transform:rotate(-150deg)}
+.kid.cheer .k-arm-b{transform:rotate(150deg)}
+.kid.cheer .k-body{animation:kHop .6s ease-in-out infinite}
+.kid.point .k-arm-f{transform:rotate(-95deg)}
+.kid.point .k-head{animation:kTilt 2.2s ease-in-out infinite}
+@keyframes kLeg{from{transform:rotate(40deg)}to{transform:rotate(-40deg)}}
+@keyframes kArm{from{transform:rotate(50deg)}to{transform:rotate(-50deg)}}
+@keyframes kBob{from{translate:0 0}to{translate:0 -3px}}
+@keyframes kBreath{0%,100%{scale:1 1}50%{scale:1 1.035}}
+@keyframes kWave{from{transform:rotate(-135deg)}to{transform:rotate(-175deg)}}
+@keyframes kTilt{0%,100%{rotate:0deg}50%{rotate:-6deg}}
+@keyframes kHop{0%,100%{translate:0 0}40%{translate:0 -9px}}
+@keyframes kBlink{0%,94%,100%{scale:1 1}96%{scale:1 .1}}
+/* בועת דיבור */
+.kid-say{position:absolute;bottom:calc(100% + 4px);left:50%;translate:-50% 6px;white-space:nowrap;background:#fff;color:var(--purple);font-family:var(--font-head);font-weight:800;font-size:15px;padding:6px 12px;border-radius:14px;box-shadow:0 8px 22px rgb(36 22 58 / .22);opacity:0;transition:opacity .25s,translate .25s}
+.kid-say::after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
+.kid-wrap.say-on .kid-say{opacity:1;translate:-50% 0}
+.kid-say:empty{display:none}
+@media (max-width:719px){ .kid-wrap{width:52px;height:70px} .kid-say{font-size:13.5px;padding:5px 10px} }
