@@ -22,12 +22,12 @@
     { sel: '.aud-card', n: 2, at: 'tr', pose: 'idle' },
     { sel: '.aud-card', n: 3, at: 'tl', pose: 'cheer' },
     { sel: '.more-band', at: 'tr', pose: 'point', say: 'ועוד הרבה!' },
-    { sel: '.story-media img', at: 'bl', pose: 'wave' },
-    { sel: '.chart-card .bars i:nth-child(3)', at: 'tc', pose: 'cheer', say: 'כמה מגיע לכם?' },
-    { sel: '#news .teaser', n: 0, at: 'tl', pose: 'point' },
-    { sel: '.quote', n: 1, at: 'tc', pose: 'idle' },
-    { sel: '.faq', at: 'tr', pose: 'point' },
-    { sel: '.form-card', at: 'tl', pose: 'wave', say: 'דברו איתנו!' }
+    { sel: '.story-media img', at: 'bl', pose: 'love' },
+    { sel: '.chart-card .bars', at: 'tc', game: 'bars', pose: 'cheer', say: 'כמה מגיע לכם?' },
+    { sel: '#news .teaser', n: 0, at: 'tl', pose: 'read', say: 'מה חדש?' },
+    { sel: '.quote', n: 1, at: 'tc', pose: 'love' },
+    { sel: '.faq', at: 'tr', pose: 'think', say: 'יש שאלה?' },
+    { sel: '.form-card', at: 'tl', pose: 'mail', say: 'שלחו לנו!', sent: 'קיבלנו, תודה!' }
   ];
 
   function autoStops() {
@@ -64,10 +64,13 @@
     + '<line class="k-arm k-arm-b" x1="-1" y1="-45" x2="-1" y2="-29"/>'
     + '<rect class="k-torso" x="-10" y="-53" width="20" height="33" rx="10"/>'
     + '<line class="k-leg k-leg-f" x1="3" y1="-24" x2="3" y2="-3"/>'
-    + '<line class="k-arm k-arm-f" x1="1" y1="-45" x2="1" y2="-29"/>'
+    + '<g class="k-arm-f"><line class="k-arm" x1="1" y1="-45" x2="1" y2="-29"/>'
+    + '<g class="k-env"><rect x="-6" y="-32" width="15" height="11" rx="2"/><path d="M-6 -32 l7.5 6 l7.5 -6"/></g>'
+    + '<g class="k-paper"><rect x="-6" y="-35" width="14" height="17" rx="2"/><path d="M-3 -30h8M-3 -26h8M-3 -22h5"/></g></g>'
     + '<g class="k-head"><circle class="k-face" cx="0" cy="-65" r="12"/>'
     + '<ellipse class="k-eye" cx="1.5" cy="-67" rx="1.7" ry="2.1"/><ellipse class="k-eye" cx="6.5" cy="-67" rx="1.7" ry="2.1"/>'
     + '<path class="k-smile" d="M1 -61.5 q3 3 6.5 0"/><circle class="k-cheek" cx="9" cy="-62" r="1.8"/></g>'
+    + '<path class="k-heart" d="M2 -84 c-3 -4 -9 -2 -9 3 c0 4 5 7 9 10 c4 -3 9 -6 9 -10 c0 -5 -6 -7 -9 -3z"/>'
     + '</g></svg>';
 
   var wrap = document.createElement('div');
@@ -79,9 +82,27 @@
   var journey = document.querySelector('.how');
 
   var cur = null, lastScroll = 0, raf = 0, facing = 1, lastPose = '';
+  /* ?kidtest: מצב בדיקה שעובד גם כשהדף ברקע (דפדפן מוסתר עוצר requestAnimationFrame) */
+  var nextFrame = /[?&]kidtest/.test(location.search) ? function (cb) { return setTimeout(cb, 16); } : window.requestAnimationFrame.bind(window);
+
+  var game = { stop: null, phase: 0, timer: 0 }, formSent = false;
+
+  function gameTick(s) {
+    clearTimeout(game.timer);
+    game.timer = setTimeout(function () {
+      if (game.stop !== s) return;
+      var n = s.el.querySelectorAll('i').length;
+      if (game.phase < n - 1) { game.phase++; kick(); gameTick(s); }
+    }, 750);
+  }
 
   function pointOf(s) {
-    var r = s.el.getBoundingClientRect();
+    var el = s.el;
+    if (s.game === 'bars') {
+      var bars = el.querySelectorAll('i');
+      el = bars[game.stop === s ? game.phase : 0] || el;
+    }
+    var r = el.getBoundingClientRect();
     var mx = 26, x, y;
     switch (s.at) {
       case 'tl': x = r.left + mx; y = r.top; break;
@@ -98,7 +119,7 @@
 
   function setPose(p) {
     if (p === lastPose) return;
-    svg.classList.remove('run', 'idle', 'wave', 'cheer', 'point');
+    svg.classList.remove('run', 'idle', 'wave', 'cheer', 'point', 'love', 'read', 'think', 'mail');
     svg.classList.add(p);
     lastPose = p;
   }
@@ -131,8 +152,15 @@
     if (Math.abs(dx) > 0.8) facing = dx < 0 ? -1 : 1;
     flip.style.transform = 'scaleX(' + facing + ')';
     var stop = t < 0.5 ? stops[i] : stops[Math.min(i + 1, stops.length - 1)];
-    setPose(moving ? 'run' : (stop.pose || 'idle'));
-    var say = !moving && stop.say ? stop.say : '';
+    var atStop = t < 0.2 || t > 0.8;
+    if (stop.game && atStop) {
+      if (game.stop !== stop) { game.stop = stop; game.phase = 0; gameTick(stop); }
+    } else if (game.stop && (!atStop || game.stop !== stop)) { game.stop = null; game.phase = 0; clearTimeout(game.timer); }
+    var gameDone = !stop.game || game.phase >= stop.el.querySelectorAll('i').length - 1;
+    var pose = stop.pose || 'idle', sayText = stop.say || '';
+    if (stop.sent && formSent) { pose = 'cheer'; sayText = stop.sent; }
+    setPose(moving ? 'run' : (gameDone ? pose : 'idle'));
+    var say = !moving && gameDone && sayText ? sayText : '';
     if (bubble.textContent !== say) bubble.textContent = say;
     wrap.classList.toggle('say-on', !!say);
 
@@ -143,10 +171,19 @@
     }
     wrap.classList.toggle('kid-hide', inJourney || document.body.classList.contains('menu-open'));
 
-    if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3 || performance.now() - lastScroll < 250) raf = requestAnimationFrame(frame);
+    if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3 || performance.now() - lastScroll < 250) raf = nextFrame(frame);
   }
 
-  function kick() { lastScroll = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
+  function kick() { lastScroll = performance.now(); if (!raf) raf = nextFrame(frame); }
+
+  /* אחרי שליחת הטופס הילד שמח ואומר תודה */
+  var rf = document.getElementById('rightsForm');
+  if (rf) rf.addEventListener('submit', function () {
+    setTimeout(function () {
+      var ok = document.getElementById('formOk');
+      if (ok && getComputedStyle(ok).display !== 'none') { formSent = true; lastPose = ''; kick(); }
+    }, 60);
+  });
   window.addEventListener('scroll', kick, { passive: true });
   window.addEventListener('resize', kick);
   window.addEventListener('load', kick);

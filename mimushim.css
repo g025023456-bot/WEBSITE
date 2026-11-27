@@ -572,3 +572,25 @@ body.menu-open{overflow:hidden}
 .kid-wrap.say-on .kid-say{opacity:1;translate:-50% 0}
 .kid-say:empty{display:none}
 @media (max-width:719px){ .kid-wrap{width:52px;height:70px} .kid-say{font-size:13.5px;padding:5px 10px} }
+
+/* משחקים של הילד: מעטפה, עיתון, לב, מחשבה */
+.kid .k-arm-f{transform-box:fill-box;transform-origin:50% 0;transition:transform .2s}
+.kid .k-env,.kid .k-paper,.kid .k-heart{display:none}
+.kid .k-env rect{fill:#FFD455;stroke:#3F1F66;stroke-width:1.6}
+.kid .k-env path{fill:none;stroke:#3F1F66;stroke-width:1.6;stroke-linejoin:round}
+.kid .k-paper rect{fill:#fff;stroke:#3F1F66;stroke-width:1.6}
+.kid .k-paper path{fill:none;stroke:#9B7DB9;stroke-width:1.6;stroke-linecap:round}
+.kid .k-heart{fill:#EA6A4C;stroke:#fff;stroke-width:2;paint-order:stroke;transform-box:fill-box;transform-origin:center}
+.kid.mail .k-arm-f{transform:rotate(-80deg)}
+.kid.mail .k-env{display:block;transform-box:fill-box;transform-origin:center;transform:rotate(80deg)}
+.kid.mail .k-body{animation:kBreath 2s ease-in-out infinite}
+.kid.read .k-arm-f{transform:rotate(-70deg)}
+.kid.read .k-paper{display:block;transform-box:fill-box;transform-origin:center;transform:rotate(70deg)}
+.kid.read .k-head{animation:kRead 2.4s ease-in-out infinite}
+.kid.love .k-heart{display:block;animation:kHeart 1s ease-in-out infinite}
+.kid.love .k-arm-f{transform:rotate(-130deg)}
+.kid.love .k-arm-b{transform:rotate(130deg)}
+.kid.think .k-arm-f{transform:rotate(-128deg)}
+.kid.think .k-head{animation:kTilt 2.6s ease-in-out infinite}
+@keyframes kHeart{0%,100%{scale:1;translate:0 0}50%{scale:1.25;translate:0 -3px}}
+@keyframes kRead{0%,100%{rotate:4deg}50%{rotate:10deg}}
