@@ -193,7 +193,7 @@ body.menu-open{overflow:hidden}
 .link-arrow .ico{width:18px;height:18px}
 
 /* ---------- איך זה עובד ---------- */
-.how{background:var(--purple);color:#fff;border-radius:40px;margin-inline:12px;padding:72px 0;overflow:hidden;position:relative;isolation:isolate}
+.how{background:var(--purple);color:#fff;border-radius:40px;margin-inline:12px;padding:72px 0;overflow:hidden;overflow:clip;position:relative;isolation:isolate}
 .how .section-head p{color:#E3D9F0}
 .steps{display:grid;gap:18px;counter-reset:s}
 .step{background:var(--purple-deep);border-radius:var(--radius);padding:30px 26px;position:relative;overflow:hidden}
@@ -475,3 +475,51 @@ body.menu-open{overflow:hidden}
 .teaser h3{font-size:18px;font-weight:800;line-height:1.35}
 @media (min-width:720px){ .upd-grid{grid-template-columns:repeat(2,1fr)} .teaser-list{grid-template-columns:repeat(3,1fr)} }
 @media (min-width:1000px) and (max-width:1199px){ .nav-call{display:none} }
+
+/* ============================================================
+   המסע: אנימציה בגלילה במקטע "איך זה עובד"
+   ============================================================ */
+.jr-grid{display:grid;gap:22px;align-items:start}
+.jr-stage{position:sticky;top:84px;z-index:3;background:#fff;border-radius:28px;box-shadow:0 24px 60px rgb(20 8 40 / .35);height:min(40vh,330px);padding:8px}
+.jr-stage svg{width:100%;height:100%;display:block;overflow:visible}
+.jr-station circle:first-child{fill:#fff;stroke:#E7DFF0;stroke-width:3;transition:fill .35s,stroke .35s}
+.jr-station use{fill:none;stroke:#9B7DB9;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .35s}
+.jr-station.on circle:first-child{fill:#FFD455;stroke:#FFD455}
+.jr-station.on use{stroke:#3d2a06}
+.jr-tick{opacity:0;transition:opacity .3s,transform .3s}
+.jr-tick circle{fill:#1CA6A6}
+.jr-tick path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.jr-station.on .jr-tick{opacity:1}
+.jr-final.on circle:first-child{fill:#EA6A4C;stroke:#EA6A4C}
+.jr-final.on use{stroke:#3d1405}
+.jr-burst>*{transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.jr-stage.done .jr-burst>*{transform:scale(1)}
+.jr-stage.done .jr-burst>*:nth-child(2){transition-delay:.08s}
+.jr-stage.done .jr-burst>*:nth-child(3){transition-delay:.16s}
+.jr-stage.done .jr-burst>*:nth-child(4){transition-delay:.24s}
+.jr-stage.done .jr-burst>*:nth-child(5){transition-delay:.32s}
+.jr-fig{transform-box:fill-box;transform-origin:bottom center}
+.jr-stage.walking .jr-fig{animation:jrbob .34s ease-in-out infinite alternate}
+.jr-stage.walking .f2{animation-delay:.11s}
+.jr-stage.walking .f3{animation-delay:.22s}
+@keyframes jrbob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-5px) rotate(3deg)}}
+.jr-steps{list-style:none;padding:0;margin:0;display:grid}
+.jr-step{min-height:44vh;display:flex;align-items:center;padding:10px 0}
+.jr-step .step{width:100%;opacity:.5;transform:scale(.97);transition:opacity .35s,transform .35s,box-shadow .35s}
+.jr-step.active .step{opacity:1;transform:none;box-shadow:0 0 0 3px var(--yellow),0 20px 40px rgb(20 8 40 / .35)}
+.step-final{background:linear-gradient(135deg,#6B3FA6,var(--purple))!important}
+.step-final .num{color:var(--coral)}
+@media (min-width:1000px){
+  .jr-grid{grid-template-columns:1fr 1fr;gap:56px}
+  .jr-stage{order:2;top:120px;height:min(calc(100vh - 170px),580px);padding:18px}
+  .jr-step{min-height:62vh}
+}
+
+/* קו ההדגשה בכותרות "נכתב" כשהמקטע נכנס למסך */
+.reveal .title em::after{transform:scaleX(0);transform-origin:right center;transition:transform .8s cubic-bezier(.2,.8,.2,1) .35s}
+.reveal.visible .title em::after{transform:scaleX(1)}
+
+@media (prefers-reduced-motion:reduce){
+  .jr-step .step{opacity:1;transform:none}
+  .reveal .title em::after{transform:none}
+}
