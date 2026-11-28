@@ -1,0 +1,116 @@
+/* ============================================================
+   org.css · דפי עמותת "הורה ומיוחד"
+   נטען אחרי mimushim.css (אותה שפת עיצוב), ומוסיף:
+   · עברית/אנגלית (i18n.js)  · מתכון משלו: ערימת תמונות, מרקר צהוב,
+     כרטיסי פסטל, ואבני הבניין של הלוגו שמתחברות בגלילה.
+   ============================================================ */
+
+/* ---------- עברית / English ---------- */
+.lang-en{display:none}
+html[data-lang="en"] .lang-he{display:none!important}
+html[data-lang="en"] .lang-en{display:inline!important}
+html[data-lang="he"] .lang-en{display:none!important}
+html[data-lang="en"] body{font-family:'Heebo','Rubik',system-ui,sans-serif}
+.lang-switch{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 14px;border-radius:999px;background:#EFE7F7;color:var(--purple);font-family:var(--font-head);font-weight:800;font-size:15px;border:0;cursor:pointer}
+.lang-switch:hover{background:var(--purple);color:#fff}
+.lang-switch .ls-globe{display:none}
+.lang-switch.ls-mobile{width:100%;justify-content:center;margin-top:14px;background:rgb(255 255 255 / .14);color:#fff;font-size:18px}
+
+/* ---------- הדגשה: מרקר צהוב מאחורי המילה ---------- */
+.mark{font-style:normal;background:linear-gradient(transparent 58%,var(--yellow) 58%,var(--yellow) 92%,transparent 92%);padding:0 .08em;border-radius:4px;color:inherit}
+.on-dark .mark{background:linear-gradient(transparent 60%,var(--coral) 60%,var(--coral) 92%,transparent 92%);color:#fff}
+.org-title{font-weight:900;font-size:clamp(32px,6vw,56px);letter-spacing:-.5px;line-height:1.1;color:var(--purple)}
+
+/* ---------- תפריט: לוגו רחב של העמותה ---------- */
+.nav-logo.org img{height:40px;width:auto}
+.btn-donate{background:linear-gradient(135deg,var(--yellow-light),var(--yellow));color:var(--yellow-ink);box-shadow:0 10px 24px rgb(255 212 85 / .45)}
+
+/* ---------- פתיחה: ערימת תמונות מוטות ---------- */
+.org-hero{background:var(--purple);color:#fff;padding:128px 0 130px;position:relative;overflow:hidden;isolation:isolate}
+.org-hero .hero-grid{display:grid;gap:52px;align-items:center}
+.org-hero h1{font-weight:900;font-size:clamp(40px,8.5vw,76px);line-height:1.04;letter-spacing:-.5px;color:#fff}
+.org-hero .hero-sub{font-family:var(--font-head);font-weight:700;font-size:clamp(20px,3.4vw,26px);margin-top:16px;color:var(--yellow)}
+.org-hero .hero-lead{margin-top:14px;font-size:18px;color:#EDE6F6;max-width:560px}
+.org-hero .hero-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.org-hero .ring{position:absolute;border-radius:50%;border:3px dashed rgb(255 255 255 / .18);z-index:-1}
+.org-hero .r1{width:420px;height:420px;top:-160px;inset-inline-end:-120px}
+.org-hero .r2{width:260px;height:260px;bottom:-110px;inset-inline-start:8%}
+.stack{position:relative;width:min(440px,88vw);aspect-ratio:1/1;margin-inline:auto}
+.stack figure{position:absolute;margin:0;background:#fff;padding:10px 10px 12px;border-radius:24px;box-shadow:0 30px 60px rgb(20 8 40 / .45);width:68%;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.stack img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block}
+.stack figcaption{font-family:var(--font-head);font-weight:800;color:var(--purple);font-size:15px;margin-top:8px;text-align:center}
+.stack .p1{top:0;inset-inline-start:0;transform:rotate(-6deg)}
+.stack .p2{top:22%;inset-inline-end:0;transform:rotate(5deg);z-index:2}
+.stack .p3{bottom:0;inset-inline-start:12%;transform:rotate(-2deg);z-index:3}
+.stack:hover .p1{transform:rotate(-9deg) translate(-8px,-6px)}
+.stack:hover .p2{transform:rotate(8deg) translate(8px,-4px)}
+.stack .blk{z-index:4}
+.stack .sb1{width:56px;height:56px;border-radius:50%;background:var(--coral);top:-14px;inset-inline-end:16%}
+.stack .sb2{width:44px;height:44px;border-radius:12px;background:var(--yellow);bottom:6%;inset-inline-end:2%;transform:rotate(12deg)}
+.stack .sb3{width:26px;height:80px;border-radius:999px;background:var(--teal);bottom:24%;inset-inline-start:-14px}
+
+/* ---------- ערכים (פס אמון) ---------- */
+.org-trust{position:relative;z-index:5;margin-top:-66px}
+
+/* ---------- כרטיסי פסטל ---------- */
+.paths{display:grid;gap:18px}
+.path{border-radius:var(--radius);padding:30px 26px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;isolation:isolate;text-decoration:none;color:var(--ink);transition:transform .25s,box-shadow .25s}
+.path:hover{transform:translateY(-4px);box-shadow:var(--shadow-card)}
+.path.c1{background:#F0E3F1}
+.path.c2{background:#E2F5F5}
+.path.c3{background:#FFF3CC}
+.path h3{font-size:24px;font-weight:900}
+.path p{color:var(--ink-soft);font-size:16.5px}
+.path .more{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--purple)}
+.path .more .ico{width:18px;height:18px}
+.path .ico-circle{box-shadow:none}
+.path.c1 .ico-circle{background:var(--purple)}
+.path.c2 .ico-circle{background:var(--teal)}
+.path.c3 .ico-circle{background:var(--coral);color:var(--coral-ink)}
+.path .pblk{position:absolute;inset-inline-end:-30px;bottom:-30px;width:120px;height:120px;border-radius:50%;background:rgb(255 255 255 / .55);z-index:-1}
+
+/* ---------- "ביחד אנחנו חזקים": אבני הבניין מתחברות ---------- */
+.together{background:var(--purple);color:#fff;border-radius:40px;margin-inline:12px;padding:64px 0;overflow:hidden;overflow:clip;position:relative;isolation:isolate}
+.together-grid{display:grid;gap:30px;align-items:center}
+.together p{color:#E3D9F0;font-size:18px;margin-top:14px;max-width:520px}
+.assemble{width:min(340px,80vw);aspect-ratio:1;margin-inline:auto;position:relative}
+.assemble svg{width:100%;height:100%;overflow:visible}
+.assemble .piece{transform-box:fill-box;transform-origin:center;transition:transform 1.1s cubic-bezier(.2,.9,.25,1.15),opacity .6s}
+.assemble .glow{fill:#6B3FA6;opacity:.5}
+.assemble .label{font-family:var(--font-head);font-weight:900;fill:#fff;font-size:30px;opacity:0;transition:opacity .6s .9s}
+.assemble.joined .label{opacity:1}
+
+/* ---------- גלריה ---------- */
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.gallery figure{margin:0;position:relative;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgb(86 46 140 / .12)}
+.gallery img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;transition:transform .6s}
+.gallery figure:hover img{transform:scale(1.05)}
+.gallery figcaption{position:absolute;inset-inline:10px;bottom:10px;background:rgb(255 255 255 / .94);color:var(--purple);font-family:var(--font-head);font-weight:800;font-size:14.5px;border-radius:999px;padding:6px 12px;text-align:center}
+
+/* ---------- ניוזלטר ---------- */
+.news-band{display:grid;gap:20px;align-items:center;background:var(--surface);border-radius:var(--radius);padding:32px 26px;position:relative;overflow:hidden;isolation:isolate}
+.news-band h2{font-size:clamp(26px,4vw,36px);font-weight:900}
+.news-band p{color:var(--ink-soft);margin-top:8px;font-size:17px}
+.news-band .nb1{position:absolute;width:140px;height:140px;border-radius:50%;background:#EADFF5;inset-inline-start:-50px;top:-60px;z-index:-1}
+
+@media (min-width:720px){
+  .paths{grid-template-columns:repeat(3,1fr)}
+  .gallery{grid-template-columns:repeat(4,1fr)}
+  .together{margin-inline:24px;padding:84px 0}
+}
+@media (min-width:1000px){
+  .org-hero{padding:150px 0 150px}
+  .org-hero .hero-grid{grid-template-columns:1.1fr .9fr}
+  .together-grid{grid-template-columns:1.1fr .9fr}
+  .news-band{grid-template-columns:1fr auto;padding:40px 44px}
+}
+@media (prefers-reduced-motion:reduce){ .assemble .piece{transition:none} .assemble .label{opacity:1;transition:none} }
+
+/* תיקון: בדפי העמותה .nav-cta הוא מכל הכפתורים, ולא כפתור בודד */
+.nav-actions.nav-cta{display:flex}
+.nav-cta-btn{display:none}
+@media (min-width:720px){ .nav-cta-btn{display:inline-flex} }
+.assemble .piece{transition:transform .25s linear,opacity .25s linear}
+.story-text .sign .sign-role{font-weight:500;color:var(--ink-soft);font-size:15px}
+/* באנגלית החצים מצביעים ימינה */
+html[dir="ltr"] svg.ico:has(use[href="#i-arrow"]){transform:scaleX(-1)}
