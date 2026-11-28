@@ -4,10 +4,12 @@
    הפס הטורקיז הקטן עם הנקודה הכתומה מהלוגו קיבל ידיים, רגליים ופנים.
    בזמן הגלילה הוא רץ וקופץ מנקודת עצירה אחת לשנייה (תמונה, כרטיסים,
    גרף, טופס), ובכל עצירה עושה משהו אחר: מנופף, מצביע, שמח.
-   · דף הבית: נקודות עצירה מוגדרות ידנית (HOME_STOPS).
-   · שאר דפי מימושים: נקודות עצירה אוטומטיות לפי הכרטיסים בדף.
-   · נעלם במקטע "איך זה עובד" (שם יש את המסע של המשפחה), כשהתפריט
-     הנייד פתוח, ואצל מי שביקש במכשיר פחות תנועה.
+   · דף הבית של מימושים: נקודות עצירה מוגדרות ידנית (HOME_STOPS).
+   · דף הבית של העמותה: ORG_HOME_STOPS, עם בועות בעברית ובאנגלית.
+   · שאר הדפים: נקודות עצירה אוטומטיות לפי הכרטיסים בדף.
+   · באתר העמותה הוא סגול-טורקיז (הצבעים ב-org.css).
+   · נעלם במקטע "איך זה עובד" (המסע של המשפחה), במקטע "ביחד" (הקוביות
+     שמתחברות), כשהתפריט הנייד פתוח, ואצל מי שביקש במכשיר פחות תנועה.
    ============================================================ */
 (function () {
   'use strict';
@@ -30,19 +32,41 @@
     { sel: '.form-card', at: 'tl', pose: 'mail', say: 'שלחו לנו!', sent: 'קיבלנו, תודה!' }
   ];
 
+  /* דף הבית של העמותה (הורה ומיוחד). הבועות בשתי שפות, לפי השפה שנבחרה באתר */
+  var ORG_HOME_STOPS = [
+    { sel: '.org-hero .stack', at: 'bl', dx: 0.1, pose: 'wave', say: { he: 'שלום!', en: 'Hi!' } },
+    { sel: '.org-trust .trust-item', n: 0, at: 'tr', pose: 'idle' },
+    { sel: '.org-trust .trust-item', n: 3, at: 'tl', pose: 'cheer' },
+    { sel: '#paths .path', n: 0, at: 'tr', pose: 'point', say: { he: 'זכויות', en: 'Rights' } },
+    { sel: '#paths .path', n: 1, at: 'tl', pose: 'cheer', say: { he: 'פעילויות', en: 'Activities' } },
+    { sel: '#paths .path', n: 2, at: 'tr', pose: 'love', say: { he: 'תרומה', en: 'Donate' } },
+    { sel: '.story-media img', at: 'bl', pose: 'love' },
+    { sel: '#gallery figure', n: 0, at: 'tr', pose: 'point', say: { he: 'רגעים מהשטח', en: 'Our moments' } },
+    { sel: '#gallery figure', n: 3, at: 'tl', pose: 'cheer' },
+    { sel: '.news-band', at: 'tr', pose: 'read', say: { he: 'כל שבוע במייל', en: 'Every week' } },
+    { sel: '#contact .form-card', at: 'tl', pose: 'mail', say: { he: 'כתבו לנו!', en: 'Write to us!' } }
+  ];
+
   function autoStops() {
     var stops = [];
     var hero = document.querySelector('.page-hero h1');
-    if (hero) stops.push({ el: hero, at: 'bl', pose: 'wave', say: 'שלום!' });
-    var cards = [].slice.call(document.querySelectorAll('main .svc, main .ben, main .quote, main .office, main .upd, main .more-band, main .form-card'))
+    if (hero) stops.push({ el: hero, at: 'bl', pose: 'wave', say: { he: 'שלום!', en: 'Hi!' } });
+    var cards = [].slice.call(document.querySelectorAll('main .svc, main .ben, main .quote, main .office, main .upd, main .more-band, main .form-card,'
+      + ' main .story-media img, main .gallery figure, main .area, main .record, main .video-box, main .path, main .podcast, main .press a, main .comm, main .trust-item'))
       .filter(function (el) { return el.offsetParent !== null; });
     var step = Math.max(1, Math.ceil(cards.length / 9));
     cards.forEach(function (el, i) {
       if (i % step === 0) stops.push({ el: el, at: stops.length % 2 ? 'tl' : 'tr', pose: ['idle', 'point', 'cheer'][stops.length % 3] });
     });
     var end = document.querySelector('main .cta-band') || document.querySelector('main .form-card');
-    if (end) stops.push({ el: end, at: 'tl', pose: 'wave', say: 'דברו איתנו!' });
+    if (end && (!stops.length || stops[stops.length - 1].el !== end)) stops.push({ el: end, at: 'tl', pose: 'wave', say: { he: 'דברו איתנו!', en: 'Talk to us!' } });
     return stops;
+  }
+
+  /* בועה בשתי שפות: { he, en } או טקסט רגיל */
+  function sayOf(v) {
+    if (!v || typeof v === 'string') return v || '';
+    return (document.documentElement.lang === 'en' ? v.en : v.he) || v.he || '';
   }
 
   function resolve(list) {
@@ -54,7 +78,7 @@
     }).filter(Boolean);
   }
 
-  var stops = resolve(document.querySelector('.hero') ? HOME_STOPS : autoStops());
+  var stops = resolve(document.querySelector('.hero') ? HOME_STOPS : document.querySelector('.org-hero') ? ORG_HOME_STOPS : autoStops());
   if (stops.length < 2) return;
 
   var KID = '<svg class="kid" viewBox="-34 -86 68 92" aria-hidden="true" focusable="false">'
@@ -79,7 +103,8 @@
   wrap.innerHTML = '<div class="kid-say"></div><div class="kid-flip">' + KID + '</div>';
   document.body.appendChild(wrap);
   var svg = wrap.querySelector('.kid'), flip = wrap.querySelector('.kid-flip'), bubble = wrap.querySelector('.kid-say');
-  var journey = document.querySelector('.how');
+  /* מקטעים עם אנימציה משלהם: המסע במימושים, והקוביות שמתחברות בדף הבית של העמותה */
+  var journeys = [].slice.call(document.querySelectorAll('.how, .together'));
 
   var cur = null, lastScroll = 0, raf = 0, facing = 1, lastPose = '';
   /* ?kidtest: מצב בדיקה שעובד גם כשהדף ברקע (דפדפן מוסתר עוצר requestAnimationFrame) */
@@ -157,18 +182,17 @@
       if (game.stop !== stop) { game.stop = stop; game.phase = 0; gameTick(stop); }
     } else if (game.stop && (!atStop || game.stop !== stop)) { game.stop = null; game.phase = 0; clearTimeout(game.timer); }
     var gameDone = !stop.game || game.phase >= stop.el.querySelectorAll('i').length - 1;
-    var pose = stop.pose || 'idle', sayText = stop.say || '';
-    if (stop.sent && formSent) { pose = 'cheer'; sayText = stop.sent; }
+    var pose = stop.pose || 'idle', sayText = sayOf(stop.say);
+    if (formSent && stop.el.classList.contains('form-card')) { pose = 'cheer'; sayText = sayOf(stop.sent || { he: 'קיבלנו, תודה!', en: 'Got it, thanks!' }); }
     setPose(moving ? 'run' : (gameDone ? pose : 'idle'));
     var say = !moving && gameDone && sayText ? sayText : '';
     if (bubble.textContent !== say) bubble.textContent = say;
     wrap.classList.toggle('say-on', !!say);
 
-    var inJourney = false;
-    if (journey) {
-      var jr = journey.getBoundingClientRect();
-      inJourney = jr.top < vh * 0.55 && jr.bottom > vh * 0.45;
-    }
+    var inJourney = journeys.some(function (j) {
+      var jr = j.getBoundingClientRect();
+      return jr.top < vh * 0.55 && jr.bottom > vh * 0.45;
+    });
     wrap.classList.toggle('kid-hide', inJourney || document.body.classList.contains('menu-open'));
 
     if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3 || performance.now() - lastScroll < 250) raf = nextFrame(frame);
@@ -177,13 +201,16 @@
   function kick() { lastScroll = performance.now(); if (!raf) raf = nextFrame(frame); }
 
   /* אחרי שליחת הטופס הילד שמח ואומר תודה */
-  var rf = document.getElementById('rightsForm');
+  var rf = document.getElementById('rightsForm') || document.getElementById('orgForm');
   if (rf) rf.addEventListener('submit', function () {
     setTimeout(function () {
       var ok = document.getElementById('formOk');
       if (ok && getComputedStyle(ok).display !== 'none') { formSent = true; lastPose = ''; kick(); }
     }, 60);
   });
+  /* החלפת שפה (באתר העמותה): הבועה מתעדכנת מיד */
+  if (window.MutationObserver) new MutationObserver(function () { lastPose = ''; kick(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   window.addEventListener('scroll', kick, { passive: true });
   window.addEventListener('resize', kick);
   window.addEventListener('load', kick);

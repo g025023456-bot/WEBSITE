@@ -114,3 +114,79 @@ html[data-lang="en"] body{font-family:'Heebo','Rubik',system-ui,sans-serif}
 .story-text .sign .sign-role{font-weight:500;color:var(--ink-soft);font-size:15px}
 /* באנגלית החצים מצביעים ימינה */
 html[dir="ltr"] svg.ico:has(use[href="#i-arrow"]){transform:scaleX(-1)}
+
+/* ============================================================
+   דפים פנימיים של העמותה
+   ============================================================ */
+.quote-block{margin:18px 0 0;padding:18px 22px;border-inline-start:6px solid var(--yellow);background:#fff;border-radius:18px;font-family:var(--font-head);font-weight:700;font-size:19px;color:var(--purple);line-height:1.5}
+.areas{display:grid;gap:14px;margin-top:26px}
+.area{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:22px;padding:18px 18px;border:2px solid var(--line)}
+.area h3{font-size:18px;font-weight:800}
+.area p{color:var(--ink-soft);font-size:15.5px;margin-top:2px}
+.org-card{background:var(--purple);color:#fff;border-radius:var(--radius);padding:28px 24px}
+.org-card h3{color:#fff;font-size:24px;font-weight:900}
+.org-card p{color:#E3D9F0;margin-top:10px}
+/* מידע רשמי */
+.record{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-card);padding:28px 22px}
+.rec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0}
+.rec{background:var(--surface);border-radius:16px;padding:12px 14px}
+.rec dt{font-size:13.5px;font-weight:700;color:var(--ink-soft)}
+.rec dd{margin:2px 0 0;font-family:var(--font-head);font-weight:800;color:var(--purple);font-size:17px}
+.certs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.cert{display:inline-flex;align-items:center;gap:8px;background:#E2F5F5;color:var(--teal-dark);font-weight:700;border-radius:999px;padding:8px 14px;font-size:15px}
+.cert .ico{width:18px;height:18px;stroke-width:2.6}
+.goals{background:#FFF3CC;border-radius:20px;padding:20px 22px;margin-top:18px}
+.goals h4{font-size:19px;font-weight:900;margin-bottom:8px}
+.goals p{color:var(--ink);font-size:16.5px}
+.goals small{display:block;color:var(--ink-soft);margin-top:10px;font-size:14px}
+/* סרטון בדף הפעילויות */
+.video-box{border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-card);background:#000;max-width:860px;margin:0 auto}
+.video-box video{width:100%;display:block;aspect-ratio:16/9;background:#000}
+.video-cap{text-align:center;color:var(--ink-soft);margin-top:12px;font-weight:600}
+.gallery.g3{grid-template-columns:repeat(2,1fr)}
+/* מדיה */
+.podcast{display:grid;gap:22px;background:var(--surface);border-radius:var(--radius);padding:30px 24px;align-items:center}
+.podcast .pod-badge{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--coral-ink);background:#FBE4DE;border-radius:999px;padding:6px 14px;font-size:14.5px}
+.podcast h3{font-size:clamp(22px,3.4vw,30px);font-weight:900;margin-top:12px}
+.podcast .meta{color:var(--purple);font-weight:700;margin-top:6px}
+.podcast p{color:var(--ink-soft);margin-top:10px}
+.podcast .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.pod-art{aspect-ratio:1;max-width:260px;width:100%;margin-inline:auto;border-radius:32px;background:var(--purple);display:grid;place-items:center;position:relative;overflow:hidden;isolation:isolate}
+.pod-art .ico{width:90px;height:90px;color:#fff;stroke-width:1.4}
+.pod-art .pa1{position:absolute;width:120px;height:120px;border-radius:50%;background:var(--coral);top:-30px;inset-inline-end:-30px;z-index:-1}
+.pod-art .pa2{position:absolute;width:70px;height:150px;border-radius:999px;background:var(--teal);bottom:-50px;inset-inline-start:20px;z-index:-1;opacity:.8}
+.press{display:grid;gap:14px}
+.press a{display:flex;align-items:center;gap:14px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:18px 20px;text-decoration:none;color:var(--ink);transition:border-color .25s,transform .25s}
+.press a:hover{border-color:var(--purple-soft);transform:translateY(-3px)}
+.press .src{margin-inline-start:auto;font-size:13.5px;font-weight:800;color:var(--teal-dark);background:#E2F5F5;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.press strong{font-family:var(--font-head);font-weight:800;font-size:17px;color:var(--purple)}
+/* צור קשר: בחירת נושא */
+.topics{display:flex;flex-wrap:wrap;gap:10px}
+.topic-opt{position:relative;cursor:pointer}
+.topic-opt input{position:absolute;opacity:0;inset:0}
+.topic-opt span.box{display:inline-flex;min-height:46px;align-items:center;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:#FCFAFE;font-weight:700}
+.topic-opt input:checked + span.box{background:var(--yellow);border-color:var(--yellow);color:var(--yellow-ink)}
+.topic-opt input:focus-visible + span.box{outline:3px solid var(--coral);outline-offset:2px}
+.community{display:grid;gap:16px}
+.comm{display:flex;gap:14px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:22px;padding:20px;text-decoration:none;color:var(--ink);transition:border-color .25s,transform .25s}
+.comm:hover{border-color:var(--purple-soft);transform:translateY(-3px)}
+.comm h3{font-size:18px;font-weight:800}
+.comm p{color:var(--ink-soft);font-size:15px}
+/* הדמות של העמותה: סגולה עם ראש כתום, כמו בלוגו */
+.kid .k-torso{fill:#562E8C}
+.kid .k-leg,.kid .k-arm{stroke:#1CA6A6}
+.kid .k-arm-b,.kid .k-leg-b{stroke:#12807F}
+@media (min-width:720px){
+  .areas{grid-template-columns:repeat(2,1fr)}
+  .rec-grid{grid-template-columns:repeat(4,1fr)}
+  .gallery.g3{grid-template-columns:repeat(3,1fr)}
+  .community{grid-template-columns:repeat(3,1fr)}
+  .record{padding:36px 34px}
+}
+@media (min-width:1000px){
+  .podcast{grid-template-columns:auto 1fr;padding:40px 44px;column-gap:40px}
+  .about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start}
+}
+/* כותרת דף פנימי שאחריה רצועת ערכים צפה: עוד מקום למטה כדי שהרצועה לא תיצמד לטקסט */
+.page-hero:has(+ .org-trust){padding-bottom:130px}
+@media (min-width:900px){.page-hero:has(+ .org-trust){padding-bottom:150px}}
