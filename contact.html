@@ -166,6 +166,7 @@
             <div class="topics">
               <label class="topic-opt"><input type="radio" name="topic" value="amuta" required><span class="box"><span class="lang-he">פעילות העמותה</span><span class="lang-en">Association activity</span></span></label>
               <label class="topic-opt"><input type="radio" name="topic" value="rights" required><span class="box"><span class="lang-he">מימוש זכויות</span><span class="lang-en">Claiming rights</span></span></label>
+              <label class="topic-opt"><input type="radio" name="topic" value="volunteer" required><span class="box"><span class="lang-he">רוצה להתנדב</span><span class="lang-en">I want to volunteer</span></span></label>
             </div>
           </fieldset>
           <label class="field"><span><span class="lang-he">במה נוכל לעזור? *</span><span class="lang-en">How can we help? *</span></span><textarea id="message" required></textarea></label>
@@ -566,7 +567,9 @@ function sendToGForm(data){
     if(!isBot && isRights){
       if(typeof window.sendRightsLead==='function') window.sendRightsLead({name:name, phone:norm, email:email, message:message, consent:true});
     } else if(!isBot){
-      sendToGForm({type:'פנייה מהאתר', name:name, phone:phone, email:email, message:message, consent:'כן'});
+      /* "רוצה להתנדב" נכנס לאותו קובץ פניות, עם סימון בתחילת ההודעה */
+      var msg=(topicEl.value==='volunteer'?'[רוצה להתנדב] ':'')+message;
+      sendToGForm({type:'פנייה מהאתר', name:name, phone:phone, email:email, message:msg, consent:'כן'});
     }
     form.style.display='none'; ok.style.display='block';
   });

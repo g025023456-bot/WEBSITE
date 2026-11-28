@@ -145,8 +145,16 @@
 
 <section class="section" id="podcast">
   <div class="wrap">
-    <div class="podcast reveal">
-      <div class="pod-art" aria-hidden="true"><span class="pa1"></span><span class="pa2"></span><svg class="ico"><use href="#i-play"/></svg></div>
+    <div class="podcast has-player reveal">
+      <!-- נגן הפרק. בעל הערוץ ביוטיוב חסם כרגע ניגון באתרים אחרים, לכן לחיצה פותחת את הפרק ביוטיוב.
+           כשההטמעה תיפתח בערוץ: לשנות את data-embed ל-"1", והפרק יתנגן כאן בדף בלי לצאת ממנו -->
+      <div class="pod-player" data-embed="0" data-yt="wnJMtZzT3VE" data-title-he="פודקאסט הנתינה, פרק 7: יהודה איינהורן" data-title-en="HaNetina podcast, episode 7: Yehuda Einhorn">
+        <a class="pod-play" href="https://www.youtube.com/watch?v=wnJMtZzT3VE" target="_blank" rel="noopener" aria-label="צפייה בפרק ביוטיוב (נפתח בחלון חדש)" data-aria-he="צפייה בפרק ביוטיוב (נפתח בחלון חדש)" data-aria-en="Watch the episode on YouTube (opens in a new window)">
+          <img src="https://i.ytimg.com/vi/wnJMtZzT3VE/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy">
+          <span class="pp-btn" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg></span>
+          <span class="pp-label"><span class="lang-he">צפייה בפרק ביוטיוב</span><span class="lang-en">Watch on YouTube</span></span>
+        </a>
+      </div>
       <div>
         <span class="pod-badge"><span class="lang-he">פודקאסט "הנתינה" · פרק 7</span><span class="lang-en">"HaNetina" Podcast · Episode 7</span></span>
         <h3><span class="lang-he">אבא לילד מיוחד חושף את המסע המטלטל</span><span class="lang-en">A special child's father reveals a turbulent journey</span></h3>
@@ -154,7 +162,6 @@
         <p><span class="lang-he">מה קורה כשהחיים משתנים ברגע אחד? בפרק מרגש במיוחד, יהודה משתף בכנות על הרגעים הקשים בבית החולים, חוסר הוודאות, האתגרים היומיומיים, והדרך שבה מתוך הכאב צמחה שליחות גדולה של נתינה ועזרה לאחרים.</span><span class="lang-en">What happens when life changes in an instant? In a moving episode, Yehuda speaks candidly about the hard hospital moments, the uncertainty, the daily challenges, and how out of the pain grew a great mission of giving.</span></p>
         <div class="btns">
           <a class="btn btn-purple" href="https://tochen1.co.il/watch/qjDOdRWnTqz6PRn29Tfj" target="_blank" rel="noopener"><span class="lang-he">לצפייה בתוכן אחד</span><span class="lang-en">Watch on Tochen Echad</span><svg class="ico"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn-ghost" href="https://www.youtube.com/watch?v=wnJMtZzT3VE" target="_blank" rel="noopener"><span class="lang-he">לצפייה ביוטיוב</span><span class="lang-en">Watch on YouTube</span><svg class="ico"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
     </div>
@@ -511,6 +518,26 @@ window.LEGAL_TEXTS = {
 })();
 </script>
 <script src="mimushim-kid.js" defer></script>
+
+<script>
+/* נגן הפודקאסט: כש-data-embed="1", בלחיצה התמונה מתחלפת בנגן של יוטיוב (בגרסה בלי עוגיות מעקב) והפרק מתחיל כאן בדף.
+   כש-data-embed="0" (המצב כרגע, כי הערוץ חוסם הטמעה) הלחיצה פשוט פותחת את הפרק ביוטיוב */
+(function(){
+  document.querySelectorAll('.pod-player[data-embed="1"]').forEach(function(box){
+    var btn=box.querySelector('.pod-play'); if(!btn) return;
+    btn.addEventListener('click',function(ev){
+      ev.preventDefault();
+      var en=document.documentElement.lang==='en';
+      var f=document.createElement('iframe');
+      f.src='https://www.youtube-nocookie.com/embed/'+box.getAttribute('data-yt')+'?autoplay=1&rel=0&modestbranding=1';
+      f.title=box.getAttribute(en?'data-title-en':'data-title-he');
+      f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.setAttribute('allowfullscreen','');
+      box.innerHTML=''; box.appendChild(f); box.classList.add('playing');
+    });
+  });
+})();
+</script>
 <script src="i18n.js"></script>
 </body>
 </html>
