@@ -90,7 +90,7 @@
 4. בלי ציטוטים, בלי סיפורי הצלחה ובלי דוגמאות על אנשים. רק מידע.
 5. מידע כללי, לא ייעוץ ולא הבטחה: "פעמים רבות", "עשויים להיות זכאים", "כדאי לבדוק". בלי מספרי סעיפים בחוק ובלי תנאים מספריים מדויקים (גילאים, ותק, מספר ימים) אלא אם הם מופיעים במפורש במקור.
 6. עברית תקנית, חמה ופשוטה, פנייה בלשון רבים ("אתם"). קהל חרדי: ניסוח מכבד, בלי סלנג.
-7. העמותה: "הורה ומיוחד", המייל a@ho-me.org.il. אין להזכיר כתובת מייל אחרת. את "מימושים" לא מזכירים בתוכן הגיליון (המשבצת הקבועה "לא מסתדרים עם הבירוקרטיה?" בתחתית היא חלק מהתבנית, לא מהתוכן).
+7. העמותה: "הורה ומיוחד", המייל a@ho-me.org.il. אין להזכיר כתובת מייל אחרת. את "מימושים" לא מזכירים בתוכן הגיליון (המשבצת הקבועה "הבירוקרטיה מתישה?" בתחתית היא חלק מהתבנית, לא מהתוכן).
 8. לא ממציאים זכות או הליך שלא מופיעים במקורות. אם המקורות דלים, כותבים על מה שיש, בזהירות.
 9. בלי סימני מרקדאון, מלבד **הדגשה** של ביטוי אחד או שניים בכל קטע, אם יש צורך.`;
 
@@ -531,8 +531,8 @@ ${renderLead(content.lead || {})}
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f4f1fa" style="background-color:#f4f1fa; border:1px solid #e3def0; border-radius:10px;">
                       <tr><td bgcolor="#f4f1fa" align="center" valign="top" style="background-color:#f4f1fa; padding:10px 4px 10px 4px;">
                         <div style="font-size:17px; line-height:1; margin-bottom:4px;">&#129309;</div>
-                        <div style="color:#562E8C; font-size:13px; font-weight:800; line-height:1.25; margin-bottom:3px;">לא מסתדרים עם הבירוקרטיה?</div>
-                        <div style="color:#6b6b6b; font-size:12px; line-height:1.35; margin-bottom:8px;">מחלקת מימושים כאן בשבילכם</div>
+                        <div style="color:#562E8C; font-size:13px; font-weight:800; line-height:1.25; margin-bottom:3px;">הבירוקרטיה מתישה?</div>
+                        <div style="color:#6b6b6b; font-size:12px; line-height:1.35; margin-bottom:8px;">תנו למחלקת מימושים לטפל בזה</div>
                         <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;"><tr><td bgcolor="#562E8C" align="center" style="background-color:#562E8C; border-radius:14px;"><a href="https://ho-me.org.il/mimushim?utm_source=newsletter&amp;utm_medium=email" target="_blank" rel="noopener" style="display:inline-block; color:#ffffff; text-decoration:none; font-size:12px; font-weight:800; padding:6px 10px; border-radius:14px; line-height:1.2;">למימושים</a></td></tr></table>
                       </td></tr>
                     </table>
