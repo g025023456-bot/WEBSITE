@@ -672,6 +672,15 @@ body.st-open #eligPop{display:none!important}
 .st-info [hidden]{display:none!important}
 .st-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .st-actions .btn{min-height:48px;padding:12px 20px;font-size:16px}
+.st-bridge{margin:0;font-size:16px;line-height:1.6;color:var(--teal-dark);background:#EAF6F6;border-inline-start:4px solid var(--teal);border-radius:12px;padding:10px 14px;font-weight:600}
+.st-tools{display:flex;flex-wrap:wrap;gap:4px 20px}
+.st-tool{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:15px;font-weight:700;color:var(--purple);background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:underline;text-decoration-color:rgb(86 46 140 / .3);text-underline-offset:4px}
+.st-tool:hover,.st-tool:focus-visible{text-decoration-color:currentColor}
+.st-tool .ico{width:18px;height:18px}
+.st-tool[hidden]{display:none}
+.st-bridge-box{margin:28px auto 0;max-width:760px;background:#fff;border:1px solid #CFE7E7;border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.st-bridge-box p{margin:0;font-size:17px;line-height:1.7;color:var(--ink)}
+.st-bridge-box strong{color:var(--teal-dark)}
 .st-small{font-size:14px;color:var(--ink-soft);line-height:1.55;border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
 .st-close{position:absolute;top:10px;inset-inline-end:10px;width:46px;height:46px;border-radius:50%;border:0;background:rgb(255 255 255 / .94);color:var(--purple);display:grid;place-items:center;cursor:pointer;z-index:2;box-shadow:0 6px 16px rgb(0 0 0 / .25)}
 @media (min-width:720px){

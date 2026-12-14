@@ -41,6 +41,17 @@ HOME_COUNT = 4           # כמה סרטונים מופיעים בדף הבית
 
 DISCLAIMER = 'המידע בסרטונים כללי ואינו מהווה ייעוץ משפטי. הזכאות נקבעת על ידי המוסד לביטוח לאומי. המידע נכון למועד שבו הסרטון עלה לסטטוס.'
 SKI_QUOTE = 'זו רק חוויה אישית שאני משתף מהחיים שלי, בלי אחריות.'
+SITE = 'https://www.ho-me.org.il'
+OGDIR = os.path.join(ROOT, 'status', 'og')
+# הקשר בין הסקי לזכויות: משפט קבוע, ומשפט מיוחד כשמילה מסוימת מופיעה בשם הפרק
+SKI_BRIDGE = 'על השלג, כמו מול ביטוח לאומי: מתחילים מהמסלול הקל, ולא מוותרים אחרי הנפילה הראשונה.'
+SKI_BRIDGES = [
+    (('נפיל', 'נופל', 'קמים'), 'קיבלתם דחייה מביטוח לאומי? כמו בסקי, קמים וממשיכים: מגישים ערר.'),
+    (('ציוד',), 'גם לוועדה רפואית מגיעים עם ציוד: מסמכים רפואיים מסודרים, מוכנים מראש.'),
+    (('מפה', 'צבעים'), 'גם לזכויות יש מפה. כדאי לדעת באיזה מסלול אתם נמצאים, ומה עוד פתוח בפניכם.'),
+    (('בזול',), 'לגלוש בזול זה חכם. לוותר על מה שמגיע לכם, פחות.'),
+    (('משתנה',), 'השלג משתנה, וגם הזכויות מתעדכנות. שווה לבדוק מדי פעם מה חדש.'),
+]
 
 e = lambda s: html.escape(str(s or ''), quote=True)
 
@@ -59,6 +70,9 @@ def ico(name, cls='ico'):
     return f'<svg class="{cls}"><use href="#{name}"/></svg>'
 
 
+DL_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>'
+SEND_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l6.8 2.7 2.7 6.8 7.5-16.6zM10.3 13.3l4.4-4.4"/></svg>'
+LINK_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 13.8a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1.1 1.1M13.8 10.2a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1.1-1.1"/></svg>'
 PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>'
 
 
@@ -254,6 +268,108 @@ def make_web_files(item, src, video_path, dry):
             print('  הכנת התמונה נכשלה:', r.stderr[-300:])
 
 
+def ski_bridge(it):
+    t = it.get('title') or ''
+    for words, line in SKI_BRIDGES:
+        if any(w in t for w in words):
+            return line
+    return SKI_BRIDGE
+
+
+def share_title(it):
+    if it['kind'] == 'ski':
+        return 'סקי למתחילים · ' + ('טריילר' if it.get('ep') == 0 else f'פרק {it["ep"]}: {it["title"]}')
+    return it.get('hook') or it['title']
+
+
+def make_og(it):
+    """תמונת שיתוף 1200x630: תמונת השיתוף של מימושים, עם הקאבר של הסרטון במקום התמונה."""
+    out = os.path.join(OGDIR, it['id'] + '.jpg')
+    cover = os.path.join(ROOT, it['cover'])
+    if os.path.exists(out) or not os.path.exists(cover):
+        return
+    from PIL import Image, ImageDraw, ImageFilter, ImageOps
+    os.makedirs(OGDIR, exist_ok=True)
+    base = Image.open(os.path.join(ROOT, 'og-mimushim.jpg')).convert('RGBA')
+    S = 2
+    W, H, B, R = 436 * S, 466 * S, 11 * S, 26 * S
+    cov = Image.open(cover).convert('RGB')
+    iw, ih = W - 2 * B, H - 2 * B
+    fill = ImageOps.fit(cov, (iw, ih)).filter(ImageFilter.GaussianBlur(18 * S))
+    fill = Image.blend(fill, Image.new('RGB', (iw, ih), (40, 20, 70)), 0.45)
+    sw = round(cov.width * ih / cov.height)
+    fill.paste(cov.resize((sw, ih), Image.LANCZOS), ((iw - sw) // 2, 0))
+    d = ImageDraw.Draw(fill)
+    r, cx, cy = 36 * S, iw // 2, int(ih * 0.80)
+    d.ellipse((cx - r - 6 * S, cy - r - 6 * S, cx + r + 6 * S, cy + r + 6 * S), fill=(255, 255, 255))
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 212, 85))
+    t = r * 0.42
+    d.polygon([(cx - t * 0.7, cy - t), (cx - t * 0.7, cy + t), (cx + t * 1.05, cy)], fill=(86, 46, 140))
+    card = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, W - 1, H - 1), R, fill=255)
+    card.paste(Image.new('RGBA', (W, H), (255, 255, 255, 255)), (0, 0), m)
+    m2 = Image.new('L', (iw, ih), 0)
+    ImageDraw.Draw(m2).rounded_rectangle((0, 0, iw - 1, ih - 1), R - B, fill=255)
+    card.paste(fill.convert('RGBA'), (B, B), m2)
+    card = card.rotate(6, resample=Image.BICUBIC, expand=True)
+    card = card.resize((card.width // S, card.height // S), Image.LANCZOS)
+    x, y = 306 - card.width // 2, 316 - card.height // 2
+    sl = Image.new('RGBA', card.size, (20, 8, 40, 255))
+    sl.putalpha(card.split()[3].point(lambda v: int(v * 0.35)))
+    shadow = Image.new('RGBA', base.size, (0, 0, 0, 0))
+    shadow.paste(sl, (x + 6, y + 10), sl)
+    base = Image.alpha_composite(base, shadow.filter(ImageFilter.GaussianBlur(10)))
+    base.alpha_composite(card, (x, y))
+    base.convert('RGB').save(out, quality=86, optimize=True, progressive=True)
+
+
+def write_share_page(it):
+    """דף קצר לכל סרטון (/status/r9): וואטסאפ מציג ממנו תמונה וכותרת, והמבקר עובר מיד לסרטון באתר מימושים."""
+    iid = it['id']
+    title = share_title(it)
+    if it['kind'] == 'ski':
+        desc = 'סדרה קצרה של יהודה ממימושים. ' + ski_bridge(it)
+    else:
+        desc = 'סרטון קצר של מימושים על זכויות מביטוח לאומי. לצפייה, ולבדיקה מה מגיע לכם.'
+    url = f'{SITE}/status/{iid}'
+    img = f'{SITE}/status/og/{iid}.jpg'
+    target = f'/{PAGE}#{iid}'
+    html = f'''<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)} | מימושים</title>
+<meta name="robots" content="noindex, follow">
+<meta name="description" content="{e(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="מימושים · כל מה שמגיע לך">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="{e(title)} · סרטון של מימושים">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{img}">
+<link rel="icon" href="/favicon.ico">
+<script>location.replace({json.dumps(target)});</script>
+<style>body{{margin:0;min-height:100vh;display:grid;place-items:center;background:#562E8C;font-family:Heebo,Arial,sans-serif;color:#fff;text-align:center}}a{{color:#FFD455;font-weight:700;font-size:20px}}</style>
+</head>
+<body>
+<p><a href="{e(target)}">לצפייה בסרטון באתר מימושים</a></p>
+</body>
+</html>
+'''
+    open(os.path.join(ROOT, 'status', iid + '.html'), 'w', encoding='utf8').write(html)
+
+
 # ---------------------------------------------------------------- 5. הנתונים המצטברים
 def load_data():
     if os.path.exists(DATA):
@@ -414,17 +530,26 @@ def build_page(data, home):
   <div class="wrap">
     <div class="st-hobby">
       <div class="section-head reveal">
-        <span class="eyebrow">פינה אישית · לא קשור לביטוח לאומי</span>
+        <span class="eyebrow">פינה אישית · מהשלג לביטוח לאומי</span>
         <h2 class="title" id="skiTitle">סקי <em>למתחילים</em></h2>
         <p>חוץ מזכויות, יהודה אוהב לגלוש בסקי. בסדרה הקצרה הזו הוא משתף, צעד אחרי צעד, מה שכדאי לדעת לפני הפעם הראשונה על השלג.</p>
         <blockquote class="st-quote"><p>״{e(SKI_QUOTE)}״</p><cite>יהודה</cite></blockquote>
       </div>{ski_blocks}
+      <div class="st-bridge-box reveal">
+        <p><strong>מה הקשר לזכויות?</strong> יותר ממה שנדמה. גם על השלג וגם מול ביטוח לאומי מתחילים מהמסלול הקל, מכינים את הציוד מראש, לומדים לקרוא את המפה, ובעיקר לא מוותרים אחרי הנפילה הראשונה. קיבלתם דחייה? כמו בסקי, קמים וממשיכים. ואנחנו כאן כדי לעזור.</p>
+        <a class="btn btn-primary" href="#lead">נבדוק מה מגיע לכם</a>
+      </div>
     </div>
   </div>
 </section>
 '''
-    payload = json.dumps([{k: it.get(k) for k in ('id', 'kind', 'title', 'hook', 'text', 'date', 'video', 'cover', 'series', 'ep')}
-                          for it in rights + ski], ensure_ascii=False).replace('</', '<\\/')
+    def row(it):
+        d = {k: it.get(k) for k in ('id', 'kind', 'title', 'hook', 'text', 'date', 'video', 'cover', 'series', 'ep')}
+        d['share'] = f'{SITE}/status/{it["id"]}'
+        if it['kind'] == 'ski':
+            d['bridge'] = ski_bridge(it)
+        return d
+    payload = json.dumps([row(it) for it in rights + ski], ensure_ascii=False).replace('</', '<\\/')
 
     jump_ski = f'<a href="#ski">{ico("i-star")}סקי למתחילים</a>' if ski else ''
     main = f'''
@@ -433,7 +558,7 @@ def build_page(data, home):
   <div class="wrap">
     <nav class="crumbs" aria-label="מיקום בדף"><a href="mimushim.html">מימושים</a><span aria-hidden="true">·</span><span>הסטטוס שלנו</span></nav>
     <h1><span class="st-l">הסטטוס נמחק<br class="st-br"> אחרי יום.</span> <em>כאן הכל נשאר.</em></h1>
-    <p>אנחנו מעלים לסטטוס בוואטסאפ סרטונים קצרים על זכויות מביטוח לאומי. כאן שמור כל מה שעלה, כדי שתוכלו לחזור לסרטון, לצפות בו שוב ולשלוח אותו למי שצריך.</p>
+    <p>אנחנו מעלים לסטטוס בוואטסאפ סרטונים קצרים על זכויות מביטוח לאומי. כאן שמור כל מה שעלה, כדי שתוכלו לחזור לסרטון, לצפות בו שוב, להוריד אותו ולשלוח אותו למי שצריך.</p>
     <nav class="st-jump" aria-label="חלקי הדף"><a href="#rights">{ico('i-file')}סרטוני זכויות</a><a href="#newsletter">{ico('i-mail')}הניוזלטר</a>{jump_ski}</nav>
   </div>
 </section>
@@ -488,9 +613,15 @@ def build_page(data, home):
       <span class="st-kicker" id="stKicker"></span>
       <h3 id="stTitle"></h3>
       <div class="st-text" id="stText"></div>
+      <p class="st-bridge" id="stBridge" hidden></p>
       <div class="st-actions">
-        <button class="btn btn-wa" type="button" id="stShare">{ico('i-wa')}שלחו למי שצריך</button>
+        <a class="btn btn-wa" href="https://api.whatsapp.com/send" target="_blank" rel="noopener" id="stShare">{ico('i-wa')}שלחו בוואטסאפ</a>
         <a class="btn btn-primary" href="#lead" id="stLead">נבדוק מה מגיע לכם</a>
+      </div>
+      <div class="st-tools">
+        <a class="st-tool" href="#" id="stDl" download>{DL_SVG}הורדת הסרטון</a>
+        <button class="st-tool" type="button" id="stFile" hidden>{SEND_SVG}<span>שליחת הסרטון עצמו</span></button>
+        <button class="st-tool" type="button" id="stCopy">{LINK_SVG}<span>העתקת קישור</span></button>
       </div>
       <p class="st-small" id="stSmall"></p>
     </div>
@@ -507,6 +638,7 @@ def build_page(data, home):
   var modal=document.getElementById('stModal'), video=document.getElementById('stVideo'),
       tTitle=document.getElementById('stTitle'), tText=document.getElementById('stText'), tKicker=document.getElementById('stKicker'),
       tSmall=document.getElementById('stSmall'), lead=document.getElementById('stLead'), share=document.getElementById('stShare'),
+      tBridge=document.getElementById('stBridge'), dl=document.getElementById('stDl'), sendFile=document.getElementById('stFile'), copyBtn=document.getElementById('stCopy'),
       closeBtn=document.getElementById('stClose'), current=null, opener=null, pushed=false;
   var DISC={json.dumps(DISCLAIMER, ensure_ascii=False)}, SKI={json.dumps(SKI_QUOTE, ensure_ascii=False)};
   function fmt(d){{ if(!d) return ''; var p=d.split('-'); return p[2]+'.'+p[1]+'.'+p[0]; }}
@@ -520,7 +652,10 @@ def build_page(data, home):
     if(body && v.hook && body.indexOf(v.hook)===0){{ body=body.slice(v.hook.length).replace(/^\\s+/,''); }}
     tText.textContent = body; tText.hidden = !body;
     tSmall.textContent = ski ? ('״'+SKI+'״ · יהודה') : DISC;
-    lead.hidden = ski;
+    tBridge.textContent = ski ? (v.bridge||'') : ''; tBridge.hidden = !ski || !v.bridge;
+    share.href='https://api.whatsapp.com/send?text='+encodeURIComponent(shareText(v,true));
+    dl.href=v.video; dl.setAttribute('download', fileName(v));
+    setLabel(sendFile,'שליחת הסרטון עצמו'); setLabel(copyBtn,'העתקת קישור');
     video.poster=v.cover; video.src=v.video;
     modal.hidden=false; document.body.classList.add('st-open');
     if(push){{ history.pushState({{st:id}},'','#'+id); pushed=true; }} else {{ pushed=false; }}
@@ -557,13 +692,43 @@ def build_page(data, home):
       else if(!ev.shiftKey && document.activeElement===z){{ ev.preventDefault(); a.focus(); }}
     }}
   }});
-  share.addEventListener('click',function(){{
-    if(!current) return;
-    var url=location.origin+location.pathname+'#'+current.id;
-    var txt=(current.kind==='ski'?('סקי למתחילים: '+current.title):(current.hook||current.title));
-    if(window.gtag) gtag('event','status_video_share',{{video_id:current.id}});
-    if(navigator.share){{ navigator.share({{title:txt,text:txt,url:url}}).catch(function(){{}}); return; }}
-    window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(txt+'\\n'+url),'_blank','noopener');
+  /* שיתוף: תמיד עם קישור לסרטון באתר מימושים */
+  function shareTitle(v){{ return v.kind==='ski' ? ('סקי למתחילים · '+(v.ep?('פרק '+v.ep+': '+v.title):'טריילר')) : (v.hook||v.title); }}
+  function shareText(v,withUrl){{
+    var line = v.kind==='ski' ? 'סדרה קצרה של יהודה ממימושים, שעוזרים למשפחות לקבל את מה שמגיע להן מביטוח לאומי:' : 'סרטון קצר של מימושים על זכויות מביטוח לאומי. לצפייה ולבדיקה מה מגיע לכם:';
+    return shareTitle(v)+'\\n'+line+(withUrl?('\\n'+v.share):'');
+  }}
+  function fileName(v){{ var t=v.kind==='ski' ? ('סקי למתחילים - '+(v.ep?('פרק '+v.ep+' - '+v.title):'טריילר')) : ('מימושים - '+(v.hook||v.title)); return t.replace(/[\\\\/:*?"<>|]/g,'').slice(0,90)+'.mp4'; }}
+  function setLabel(b,t){{ var s=b.querySelector('span'); if(s) s.textContent=t; }}
+  function track(name,how){{ if(window.gtag&&current) gtag('event',name,{{video_id:current.id,method:how}}); }}
+  share.addEventListener('click',function(){{ track('status_video_share','whatsapp'); }});
+  dl.addEventListener('click',function(){{ track('status_video_download','file'); }});
+  var canFiles=false;
+  try{{ canFiles=!!(navigator.canShare && navigator.canShare({{files:[new File([''],'a.mp4',{{type:'video/mp4'}})]}})); }}catch(err){{}}
+  sendFile.hidden=!canFiles;
+  var files={{}};
+  sendFile.addEventListener('click',function(){{
+    var v=current; if(!v) return;
+    function go(f){{
+      navigator.share({{files:[f],text:shareText(v,true)}}).then(function(){{ track('status_video_share','file'); setLabel(sendFile,'שליחת הסרטון עצמו'); }})
+        .catch(function(err){{ setLabel(sendFile, err&&err.name==='NotAllowedError' ? 'הסרטון מוכן, לחצו שוב לשליחה' : 'שליחת הסרטון עצמו'); }});
+    }}
+    if(files[v.id]){{ go(files[v.id]); return; }}
+    setLabel(sendFile,'מכין את הסרטון...');
+    fetch(v.video).then(function(r){{ return r.blob(); }}).then(function(b){{
+      files[v.id]=new File([b],fileName(v),{{type:'video/mp4'}}); if(current===v) go(files[v.id]);
+    }}).catch(function(){{ setLabel(sendFile,'שליחת הסרטון עצמו'); }});
+  }});
+  copyBtn.addEventListener('click',function(){{
+    var v=current; if(!v) return;
+    function done(){{ setLabel(copyBtn,'הקישור הועתק'); track('status_video_share','copy'); setTimeout(function(){{ setLabel(copyBtn,'העתקת קישור'); }},2500); }}
+    function old(){{
+      var ta=document.createElement('textarea'); ta.value=v.share; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); var ok=false; try{{ ok=document.execCommand('copy'); }}catch(err){{}} ta.remove();
+      if(ok) done(); else {{ try{{ window.prompt('העתיקו את הקישור:',v.share); }}catch(err){{}} }}
+    }}
+    if(navigator.clipboard&&navigator.clipboard.writeText){{ navigator.clipboard.writeText(v.share).then(done,old); }}
+    else old();
   }});
   var mb=document.getElementById('stMoreBtn');
   if(mb) mb.addEventListener('click',function(){{
@@ -664,6 +829,9 @@ def main():
     if missing:
         print('אזהרה: אין קובץ וידאו לאתר עבור: ' + ', '.join(missing))
     save_data(data)
+    for it in data['items']:
+        make_og(it)
+        write_share_page(it)
     home = open(HOME, encoding='utf8').read()
     if '<!--status-teaser:start-->' not in home:
         print('חסר הסימון <!--status-teaser:start--> בדף הבית')

@@ -119,7 +119,7 @@
   <div class="wrap">
     <nav class="crumbs" aria-label="מיקום בדף"><a href="mimushim.html">מימושים</a><span aria-hidden="true">·</span><span>הסטטוס שלנו</span></nav>
     <h1><span class="st-l">הסטטוס נמחק<br class="st-br"> אחרי יום.</span> <em>כאן הכל נשאר.</em></h1>
-    <p>אנחנו מעלים לסטטוס בוואטסאפ סרטונים קצרים על זכויות מביטוח לאומי. כאן שמור כל מה שעלה, כדי שתוכלו לחזור לסרטון, לצפות בו שוב ולשלוח אותו למי שצריך.</p>
+    <p>אנחנו מעלים לסטטוס בוואטסאפ סרטונים קצרים על זכויות מביטוח לאומי. כאן שמור כל מה שעלה, כדי שתוכלו לחזור לסרטון, לצפות בו שוב, להוריד אותו ולשלוח אותו למי שצריך.</p>
     <nav class="st-jump" aria-label="חלקי הדף"><a href="#rights"><svg class="ico"><use href="#i-file"/></svg>סרטוני זכויות</a><a href="#newsletter"><svg class="ico"><use href="#i-mail"/></svg>הניוזלטר</a><a href="#ski"><svg class="ico"><use href="#i-star"/></svg>סקי למתחילים</a></nav>
   </div>
 </section>
@@ -180,7 +180,7 @@
   <div class="wrap">
     <div class="st-hobby">
       <div class="section-head reveal">
-        <span class="eyebrow">פינה אישית · לא קשור לביטוח לאומי</span>
+        <span class="eyebrow">פינה אישית · מהשלג לביטוח לאומי</span>
         <h2 class="title" id="skiTitle">סקי <em>למתחילים</em></h2>
         <p>חוץ מזכויות, יהודה אוהב לגלוש בסקי. בסדרה הקצרה הזו הוא משתף, צעד אחרי צעד, מה שכדאי לדעת לפני הפעם הראשונה על השלג.</p>
         <blockquote class="st-quote"><p>״זו רק חוויה אישית שאני משתף מהחיים שלי, בלי אחריות.״</p><cite>יהודה</cite></blockquote>
@@ -199,6 +199,10 @@
         <span class="st-thumb"><img src="status/c/s1-2.webp" alt="" loading="lazy" width="480" height="853"><span class="st-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg></span><span class="st-dur">0:52</span></span>
         <span class="st-ep">פרק 2</span><span class="st-hook">הפיצה</span>
       </a>
+      </div>
+      <div class="st-bridge-box reveal">
+        <p><strong>מה הקשר לזכויות?</strong> יותר ממה שנדמה. גם על השלג וגם מול ביטוח לאומי מתחילים מהמסלול הקל, מכינים את הציוד מראש, לומדים לקרוא את המפה, ובעיקר לא מוותרים אחרי הנפילה הראשונה. קיבלתם דחייה? כמו בסקי, קמים וממשיכים. ואנחנו כאן כדי לעזור.</p>
+        <a class="btn btn-primary" href="#lead">נבדוק מה מגיע לכם</a>
       </div>
     </div>
   </div>
@@ -225,16 +229,22 @@
       <span class="st-kicker" id="stKicker"></span>
       <h3 id="stTitle"></h3>
       <div class="st-text" id="stText"></div>
+      <p class="st-bridge" id="stBridge" hidden></p>
       <div class="st-actions">
-        <button class="btn btn-wa" type="button" id="stShare"><svg class="ico"><use href="#i-wa"/></svg>שלחו למי שצריך</button>
+        <a class="btn btn-wa" href="https://api.whatsapp.com/send" target="_blank" rel="noopener" id="stShare"><svg class="ico"><use href="#i-wa"/></svg>שלחו בוואטסאפ</a>
         <a class="btn btn-primary" href="#lead" id="stLead">נבדוק מה מגיע לכם</a>
+      </div>
+      <div class="st-tools">
+        <a class="st-tool" href="#" id="stDl" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>הורדת הסרטון</a>
+        <button class="st-tool" type="button" id="stFile" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l6.8 2.7 2.7 6.8 7.5-16.6zM10.3 13.3l4.4-4.4"/></svg><span>שליחת הסרטון עצמו</span></button>
+        <button class="st-tool" type="button" id="stCopy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 13.8a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1.1 1.1M13.8 10.2a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1.1-1.1"/></svg><span>העתקת קישור</span></button>
       </div>
       <p class="st-small" id="stSmall"></p>
     </div>
   </div>
 </div>
 
-<script type="application/json" id="stData">[{"id": "r4", "kind": "rights", "title": "3 טיפים לנכות כללית", "hook": "מגישים תביעה לקצבת נכות כללית?", "text": "מגישים תביעה לקצבת נכות כללית?\nהנה 3 טיפים שחבל לפספס:\n\n1. לא לחכות עם ההגשה. ביטוח לאומי משלם לכל היותר 12 חודשים אחורה, מיום שהגשתם את התביעה.\n2. לצרף מסמכים רפואיים על כל הבעיות, לא רק על העיקרית. כל בעיה רפואית יכולה להוסיף אחוזי נכות.\n3. לא מסכימים עם האחוזים שנקבעו? אפשר לערער, תוך 60 יום מהיום שקיבלתם את המכתב.", "date": "2026-12-14", "video": "status/v/r4.mp4", "cover": "status/c/r4.webp", "series": null, "ep": null}, {"id": "r8", "kind": "rights", "title": "המכתב שנזרק לפח", "hook": "קיבלתם תשובה שלילית מהוועדה הרפואית? יוסי כבר זרק את המכתב לפח.", "text": "קיבלתם תשובה שלילית מהוועדה הרפואית? יוסי כבר זרק את המכתב לפח.\n\nרגע. לא זורקים.\nעל החלטה של ועדה רפואית בנכות כללית, אפשר להגיש ערר תוך 60 יום מקבלת ההחלטה.\nובמימושים מלווים אתכם עד הסוף.\n\nתשובה שלילית? זה לא הסוף.", "date": "2026-12-12", "video": "status/v/r8.mp4", "cover": "status/c/r8.webp", "series": null, "ep": null}, {"id": "r6", "kind": "rights", "title": "מכתב במקפיא", "hook": "קיבלתם מכתב מביטוח לאומי ושמתם אותו בצד? יוסי שם אותו במקפיא.", "text": "קיבלתם מכתב מביטוח לאומי ושמתם אותו בצד? יוסי שם אותו במקפיא.\n\nכדאי לפתוח כל מכתב מביטוח לאומי מיד. לפעמים זה זימון לוועדה רפואית, עם תאריך ושעה.\n\nבמימושים בודקים מה מגיע לכם, מכינים תיק מסודר, ומלווים עד הסוף.\n\nמכתב מביטוח לאומי? לא מחביאים. מביאים אלינו.", "date": "2026-12-10", "video": "status/v/r6.mp4", "cover": "status/c/r6.webp", "series": null, "ep": null}, {"id": "r28", "kind": "rights", "title": "עדכונים מהסטטוס", "hook": "כמה עדכונים לגבי הסטטוסים:", "text": "כמה עדכונים לגבי הסטטוסים:\nיש המון בקשות לעוד סרטוני סקי ⛷️, אז נעשה את זה כך: יום אחד נעלה סרטון סקי, ויום אחד סרטון שקשור למיצוי זכויות ומידע.\nיש שאלות או פרטים שרוצים לברר? תמיד אפשר לשלוח לי בפרטי, ונענה בשמחה 😊\n\nלגבי אלרגיה, כי מלא שואלים: זה משהו שאפשר להגיש לבד.\nהתנאים:\n✅ מגיל שנה עד גיל 8 (התעדכן לפני כחודש)\n✅ המלצה למזרק אפיפן\n✅ בדיקה לאלרגיה, שמראה שזה מסכן חיים\n\nבהמשך נעלה סרטון מסכם על כל הנושא של מיצוי זכויות, על יענקי המתוק, ועל עוד כמה כובעים.\nעד אז, שיהיה לכם יום מוצלח, קריר ונעים ❄️", "date": "2026-12-09", "video": "status/v/r28.mp4", "cover": "status/c/r28.webp", "series": null, "ep": null}, {"id": "r9", "kind": "rights", "title": "יוסי והאלרגיה", "hook": "הילד שלכם אלרגי למזון, ויש לו אפיפן?", "text": "הילד שלכם אלרגי למזון, ויש לו אפיפן?\nייתכן שמגיעה לכם גמלת ילד נכה מביטוח לאומי, גם בלי אירוע קשה שנגמר בבית חולים.\n\nמה צריך:\n1. ילד מגיל שנה ועד גיל 8.\n2. בדיקת אלרגיה מהשנה האחרונה (מ-12 החודשים שלפני הגשת התביעה).\n3. חוות דעת של רופא מומחה לאלרגיה, שממליץ על אפיפן.\n\nהגמלה היא כ-2,000 ₪ בכל חודש. חבל לוותר עליה.", "date": "2026-12-08", "video": "status/v/r9.mp4", "cover": "status/c/r9.webp", "series": null, "ep": null}, {"id": "r5", "kind": "rights", "title": "כל מה שמגיע לכם בסטטוס", "hook": "קצבאות כמו נכות, סיעוד וילד נכה לא מגיעות לבד. צריך לבקש אותן.", "text": "קצבאות כמו נכות, סיעוד וילד נכה לא מגיעות לבד. צריך לבקש אותן.\n\nמהיום, כאן בסטטוס של מימושים: סרטונים קצרים שמסבירים מה מגיע לכם, ואיך מבקשים.\nנדבר על כל הזכויות שלכם, עם מידע ועדכונים חשובים.\nויהיו גם סיפורים מצחיקים ודברים מעניינים.\n\nבסרטון הבא: הבן של יוסי אלרגי לבוטנים. גם לו מגיע משהו?\n\nיש לכם שאלה משלכם? כתבו לנו בוואטסאפ.", "date": "2026-12-05", "video": "status/v/r5.mp4", "cover": "status/c/r5.webp", "series": null, "ep": null}, {"id": "s1-0", "kind": "ski", "title": "טריילר", "hook": null, "text": null, "date": null, "video": "status/v/s1-0.mp4", "cover": "status/c/s1-0.webp", "series": 1, "ep": 0}, {"id": "s1-1", "kind": "ski", "title": "למה סקי", "hook": null, "text": null, "date": null, "video": "status/v/s1-1.mp4", "cover": "status/c/s1-1.webp", "series": 1, "ep": 1}, {"id": "s1-2", "kind": "ski", "title": "הפיצה", "hook": null, "text": null, "date": "2026-12-09", "video": "status/v/s1-2.mp4", "cover": "status/c/s1-2.webp", "series": 1, "ep": 2}]</script>
+<script type="application/json" id="stData">[{"id": "r4", "kind": "rights", "title": "3 טיפים לנכות כללית", "hook": "מגישים תביעה לקצבת נכות כללית?", "text": "מגישים תביעה לקצבת נכות כללית?\nהנה 3 טיפים שחבל לפספס:\n\n1. לא לחכות עם ההגשה. ביטוח לאומי משלם לכל היותר 12 חודשים אחורה, מיום שהגשתם את התביעה.\n2. לצרף מסמכים רפואיים על כל הבעיות, לא רק על העיקרית. כל בעיה רפואית יכולה להוסיף אחוזי נכות.\n3. לא מסכימים עם האחוזים שנקבעו? אפשר לערער, תוך 60 יום מהיום שקיבלתם את המכתב.", "date": "2026-12-14", "video": "status/v/r4.mp4", "cover": "status/c/r4.webp", "series": null, "ep": null, "share": "https://www.ho-me.org.il/status/r4"}, {"id": "r8", "kind": "rights", "title": "המכתב שנזרק לפח", "hook": "קיבלתם תשובה שלילית מהוועדה הרפואית? יוסי כבר זרק את המכתב לפח.", "text": "קיבלתם תשובה שלילית מהוועדה הרפואית? יוסי כבר זרק את המכתב לפח.\n\nרגע. לא זורקים.\nעל החלטה של ועדה רפואית בנכות כללית, אפשר להגיש ערר תוך 60 יום מקבלת ההחלטה.\nובמימושים מלווים אתכם עד הסוף.\n\nתשובה שלילית? זה לא הסוף.", "date": "2026-12-12", "video": "status/v/r8.mp4", "cover": "status/c/r8.webp", "series": null, "ep": null, "share": "https://www.ho-me.org.il/status/r8"}, {"id": "r6", "kind": "rights", "title": "מכתב במקפיא", "hook": "קיבלתם מכתב מביטוח לאומי ושמתם אותו בצד? יוסי שם אותו במקפיא.", "text": "קיבלתם מכתב מביטוח לאומי ושמתם אותו בצד? יוסי שם אותו במקפיא.\n\nכדאי לפתוח כל מכתב מביטוח לאומי מיד. לפעמים זה זימון לוועדה רפואית, עם תאריך ושעה.\n\nבמימושים בודקים מה מגיע לכם, מכינים תיק מסודר, ומלווים עד הסוף.\n\nמכתב מביטוח לאומי? לא מחביאים. מביאים אלינו.", "date": "2026-12-10", "video": "status/v/r6.mp4", "cover": "status/c/r6.webp", "series": null, "ep": null, "share": "https://www.ho-me.org.il/status/r6"}, {"id": "r28", "kind": "rights", "title": "עדכונים מהסטטוס", "hook": "כמה עדכונים לגבי הסטטוסים:", "text": "כמה עדכונים לגבי הסטטוסים:\nיש המון בקשות לעוד סרטוני סקי ⛷️, אז נעשה את זה כך: יום אחד נעלה סרטון סקי, ויום אחד סרטון שקשור למיצוי זכויות ומידע.\nיש שאלות או פרטים שרוצים לברר? תמיד אפשר לשלוח לי בפרטי, ונענה בשמחה 😊\n\nלגבי אלרגיה, כי מלא שואלים: זה משהו שאפשר להגיש לבד.\nהתנאים:\n✅ מגיל שנה עד גיל 8 (התעדכן לפני כחודש)\n✅ המלצה למזרק אפיפן\n✅ בדיקה לאלרגיה, שמראה שזה מסכן חיים\n\nבהמשך נעלה סרטון מסכם על כל הנושא של מיצוי זכויות, על יענקי המתוק, ועל עוד כמה כובעים.\nעד אז, שיהיה לכם יום מוצלח, קריר ונעים ❄️", "date": "2026-12-09", "video": "status/v/r28.mp4", "cover": "status/c/r28.webp", "series": null, "ep": null, "share": "https://www.ho-me.org.il/status/r28"}, {"id": "r9", "kind": "rights", "title": "יוסי והאלרגיה", "hook": "הילד שלכם אלרגי למזון, ויש לו אפיפן?", "text": "הילד שלכם אלרגי למזון, ויש לו אפיפן?\nייתכן שמגיעה לכם גמלת ילד נכה מביטוח לאומי, גם בלי אירוע קשה שנגמר בבית חולים.\n\nמה צריך:\n1. ילד מגיל שנה ועד גיל 8.\n2. בדיקת אלרגיה מהשנה האחרונה (מ-12 החודשים שלפני הגשת התביעה).\n3. חוות דעת של רופא מומחה לאלרגיה, שממליץ על אפיפן.\n\nהגמלה היא כ-2,000 ₪ בכל חודש. חבל לוותר עליה.", "date": "2026-12-08", "video": "status/v/r9.mp4", "cover": "status/c/r9.webp", "series": null, "ep": null, "share": "https://www.ho-me.org.il/status/r9"}, {"id": "r5", "kind": "rights", "title": "כל מה שמגיע לכם בסטטוס", "hook": "קצבאות כמו נכות, סיעוד וילד נכה לא מגיעות לבד. צריך לבקש אותן.", "text": "קצבאות כמו נכות, סיעוד וילד נכה לא מגיעות לבד. צריך לבקש אותן.\n\nמהיום, כאן בסטטוס של מימושים: סרטונים קצרים שמסבירים מה מגיע לכם, ואיך מבקשים.\nנדבר על כל הזכויות שלכם, עם מידע ועדכונים חשובים.\nויהיו גם סיפורים מצחיקים ודברים מעניינים.\n\nבסרטון הבא: הבן של יוסי אלרגי לבוטנים. גם לו מגיע משהו?\n\nיש לכם שאלה משלכם? כתבו לנו בוואטסאפ.", "date": "2026-12-05", "video": "status/v/r5.mp4", "cover": "status/c/r5.webp", "series": null, "ep": null, "share": "https://www.ho-me.org.il/status/r5"}, {"id": "s1-0", "kind": "ski", "title": "טריילר", "hook": null, "text": null, "date": null, "video": "status/v/s1-0.mp4", "cover": "status/c/s1-0.webp", "series": 1, "ep": 0, "share": "https://www.ho-me.org.il/status/s1-0", "bridge": "על השלג, כמו מול ביטוח לאומי: מתחילים מהמסלול הקל, ולא מוותרים אחרי הנפילה הראשונה."}, {"id": "s1-1", "kind": "ski", "title": "למה סקי", "hook": null, "text": null, "date": null, "video": "status/v/s1-1.mp4", "cover": "status/c/s1-1.webp", "series": 1, "ep": 1, "share": "https://www.ho-me.org.il/status/s1-1", "bridge": "על השלג, כמו מול ביטוח לאומי: מתחילים מהמסלול הקל, ולא מוותרים אחרי הנפילה הראשונה."}, {"id": "s1-2", "kind": "ski", "title": "הפיצה", "hook": null, "text": null, "date": "2026-12-09", "video": "status/v/s1-2.mp4", "cover": "status/c/s1-2.webp", "series": 1, "ep": 2, "share": "https://www.ho-me.org.il/status/s1-2", "bridge": "על השלג, כמו מול ביטוח לאומי: מתחילים מהמסלול הקל, ולא מוותרים אחרי הנפילה הראשונה."}]</script>
 <script src="newsletter/newsletter-data.js"></script>
 <script>
 /* הסטטוס שלנו: נגן בחלון, קישור ישיר לכל סרטון, שיתוף, והגיליונות האחרונים של הניוזלטר */
@@ -244,6 +254,7 @@
   var modal=document.getElementById('stModal'), video=document.getElementById('stVideo'),
       tTitle=document.getElementById('stTitle'), tText=document.getElementById('stText'), tKicker=document.getElementById('stKicker'),
       tSmall=document.getElementById('stSmall'), lead=document.getElementById('stLead'), share=document.getElementById('stShare'),
+      tBridge=document.getElementById('stBridge'), dl=document.getElementById('stDl'), sendFile=document.getElementById('stFile'), copyBtn=document.getElementById('stCopy'),
       closeBtn=document.getElementById('stClose'), current=null, opener=null, pushed=false;
   var DISC="המידע בסרטונים כללי ואינו מהווה ייעוץ משפטי. הזכאות נקבעת על ידי המוסד לביטוח לאומי. המידע נכון למועד שבו הסרטון עלה לסטטוס.", SKI="זו רק חוויה אישית שאני משתף מהחיים שלי, בלי אחריות.";
   function fmt(d){ if(!d) return ''; var p=d.split('-'); return p[2]+'.'+p[1]+'.'+p[0]; }
@@ -257,7 +268,10 @@
     if(body && v.hook && body.indexOf(v.hook)===0){ body=body.slice(v.hook.length).replace(/^\s+/,''); }
     tText.textContent = body; tText.hidden = !body;
     tSmall.textContent = ski ? ('״'+SKI+'״ · יהודה') : DISC;
-    lead.hidden = ski;
+    tBridge.textContent = ski ? (v.bridge||'') : ''; tBridge.hidden = !ski || !v.bridge;
+    share.href='https://api.whatsapp.com/send?text='+encodeURIComponent(shareText(v,true));
+    dl.href=v.video; dl.setAttribute('download', fileName(v));
+    setLabel(sendFile,'שליחת הסרטון עצמו'); setLabel(copyBtn,'העתקת קישור');
     video.poster=v.cover; video.src=v.video;
     modal.hidden=false; document.body.classList.add('st-open');
     if(push){ history.pushState({st:id},'','#'+id); pushed=true; } else { pushed=false; }
@@ -294,13 +308,43 @@
       else if(!ev.shiftKey && document.activeElement===z){ ev.preventDefault(); a.focus(); }
     }
   });
-  share.addEventListener('click',function(){
-    if(!current) return;
-    var url=location.origin+location.pathname+'#'+current.id;
-    var txt=(current.kind==='ski'?('סקי למתחילים: '+current.title):(current.hook||current.title));
-    if(window.gtag) gtag('event','status_video_share',{video_id:current.id});
-    if(navigator.share){ navigator.share({title:txt,text:txt,url:url}).catch(function(){}); return; }
-    window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(txt+'\n'+url),'_blank','noopener');
+  /* שיתוף: תמיד עם קישור לסרטון באתר מימושים */
+  function shareTitle(v){ return v.kind==='ski' ? ('סקי למתחילים · '+(v.ep?('פרק '+v.ep+': '+v.title):'טריילר')) : (v.hook||v.title); }
+  function shareText(v,withUrl){
+    var line = v.kind==='ski' ? 'סדרה קצרה של יהודה ממימושים, שעוזרים למשפחות לקבל את מה שמגיע להן מביטוח לאומי:' : 'סרטון קצר של מימושים על זכויות מביטוח לאומי. לצפייה ולבדיקה מה מגיע לכם:';
+    return shareTitle(v)+'\n'+line+(withUrl?('\n'+v.share):'');
+  }
+  function fileName(v){ var t=v.kind==='ski' ? ('סקי למתחילים - '+(v.ep?('פרק '+v.ep+' - '+v.title):'טריילר')) : ('מימושים - '+(v.hook||v.title)); return t.replace(/[\\/:*?"<>|]/g,'').slice(0,90)+'.mp4'; }
+  function setLabel(b,t){ var s=b.querySelector('span'); if(s) s.textContent=t; }
+  function track(name,how){ if(window.gtag&&current) gtag('event',name,{video_id:current.id,method:how}); }
+  share.addEventListener('click',function(){ track('status_video_share','whatsapp'); });
+  dl.addEventListener('click',function(){ track('status_video_download','file'); });
+  var canFiles=false;
+  try{ canFiles=!!(navigator.canShare && navigator.canShare({files:[new File([''],'a.mp4',{type:'video/mp4'})]})); }catch(err){}
+  sendFile.hidden=!canFiles;
+  var files={};
+  sendFile.addEventListener('click',function(){
+    var v=current; if(!v) return;
+    function go(f){
+      navigator.share({files:[f],text:shareText(v,true)}).then(function(){ track('status_video_share','file'); setLabel(sendFile,'שליחת הסרטון עצמו'); })
+        .catch(function(err){ setLabel(sendFile, err&&err.name==='NotAllowedError' ? 'הסרטון מוכן, לחצו שוב לשליחה' : 'שליחת הסרטון עצמו'); });
+    }
+    if(files[v.id]){ go(files[v.id]); return; }
+    setLabel(sendFile,'מכין את הסרטון...');
+    fetch(v.video).then(function(r){ return r.blob(); }).then(function(b){
+      files[v.id]=new File([b],fileName(v),{type:'video/mp4'}); if(current===v) go(files[v.id]);
+    }).catch(function(){ setLabel(sendFile,'שליחת הסרטון עצמו'); });
+  });
+  copyBtn.addEventListener('click',function(){
+    var v=current; if(!v) return;
+    function done(){ setLabel(copyBtn,'הקישור הועתק'); track('status_video_share','copy'); setTimeout(function(){ setLabel(copyBtn,'העתקת קישור'); },2500); }
+    function old(){
+      var ta=document.createElement('textarea'); ta.value=v.share; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(err){} ta.remove();
+      if(ok) done(); else { try{ window.prompt('העתיקו את הקישור:',v.share); }catch(err){} }
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(v.share).then(done,old); }
+    else old();
   });
   var mb=document.getElementById('stMoreBtn');
   if(mb) mb.addEventListener('click',function(){
