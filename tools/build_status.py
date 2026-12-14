@@ -1,0 +1,682 @@
+# -*- coding: utf-8 -*-
+"""
+בונה את דף "הסטטוס שלנו" של מימושים (mimushim-status.html)
+ואת הקטע "זכויות בדקה" בדף הבית, מתוך הסרטונים שכבר עלו לסטטוס בוואטסאפ.
+
+הרצה (מתיקיית האתר):  python tools/build_status.py
+  --dry      רק מראה מה נמצא, בלי להכין קבצים ובלי לכתוב דפים
+  --videos   נתיב אחר לתיקייה "סרטונים לעצלנים"
+
+מה הכלי עושה, לפי הסדר:
+1. קורא את לוח ההעלאה בתיקייה "חומר להעלאה לסטטוס" (כל החודשים, כולל "כבר עלה").
+   מכל שם קובץ הוא לוקח את התאריך והשעה (למשל "שלישי 15.12 - שעה 20.00").
+2. סרטון נכנס לאתר רק אחרי שעלה לסטטוס: כשהשעה שלו כבר עברה (שעון ישראל),
+   או כשהוא נמצא בתיקייה "כבר עלה".
+3. את המקור של כל סרטון הוא מוצא ב"הסרטונים שלי" (לפי גודל הקובץ, מספר הפרק או השם),
+   ומשם לוקח את הקאבר ואת הטקסט לפוסט. הווידאו עצמו נלקח מהקובץ שבלוח, כי זה מה שעלה בפועל.
+4. מכין גרסה קלה לאתר (status/v/<id>.mp4) ותמונה קטנה (status/c/<id>.webp),
+   רק למה שעוד אין. ffmpeg רץ על ליבה אחת ובעדיפות נמוכה, כדי לא להעמיס על המחשב.
+5. שומר הכל ב-status/status.json. הקובץ הזה מצטבר: סרטון שנכנס פעם נשאר לתמיד,
+   גם אם הקובץ נמחק או הועבר מהתיקייה במחשב.
+6. בונה מחדש את mimushim-status.html, את הקטע בדף הבית ואת מפת האתר.
+
+לא נוגעים ידנית ב-mimushim-status.html. התפריט, הכותרת התחתונה והסקריפטים נלקחים מ-mimushim.html.
+הכלי רק קורא מתיקיית הסרטונים. הוא לא משנה, לא מעביר ולא מוחק שם כלום.
+"""
+import json, re, html, os, sys, datetime, subprocess, difflib, argparse
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, 'status', 'status.json')
+VDIR = os.path.join(ROOT, 'status', 'v')
+CDIR = os.path.join(ROOT, 'status', 'c')
+HOME = os.path.join(ROOT, 'mimushim.html')
+OUT = os.path.join(ROOT, 'mimushim-status.html')
+SITEMAP = os.path.join(ROOT, 'sitemap.xml')
+PAGE = 'mimushim-status.html'
+VIDEOS_DEFAULT = r'C:\Users\a0527\Desktop\סרטונים לעצלנים'
+TZ = ZoneInfo('Asia/Jerusalem')
+SHOW_FIRST = 10          # כמה סרטוני זכויות מוצגים לפני הכפתור "לסרטונים הקודמים"
+HOME_COUNT = 4           # כמה סרטונים מופיעים בדף הבית
+
+DISCLAIMER = 'המידע בסרטונים כללי ואינו מהווה ייעוץ משפטי. הזכאות נקבעת על ידי המוסד לביטוח לאומי. המידע נכון למועד שבו הסרטון עלה לסטטוס.'
+SKI_QUOTE = 'זו רק חוויה אישית שאני משתף מהחיים שלי, בלי אחריות.'
+
+e = lambda s: html.escape(str(s or ''), quote=True)
+
+
+# ---------------------------------------------------------------- עזרים
+def he_date(iso):
+    return datetime.date.fromisoformat(iso).strftime('%d.%m.%Y') if iso else ''
+
+
+def mmss(sec):
+    sec = int(round(sec or 0))
+    return f'{sec // 60}:{sec % 60:02d}'
+
+
+def ico(name, cls='ico'):
+    return f'<svg class="{cls}"><use href="#{name}"/></svg>'
+
+
+PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>'
+
+
+def norm(s):
+    s = re.sub(r'[^\w]', '', s or '')
+    return s.replace('_', '')
+
+
+def run_low(cmd):
+    """מריץ פקודה בעדיפות נמוכה (בחלונות), כדי שהמחשב לא יורגש עמוס."""
+    flags = getattr(subprocess, 'IDLE_PRIORITY_CLASS', 0)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding='utf8', errors='replace', creationflags=flags)
+
+
+def duration_of(path):
+    r = run_low(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path])
+    try:
+        return round(float(r.stdout.strip()), 1)
+    except ValueError:
+        return 0
+
+
+# ---------------------------------------------------------------- 1. המקורות ב"הסרטונים שלי"
+def index_sources(videos_root):
+    """כל הסרטונים המוכנים, לפי גודל הקובץ. מחזיר מילון: גודל -> פרטי המקור."""
+    mine = os.path.join(videos_root, 'הסרטונים שלי')
+    by_size = {}
+    for dirpath, dirnames, filenames in os.walk(mine):
+        dirnames[:] = [d for d in dirnames if d != 'ארכיון']
+        if os.path.basename(dirpath) != '1 - להעלאה':
+            continue
+        topic_dir = os.path.dirname(dirpath)
+        topic = os.path.basename(topic_dir)
+        parent = os.path.basename(os.path.dirname(topic_dir))
+        for f in filenames:
+            if not f.lower().endswith('.mp4'):
+                continue
+            p = os.path.join(dirpath, f)
+            m = re.match(r'^(\d+)\s*-\s*(.+)$', topic)
+            num, topic_name = (int(m.group(1)), m.group(2).strip()) if m else (0, topic)
+            title = re.sub(r'^1\s*-\s*להעלאה לסטטוס\s*-\s*', '', os.path.splitext(f)[0]).strip()
+            src = {'path': p, 'dir': dirpath, 'num': num, 'topic': topic_name, 'title': title}
+            if parent.startswith('סקי למתחילים'):
+                sm = re.search(r'סדרה\s*(\d+)', parent)
+                src.update(kind='ski', series=int(sm.group(1)) if sm else 1,
+                           ep=0 if 'טריילר' in topic_name else num)
+            else:
+                src.update(kind='rights')
+            by_size.setdefault(os.path.getsize(p), []).append(src)
+    return by_size
+
+
+def all_sources(by_size):
+    return [s for lst in by_size.values() for s in lst]
+
+
+# ---------------------------------------------------------------- 2. לוח ההעלאה
+def guess_year(month, day, today):
+    best = None
+    for y in (today.year - 1, today.year, today.year + 1):
+        try:
+            d = datetime.date(y, month, day)
+        except ValueError:
+            continue
+        if best is None or abs((d - today).days) < abs((best - today).days):
+            best = d
+    return best
+
+
+def parse_schedule_name(name, today):
+    stem = os.path.splitext(name)[0]
+    before_time = stem.split('שעה')[0]
+    date = None
+    dm = re.search(r'(?<![\d.])(\d{1,2})\.(\d{1,2})(?![\d.])', before_time)
+    if dm:
+        date = guess_year(int(dm.group(2)), int(dm.group(1)), today)
+    tm = re.search(r'שעה\s*(\d{1,2})[.:](\d{2})', stem)
+    hhmm = f'{int(tm.group(1)):02d}:{tm.group(2)}' if tm else None
+    label = stem.split(' - ')[-1].strip()
+    ski = 'סקי' in stem
+    series = ep = None
+    if ski:
+        sm = re.search(r'סדרה\s*(\d+)', stem)
+        pm = re.search(r'פרק\s*(\d+)', stem)
+        series = int(sm.group(1)) if sm else 1
+        ep = int(pm.group(1)) if pm else None
+    return {'date': date, 'time': hhmm, 'label': label, 'ski': ski, 'series': series, 'ep': ep}
+
+
+def read_schedule(videos_root, today):
+    root = None
+    for cand in ('חומר להעלאה לסטטוס', 'חומר להלאעה לסטטוס'):
+        p = os.path.join(videos_root, cand)
+        if os.path.isdir(p):
+            root = p
+            break
+    if not root:
+        print('לא נמצאה התיקייה "חומר להעלאה לסטטוס".')
+        return []
+    rows = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d != 'ארכיון']
+        posted_folder = 'כבר עלה' in os.path.relpath(dirpath, root).split(os.sep)
+        for f in filenames:
+            if not f.lower().endswith('.mp4'):
+                continue
+            p = os.path.join(dirpath, f)
+            info = parse_schedule_name(f, today)
+            info.update(path=p, file=f, size=os.path.getsize(p), posted_folder=posted_folder)
+            rows.append(info)
+    return rows
+
+
+def match_source(row, by_size, sources):
+    cands = by_size.get(row['size'], [])
+    if len(cands) == 1:
+        return cands[0], 'גודל'
+    pool = cands or sources
+    if row['ski']:
+        same = [s for s in pool if s['kind'] == 'ski' and s['series'] == row['series'] and s['ep'] == row['ep']]
+        if row['ep'] is not None and len(same) == 1:
+            return same[0], 'פרק'
+        pool = [s for s in pool if s['kind'] == 'ski']
+    else:
+        pool = [s for s in pool if s['kind'] == 'rights']
+    target = norm(row['label'])
+    best, score = None, 0
+    for s in pool:
+        for t in (s['title'], s['topic']):
+            r = difflib.SequenceMatcher(None, target, norm(t)).ratio()
+            if r > score:
+                best, score = s, r
+    return (best, f'שם {score:.2f}') if score >= 0.72 else (None, '')
+
+
+# ---------------------------------------------------------------- 3. טקסט לפוסט
+GREETING = re.compile(r'(שמח|שבוע טוב|חג |חודש טוב|שנה טובה|גמר חתימה|מועדים לשמחה)')
+SIGNATURE = re.compile(r'^(מימושים מבית|טלפון:|אתר:|המידע כללי|המידע בסרטון)')
+CTA = re.compile(r'^(רוצים|רוצה|כתבו לנו|ענו לנו|שלחו לנו|דברו איתנו)')
+
+
+def read_post_text(src_dir):
+    files = [f for f in os.listdir(src_dir) if f.startswith('4 - טקסט לפוסט') and f.endswith('.txt')]
+    if not files:
+        return '', ''
+    files.sort(key=lambda f: (f != '4 - טקסט לפוסט.txt', f))
+    raw = open(os.path.join(src_dir, files[0]), encoding='utf-8-sig', errors='replace').read()
+    lines = [l.rstrip() for l in raw.replace('\r', '').split('\n')]
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    if lines and len(lines[0]) <= 30 and GREETING.search(lines[0]):
+        lines.pop(0)
+    keep = []
+    for l in lines:
+        s = l.strip()
+        if SIGNATURE.match(s) or CTA.match(s) or '02-5023456' in s or 'ho-me.org.il' in s:
+            continue
+        keep.append(s)
+    text = re.sub(r'\n{3,}', '\n\n', '\n'.join(keep)).strip()
+    hook = next((l for l in text.split('\n') if l.strip()), '')
+    return text, hook
+
+
+# ---------------------------------------------------------------- 4. קבצים לאתר
+def make_web_files(item, src, video_path, dry):
+    """הווידאו נלקח מהקובץ שבלוח (מה שעלה בפועל לסטטוס). הקאבר מהתיקייה המקורית."""
+    vout = os.path.join(VDIR, item['id'] + '.mp4')
+    cout = os.path.join(CDIR, item['id'] + '.webp')
+    if dry:
+        return
+    os.makedirs(VDIR, exist_ok=True)
+    os.makedirs(CDIR, exist_ok=True)
+    if not os.path.exists(vout):
+        tmp = vout + '.part.mp4'
+        print(f'  מכין גרסה קלה לאתר: {item["id"]} ...', flush=True)
+        r = run_low(['ffmpeg', '-y', '-v', 'error', '-threads', '1', '-filter_threads', '1', '-i', video_path,
+                     '-vf', "scale='min(540,iw)':-2", '-c:v', 'libx264', '-preset', 'medium', '-crf', '28',
+                     '-maxrate', '900k', '-bufsize', '1800k',
+                     '-pix_fmt', 'yuv420p', '-threads', '1', '-c:a', 'aac', '-b:a', '80k', '-ac', '2',
+                     '-movflags', '+faststart', tmp])
+        if r.returncode != 0:
+            print('  ffmpeg נכשל:', r.stderr[-500:])
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            return
+        os.replace(tmp, vout)
+    if not os.path.exists(cout):
+        cover = os.path.join(src['dir'], '3 - קאבר.jpg')
+        inp = ['-i', cover] if os.path.exists(cover) else ['-ss', '1', '-i', video_path, '-frames:v', '1']
+        r = run_low(['ffmpeg', '-y', '-v', 'error', '-threads', '1'] + inp +
+                    ['-vf', 'scale=480:-2', '-c:v', 'libwebp', '-quality', '74', cout])
+        if r.returncode != 0:
+            print('  הכנת התמונה נכשלה:', r.stderr[-300:])
+
+
+# ---------------------------------------------------------------- 5. הנתונים המצטברים
+def load_data():
+    if os.path.exists(DATA):
+        return json.load(open(DATA, encoding='utf8'))
+    return {'items': []}
+
+
+def save_data(data):
+    os.makedirs(os.path.dirname(DATA), exist_ok=True)
+    data['items'].sort(key=sort_key)
+    with open(DATA, 'w', encoding='utf8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+
+
+def sort_key(it):
+    if it['kind'] == 'ski':
+        return (1, it.get('series') or 1, it.get('ep') if it.get('ep') is not None else 99, '')
+    return (0, it.get('date') or '', it.get('time') or '', it['id'])
+
+
+def rights_sorted(items):
+    r = [i for i in items if i['kind'] == 'rights']
+    return sorted(r, key=lambda i: ((i.get('date') or ''), (i.get('time') or '')), reverse=True)
+
+
+def ski_sorted(items):
+    s = [i for i in items if i['kind'] == 'ski']
+    return sorted(s, key=lambda i: (i.get('series') or 1, i.get('ep') if i.get('ep') is not None else 99))
+
+
+def collect(videos_root, dry):
+    now = datetime.datetime.now(TZ)
+    today = now.date()
+    by_size = index_sources(videos_root)
+    sources = all_sources(by_size)
+    rows = read_schedule(videos_root, today)
+    data = load_data()
+    have = {it['id']: it for it in data['items']}
+    added, waiting, problems = [], [], []
+
+    for row in sorted(rows, key=lambda r: (r['date'] or datetime.date.min, r['time'] or '')):
+        if row['posted_folder']:
+            posted = True
+        elif row['date']:
+            h, m = (row['time'] or '20:00').split(':')
+            when = datetime.datetime(row['date'].year, row['date'].month, row['date'].day, int(h), int(m), tzinfo=TZ)
+            posted = when <= now
+        else:
+            posted = False
+        src, how = match_source(row, by_size, sources)
+        if not src:
+            problems.append(f'לא נמצא מקור ל: {row["file"]}')
+            continue
+        if src['kind'] == 'ski':
+            iid = f's{src["series"]}-{src["ep"]}'
+        else:
+            iid = f'r{src["num"]}'
+        if not posted:
+            if iid not in have:
+                waiting.append(f'{row["date"].strftime("%d.%m") if row["date"] else "?"} {row["time"] or ""}  {row["label"]}')
+            continue
+
+        it = have.get(iid)
+        is_new = it is None
+        if is_new:
+            it = {'id': iid, 'kind': src['kind']}
+            have[iid] = it
+            data['items'].append(it)
+        if not it.get('date') and row['date']:
+            it['date'] = row['date'].isoformat()
+            it['time'] = row['time']
+        if src['kind'] == 'ski':
+            it['series'], it['ep'] = src['series'], src['ep']
+            it['title'] = 'טריילר' if src['ep'] == 0 else src['topic']
+        else:
+            it['title'] = src['title']
+            text, hook = read_post_text(src['dir'])
+            if text:
+                it['text'], it['hook'] = text, hook
+        it['video'] = f'status/v/{iid}.mp4'
+        it['cover'] = f'status/c/{iid}.webp'
+        video_path = row['path'] if os.path.exists(row['path']) else src['path']
+        if not it.get('duration'):
+            it['duration'] = duration_of(video_path)
+        make_web_files(it, src, video_path, dry)
+        if is_new:
+            added.append(f'{iid:6} {it.get("date") or "(בלי תאריך)":11} {it["title"]}   [{how}]')
+
+    return data, added, waiting, problems
+
+
+# ---------------------------------------------------------------- 6. הדף
+def card(it, href_page=''):
+    ski = it['kind'] == 'ski'
+    if ski:
+        label = 'טריילר' if it.get('ep') == 0 else f'פרק {it["ep"]}'
+        caption = f'<span class="st-ep">{e(label)}</span><span class="st-hook">{e(it["title"]) if it.get("ep") else "על מה הסדרה"}</span>'
+        aria = f'צפייה: סקי למתחילים, {label}' + ('' if it.get('ep') == 0 else f', {it["title"]}')
+    else:
+        caption = f'<span class="st-hook">{e(it.get("hook") or it["title"])}</span>'
+        if it.get('date'):
+            caption += f'<time class="st-date" datetime="{e(it["date"])}">עלה ב-{he_date(it["date"])}</time>'
+        aria = f'צפייה בסרטון: {it.get("hook") or it["title"]}'
+    href = f'{href_page}#{it["id"]}' if href_page else it['video']
+    data_attr = '' if href_page else f' data-st="{e(it["id"])}"'
+    return f'''      <a class="st-card reveal" href="{e(href)}"{data_attr} aria-label="{e(aria)}">
+        <span class="st-thumb"><img src="{e(it['cover'])}" alt="" loading="lazy" width="480" height="853"><span class="st-play">{PLAY}</span><span class="st-dur">{mmss(it.get('duration'))}</span></span>
+        {caption}
+      </a>'''
+
+
+def split_home(home):
+    head = home[:home.index('</head>')]
+    pre = home[home.index('<body>'):home.index('<main id="main">') + len('<main id="main">')]
+    post = home[home.index('</main>'):]
+    return head, pre, post
+
+
+def make_head(head):
+    title = 'הסטטוס שלנו · סרטונים קצרים על זכויות מביטוח לאומי | מימושים'
+    desc = 'כל הסרטונים שעלו לסטטוס של מימושים בוואטסאפ, במקום אחד: זכויות מביטוח לאומי בדקה, הניוזלטר השבועי, ופינה אישית של סקי למתחילים.'
+    h = re.sub(r'<script type="application/ld\+json">[\s\S]*?</script>\n*', '', head)
+    h = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', h)
+    for attr in ['name="description"', 'property="og:description"', 'name="twitter:description"']:
+        h = re.sub(r'(<meta ' + re.escape(attr) + r' content=")[^"]*', lambda m: m.group(1) + desc, h)
+    for attr in ['property="og:title"', 'name="twitter:title"']:
+        h = re.sub(r'(<meta ' + re.escape(attr) + r' content=")[^"]*', lambda m: m.group(1) + 'הסטטוס של מימושים · כל הסרטונים במקום אחד', h)
+    return h.replace('https://ho-me.org.il/mimushim.html', f'https://ho-me.org.il/{PAGE}')
+
+
+def build_page(data, home):
+    head, pre, post = split_home(home)
+    rights = rights_sorted(data['items'])
+    ski = ski_sorted(data['items'])
+    first, rest = rights[:SHOW_FIRST], rights[SHOW_FIRST:]
+    rights_cards = '\n'.join(card(i) for i in first)
+    more = ''
+    if rest:
+        more = f'''
+    <div class="st-grid st-more" id="stMore" hidden>
+{chr(10).join(card(i) for i in rest)}
+    </div>
+    <div class="center-cta"><button class="btn btn-ghost" type="button" id="stMoreBtn" aria-controls="stMore" aria-expanded="false">לסרטונים הקודמים ({len(rest)}){ico('i-down')}</button></div>'''
+
+    ski_blocks = ''
+    for sn in sorted({i.get('series') or 1 for i in ski}):
+        eps = [i for i in ski if (i.get('series') or 1) == sn]
+        ski_blocks += f'''
+      <h3 class="st-series">סדרה {sn}</h3>
+      <div class="st-grid st-grid-ski">
+{chr(10).join(card(i) for i in eps)}
+      </div>'''
+    ski_section = ''
+    if ski:
+        ski_section = f'''
+<section class="section" id="ski" aria-labelledby="skiTitle">
+  <div class="wrap">
+    <div class="st-hobby">
+      <div class="section-head reveal">
+        <span class="eyebrow">פינה אישית · לא קשור לביטוח לאומי</span>
+        <h2 class="title" id="skiTitle">סקי <em>למתחילים</em></h2>
+        <p>חוץ מזכויות, יהודה אוהב לגלוש בסקי. בסדרה הקצרה הזו הוא משתף, צעד אחרי צעד, מה שכדאי לדעת לפני הפעם הראשונה על השלג.</p>
+        <blockquote class="st-quote"><p>״{e(SKI_QUOTE)}״</p><cite>יהודה</cite></blockquote>
+      </div>{ski_blocks}
+    </div>
+  </div>
+</section>
+'''
+    payload = json.dumps([{k: it.get(k) for k in ('id', 'kind', 'title', 'hook', 'text', 'date', 'video', 'cover', 'series', 'ep')}
+                          for it in rights + ski], ensure_ascii=False).replace('</', '<\\/')
+
+    jump_ski = f'<a href="#ski">{ico("i-star")}סקי למתחילים</a>' if ski else ''
+    main = f'''
+<section class="page-hero on-dark st-hero">
+  <div class="blocks" aria-hidden="true"><span class="glow"></span><span class="blk b1"></span><span class="blk c b2"></span><span class="blk b3"></span><span class="blk c b4"></span></div>
+  <div class="wrap">
+    <nav class="crumbs" aria-label="מיקום בדף"><a href="mimushim.html">מימושים</a><span aria-hidden="true">·</span><span>הסטטוס שלנו</span></nav>
+    <h1><span class="st-l">הסטטוס נמחק<br class="st-br"> אחרי יום.</span> <em>כאן הכל נשאר.</em></h1>
+    <p>אנחנו מעלים לסטטוס בוואטסאפ סרטונים קצרים על זכויות מביטוח לאומי. כאן שמור כל מה שעלה, כדי שתוכלו לחזור לסרטון, לצפות בו שוב ולשלוח אותו למי שצריך.</p>
+    <nav class="st-jump" aria-label="חלקי הדף"><a href="#rights">{ico('i-file')}סרטוני זכויות</a><a href="#newsletter">{ico('i-mail')}הניוזלטר</a>{jump_ski}</nav>
+  </div>
+</section>
+
+<section class="section" id="rights" aria-labelledby="rightsTitle">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">סרטוני זכויות · {len(rights)} סרטונים</span>
+      <h2 class="title" id="rightsTitle">זכויות <em>בדקה</em></h2>
+      <p>סרטון קצר על כל זכות. לחצו כדי לצפות, ושלחו למי שזה יכול לעזור לו.</p>
+    </div>
+    <div class="st-grid">
+{rights_cards}
+    </div>{more}
+    <p class="note">{e(DISCLAIMER)}</p>
+  </div>
+</section>
+
+<section class="section section-alt" id="newsletter" aria-labelledby="nlTitle">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">הניוזלטר של עמותת הורה ומיוחד</span>
+      <h2 class="title" id="nlTitle">זכות אחת <em>בכל שבוע</em></h2>
+      <p>זכות אחת, דבר אחד שאסור לפספס וטיפ אחד, ישר למייל. בחינם, ואפשר להסיר את עצמכם בכל רגע.</p>
+    </div>
+    <div class="teaser-list" id="nlList"><a class="teaser" href="newsletter/"><h3>לכל הגיליונות של הניוזלטר</h3></a></div>
+    <div class="st-nl-btns reveal">
+      <a class="btn btn-purple" href="newsletter/#signup">{ico('i-mail')}להרשמה לניוזלטר</a>
+      <a class="link-arrow" href="newsletter/">לכל הגיליונות{ico('i-arrow')}</a>
+    </div>
+  </div>
+</section>
+{ski_section}
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <span class="blk c cb1" aria-hidden="true"></span><span class="blk cb2" aria-hidden="true"></span>
+      <div><h2>ראיתם סרטון <em>וחשבתם על עצמכם?</em></h2><p>השאירו פרטים, ונבדוק איתכם מה מגיע לכם.</p></div>
+      <div class="btns">
+        <a class="btn btn-primary" href="#lead">השאירו פרטים</a>
+        <a class="btn btn-ghost-dark" href="https://api.whatsapp.com/send?phone=97225023456&text=%D7%94%D7%99%D7%99%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%91%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%91%D7%93%D7%95%D7%A7%20%D7%9E%D7%94%20%D7%9E%D7%92%D7%99%D7%A2%20%D7%9C%D7%A0%D7%95" target="_blank" rel="noopener">{ico('i-wa')}כתבו לנו בוואטסאפ</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="st-modal" id="stModal" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
+  <div class="st-box">
+    <button class="st-close" type="button" id="stClose" aria-label="סגירת הסרטון">{ico('i-x')}</button>
+    <div class="st-player"><video id="stVideo" controls playsinline preload="metadata"></video></div>
+    <div class="st-info">
+      <span class="st-kicker" id="stKicker"></span>
+      <h3 id="stTitle"></h3>
+      <div class="st-text" id="stText"></div>
+      <div class="st-actions">
+        <button class="btn btn-wa" type="button" id="stShare">{ico('i-wa')}שלחו למי שצריך</button>
+        <a class="btn btn-primary" href="#lead" id="stLead">נבדוק מה מגיע לכם</a>
+      </div>
+      <p class="st-small" id="stSmall"></p>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="stData">{payload}</script>
+<script src="newsletter/newsletter-data.js"></script>
+<script>
+/* הסטטוס שלנו: נגן בחלון, קישור ישיר לכל סרטון, שיתוף, והגיליונות האחרונים של הניוזלטר */
+(function(){{
+  var items=JSON.parse(document.getElementById('stData').textContent), byId={{}};
+  items.forEach(function(v){{ byId[v.id]=v; }});
+  var modal=document.getElementById('stModal'), video=document.getElementById('stVideo'),
+      tTitle=document.getElementById('stTitle'), tText=document.getElementById('stText'), tKicker=document.getElementById('stKicker'),
+      tSmall=document.getElementById('stSmall'), lead=document.getElementById('stLead'), share=document.getElementById('stShare'),
+      closeBtn=document.getElementById('stClose'), current=null, opener=null, pushed=false;
+  var DISC={json.dumps(DISCLAIMER, ensure_ascii=False)}, SKI={json.dumps(SKI_QUOTE, ensure_ascii=False)};
+  function fmt(d){{ if(!d) return ''; var p=d.split('-'); return p[2]+'.'+p[1]+'.'+p[0]; }}
+  function open(id, push, from){{
+    var v=byId[id]; if(!v) return;
+    current=v; opener=from||null;
+    var ski=v.kind==='ski';
+    tKicker.textContent = ski ? ('סקי למתחילים · סדרה '+(v.series||1)+(v.ep?(' · פרק '+v.ep):' · טריילר')) : ('עלה לסטטוס'+(v.date?(' ב-'+fmt(v.date)):''));
+    tTitle.textContent = ski ? v.title : (v.hook||v.title);
+    var body = ski ? '' : (v.text||'');
+    if(body && v.hook && body.indexOf(v.hook)===0){{ body=body.slice(v.hook.length).replace(/^\\s+/,''); }}
+    tText.textContent = body; tText.hidden = !body;
+    tSmall.textContent = ski ? ('״'+SKI+'״ · יהודה') : DISC;
+    lead.hidden = ski;
+    video.poster=v.cover; video.src=v.video;
+    modal.hidden=false; document.body.classList.add('st-open');
+    if(push){{ history.pushState({{st:id}},'','#'+id); pushed=true; }} else {{ pushed=false; }}
+    closeBtn.focus();
+    if(from){{ var p=video.play(); if(p&&p.catch) p.catch(function(){{}}); }}
+    if(window.gtag) gtag('event','status_video_open',{{video_id:id}});
+  }}
+  function shut(){{
+    if(modal.hidden) return;
+    video.pause(); video.removeAttribute('src'); video.load();
+    modal.hidden=true; document.body.classList.remove('st-open');
+    if(opener) opener.focus();
+    current=null;
+  }}
+  function close(){{
+    if(pushed){{ pushed=false; history.back(); }}
+    else {{ shut(); if(location.hash) history.replaceState(null,'',location.pathname+location.search); }}
+  }}
+  window.addEventListener('popstate',function(){{ if(!modal.hidden && !(history.state&&history.state.st)) shut(); }});
+  document.addEventListener('click',function(ev){{
+    var a=ev.target.closest?ev.target.closest('[data-st]'):null;
+    if(a){{ ev.preventDefault(); open(a.getAttribute('data-st'), true, a); }}
+  }});
+  closeBtn.addEventListener('click',close);
+  modal.addEventListener('click',function(ev){{ if(ev.target===modal) close(); }});
+  lead.addEventListener('click',function(){{ close(); }});
+  document.addEventListener('keydown',function(ev){{
+    if(modal.hidden) return;
+    if(ev.key==='Escape'){{ close(); }}
+    if(ev.key==='Tab'){{
+      var f=[].slice.call(modal.querySelectorAll('button,a[href],video')).filter(function(x){{return !x.hidden && x.offsetParent!==null;}});
+      if(!f.length) return; var a=f[0], z=f[f.length-1];
+      if(ev.shiftKey && document.activeElement===a){{ ev.preventDefault(); z.focus(); }}
+      else if(!ev.shiftKey && document.activeElement===z){{ ev.preventDefault(); a.focus(); }}
+    }}
+  }});
+  share.addEventListener('click',function(){{
+    if(!current) return;
+    var url=location.origin+location.pathname+'#'+current.id;
+    var txt=(current.kind==='ski'?('סקי למתחילים: '+current.title):(current.hook||current.title));
+    if(window.gtag) gtag('event','status_video_share',{{video_id:current.id}});
+    if(navigator.share){{ navigator.share({{title:txt,text:txt,url:url}}).catch(function(){{}}); return; }}
+    window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(txt+'\\n'+url),'_blank','noopener');
+  }});
+  var mb=document.getElementById('stMoreBtn');
+  if(mb) mb.addEventListener('click',function(){{
+    var m=document.getElementById('stMore'); m.hidden=false; mb.parentNode.hidden=true; mb.setAttribute('aria-expanded','true');
+    m.querySelectorAll('.reveal').forEach(function(x){{ x.classList.add('visible'); }});
+    var f=m.querySelector('a'); if(f) f.focus();
+  }});
+  function fromHash(){{
+    var id=decodeURIComponent((location.hash||'').slice(1));
+    if(!byId[id]) return;
+    var more=document.getElementById('stMore');
+    if(more && more.querySelector('[data-st="'+id+'"]') && mb) mb.click();
+    var c=document.querySelector('[data-st="'+id+'"]');
+    open(id,false,null); opener=c;
+  }}
+  fromHash();
+  window.addEventListener('hashchange',function(){{ if(modal.hidden) fromHash(); }});
+  /* שלושת הגיליונות האחרונים של הניוזלטר (מתעדכן לבד כשגיליון חדש מתפרסם) */
+  var nl=window.NEWSLETTER_ISSUES||[], box=document.getElementById('nlList');
+  if(nl.length && box){{
+    box.innerHTML='';
+    nl.slice(0,3).forEach(function(it){{
+      var a=document.createElement('a'); a.className='teaser reveal visible'; a.href='newsletter/'+it.date+'.html';
+      var m=document.createElement('div'); m.className='st-nl-meta'; m.textContent='גיליון '+it.n+' · '+fmt(it.date);
+      var h=document.createElement('h3'); h.textContent=it.title;
+      var p=document.createElement('p'); p.className='st-nl-sub'; p.textContent=it.sub||'';
+      a.appendChild(m); a.appendChild(h); if(it.sub) a.appendChild(p); box.appendChild(a);
+    }});
+  }}
+}})();
+</script>
+'''
+    return make_head(head) + '</head>\n' + pre + '\n' + main + '\n' + post
+
+
+def build_teaser(data):
+    rights = rights_sorted(data['items'])[:HOME_COUNT]
+    if not rights:
+        return '<!--status-teaser:start--><!--status-teaser:end-->'
+    cards = '\n'.join(card(i, PAGE) for i in rights)
+    return f'''<!--status-teaser:start-->
+<!-- ============== זכויות בדקה (נבנה אוטומטית מ-status/status.json) ============== -->
+<section class="section" id="status">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">מהסטטוס שלנו בוואטסאפ</span>
+      <h2 class="title">זכויות <em>בדקה</em></h2>
+      <p>סרטונים קצרים שעלו לסטטוס. הסטטוס נמחק אחרי יום, ואצלנו באתר הכל נשאר.</p>
+    </div>
+    <div class="st-row">
+{cards}
+    </div>
+    <div class="center-cta reveal"><a class="link-arrow" href="{PAGE}">לכל הסרטונים{ico('i-arrow')}</a></div>
+  </div>
+</section>
+<!--status-teaser:end-->'''
+
+
+def update_sitemap(last):
+    if not os.path.exists(SITEMAP):
+        return
+    s = open(SITEMAP, encoding='utf8').read()
+    entry = f'''  <url>
+    <loc>https://ho-me.org.il/{PAGE}</loc>
+    <lastmod>{last}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+'''
+    if PAGE in s:
+        s = re.sub(r'(<loc>https://ho-me\.org\.il/' + re.escape(PAGE) + r'</loc>\s*<lastmod>)[^<]*', r'\g<1>' + last, s)
+    else:
+        s = s.replace('</urlset>', entry + '</urlset>')
+    open(SITEMAP, 'w', encoding='utf8').write(s)
+
+
+# ---------------------------------------------------------------- הרצה
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--dry', action='store_true')
+    ap.add_argument('--videos', default=VIDEOS_DEFAULT)
+    a = ap.parse_args()
+    data, added, waiting, problems = collect(a.videos, a.dry)
+    print(f'חדשים שנכנסו לאתר ({len(added)}):')
+    for x in added:
+        print('  ' + x)
+    print(f'בלוח, ועוד לא עלו לסטטוס ({len(waiting)}):')
+    for x in waiting[:8]:
+        print('  ' + x)
+    if len(waiting) > 8:
+        print(f'  ועוד {len(waiting) - 8}')
+    for p in problems:
+        print('אזהרה: ' + p)
+    if a.dry:
+        print('(בדיקה בלבד, לא נכתב כלום)')
+        return
+    missing = [it['id'] for it in data['items'] if not os.path.exists(os.path.join(ROOT, it['video']))]
+    if missing:
+        print('אזהרה: אין קובץ וידאו לאתר עבור: ' + ', '.join(missing))
+    save_data(data)
+    home = open(HOME, encoding='utf8').read()
+    if '<!--status-teaser:start-->' not in home:
+        print('חסר הסימון <!--status-teaser:start--> בדף הבית')
+        sys.exit(1)
+    home = re.sub(r'<!--status-teaser:start-->[\s\S]*?<!--status-teaser:end-->', lambda m: build_teaser(data), home)
+    open(HOME, 'w', encoding='utf8').write(home)
+    open(OUT, 'w', encoding='utf8').write(build_page(data, home))
+    dates = [it['date'] for it in data['items'] if it.get('date')]
+    update_sitemap(max(dates) if dates else datetime.date.today().isoformat())
+    r = sum(1 for i in data['items'] if i['kind'] == 'rights')
+    s = sum(1 for i in data['items'] if i['kind'] == 'ski')
+    print(f'נבנה {PAGE}: {r} סרטוני זכויות, {s} פרקי סקי.')
+
+
+if __name__ == '__main__':
+    main()
