@@ -826,12 +826,7 @@ body.st-open .a11y-fab{visibility:hidden}
 .pt-box fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
 .pt-box legend{font-weight:800;font-size:16px;margin-bottom:8px;padding:0;color:var(--ink)}
 .pt-box input[type="radio"],.pt-box input[type="checkbox"]{position:absolute;opacity:0;pointer-events:none}
-.pt-who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pt-who label,.pt-what label{position:relative;cursor:pointer;display:block}
-.pt-who span{display:grid;gap:4px;justify-items:start;align-content:start;height:100%;border:2px solid var(--line);border-radius:18px;padding:14px;line-height:1.35}
-.pt-who .ico{color:var(--purple)}
-.pt-who strong{font-size:17px;color:var(--purple)}
-.pt-who small{font-size:14.5px;color:var(--ink-soft)}
+.pt-what label{position:relative;cursor:pointer;display:block}
 .pt-what{display:flex;flex-wrap:wrap;gap:8px}
 .pt-what span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:999px;font-weight:700;font-size:16px;color:var(--ink)}
 .pt-box input:checked + span{border-color:var(--purple);background:#F3ECFA}

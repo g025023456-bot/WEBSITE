@@ -327,11 +327,10 @@ TABS_JS = r'''
   var GF='https://docs.google.com/forms/d/e/1FAIpQLSe5AwpEtnqMhNBiXautOXTIb-e6URbwYtbZNq361QEqqAWhdQ/formResponse';
   var GM={type:'entry.1477666269',name:'entry.1196494233',phone:'entry.1480221884',message:'entry.1010706641',consent:'entry.615742920'};
   var m=document.getElementById('ptModal'), box=document.getElementById('ptBox'), f=document.getElementById('ptForm'), ok=document.getElementById('ptOk'), x=document.getElementById('ptClose'), from=null;
-  function openPt(who,el){
+  function openPt(el){
     from=el||null; f.hidden=false; ok.hidden=true;
-    if(who) f.elements.who.value=who;
     m.hidden=false; document.body.classList.add('st-open'); box.scrollTop=0; x.focus();
-    if(window.gtag) gtag('event','partner_open',{who:who||''});
+    if(window.gtag) gtag('event','partner_open');
   }
   function closePt(){
     if(m.hidden) return; m.hidden=true; document.body.classList.remove('st-open');
@@ -340,7 +339,7 @@ TABS_JS = r'''
   }
   document.addEventListener('click',function(ev){
     var a=ev.target.closest?ev.target.closest('[data-partner]'):null;
-    if(a){ ev.preventDefault(); openPt(a.getAttribute('data-partner'),a); }
+    if(a){ ev.preventDefault(); openPt(a); }
   });
   x.addEventListener('click',closePt);
   m.addEventListener('click',function(ev){ if(ev.target===m) closePt(); });
@@ -363,19 +362,19 @@ TABS_JS = r'''
     if(!name) return bad(f.elements.name,'איך קוראים לכם?');
     if(phone.replace(/\D/g,'').length<9) return bad(f.elements.phone,'חסר מספר טלפון, כדי שנוכל לחזור אליכם');
     var what=[].filter.call(f.querySelectorAll('[name="what"]'),function(c){ return c.checked; }).map(function(c){ return c.value; }).join(', ');
-    var msg='עם: '+f.elements.who.value+(what?('\nמה מציעים: '+what):'')+(f.elements.more.value.trim()?('\n'+f.elements.more.value.trim()):'')+'\nנשלח מדף "הסטטוס שלנו"';
+    var msg=(what?('מה מציעים: '+what):'לא סימנו מה מציעים')+(f.elements.more.value.trim()?('\n'+f.elements.more.value.trim()):'')+'\nנשלח מדף "הסטטוס שלנו"';
     if(!f.elements.hp_check.value && !/^[A-Za-z]{12,}$/.test(name)){
       var data={type:'שיתוף פעולה',name:name,phone:raw,message:msg,consent:'לא'}, b=new URLSearchParams();
       Object.keys(data).forEach(function(k){ b.append(GM[k],data[k]); });
       if(LOCAL) console.log('בדיקה במחשב, לא נשלח:',JSON.stringify(data));
-      else { try{ fetch(GF,{method:'POST',mode:'no-cors',body:b,keepalive:true}); }catch(e2){} if(window.gtag) gtag('event','partner_lead',{who:f.elements.who.value}); }
+      else { try{ fetch(GF,{method:'POST',mode:'no-cors',body:b,keepalive:true}); }catch(e2){} if(window.gtag) gtag('event','partner_lead'); }
     }
     f.reset(); f.hidden=true; ok.hidden=false; document.getElementById('ptDone').focus();
   });
 
   function fromHash(){
     var h=(location.hash||'').slice(1);
-    if(h==='partners'){ openPt('',null); return; }
+    if(h==='partners'){ openPt(null); return; }
     if(!OF[h]) return;
     pick(OF[h],{target:h==='signup'?document.getElementById('signup'):null});
     if(h!=='signup') toTop();
@@ -1099,8 +1098,8 @@ def build_page(data, home):
     <div class="st-duo-b">
       <span class="st-duo-ico">{HANDS_SVG}</span>
       <h2>בואו נעשה טוב, ביחד</h2>
-      <p>יש לכם חופשה, יום סקי או חסות לתת? להורים לילדים מיוחדים, או לסרטונים של יהודה.</p>
-      <button class="btn btn-purple" type="button" data-partner="">לשיתוף פעולה{ico('i-arrow')}</button>
+      <p>יש לכם חופשה, יום סקי או חסות לתת להורים לילדים מיוחדים? הורה ומיוחד ומימושים ישמחו לשמוע.</p>
+      <button class="btn btn-purple" type="button" data-partner>לשיתוף פעולה{ico('i-arrow')}</button>
     </div>
   </div>
 </section>
@@ -1110,13 +1109,7 @@ def build_page(data, home):
     <button class="st-close" type="button" id="ptClose" aria-label="סגירת החלון">{ico('i-x')}</button>
     <form id="ptForm" novalidate>
       <h3 id="ptTitle">שיתוף פעולה</h3>
-      <p class="fc-sub">חצי דקה, ואנחנו חוזרים אליכם.</p>
-      <fieldset><legend>עם מי?</legend>
-        <div class="pt-who">
-          <label><input type="radio" name="who" value="הורה ומיוחד" checked><span>{ico('i-heart')}<strong>הורה ומיוחד</strong><small>חופשה או יום כיף להורים לילדים מיוחדים</small></span></label>
-          <label><input type="radio" name="who" value="יהודה"><span>{SKI_SVG}<strong>יהודה</strong><small>סקי, סרטון משותף או חסות</small></span></label>
-        </div>
-      </fieldset>
+      <p class="fc-sub">עם הורה ומיוחד ומימושים. חצי דקה, ואנחנו חוזרים אליכם.</p>
       <fieldset><legend>מה תרצו לתת?</legend>
         <div class="pt-what">
           <label><input type="checkbox" name="what" value="חופשה או נופש"><span>חופשה</span></label>
