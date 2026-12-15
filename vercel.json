@@ -26,5 +26,75 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/newsletter",
+      "destination": "/mimushim-status?nl=archive",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*)(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Pinterestbot|redditbot)(.*)"
+        }
+      ]
+    },
+    {
+      "source": "/newsletter/",
+      "destination": "/mimushim-status?nl=archive",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*)(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Pinterestbot|redditbot)(.*)"
+        }
+      ]
+    },
+    {
+      "source": "/newsletter/index",
+      "destination": "/mimushim-status?nl=archive",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*)(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Pinterestbot|redditbot)(.*)"
+        }
+      ]
+    },
+    {
+      "source": "/newsletter/latest",
+      "destination": "/mimushim-status?nl=latest",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "query",
+          "key": "embed"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*)(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Pinterestbot|redditbot)(.*)"
+        }
+      ]
+    },
+    {
+      "source": "/newsletter/:d(\\d{4}-\\d{2}-\\d{2})",
+      "destination": "/mimushim-status?nl=:d",
+      "permanent": false,
+      "missing": [
+        {
+          "type": "query",
+          "key": "embed"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*)(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Pinterestbot|redditbot)(.*)"
+        }
+      ]
+    }
   ]
 }

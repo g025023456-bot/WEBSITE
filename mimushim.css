@@ -709,3 +709,57 @@ body.st-open #eligPop{display:none!important}
   .nav-links a{padding:9px 8px;font-size:15px}
   .nav-pill{gap:8px}
 }
+/* הסטטוס שלנו: הניוזלטר בתוך הדף (כל הגיליונות, הרשמה, וקורא גיליון בחלון) */
+.st-nl-card{position:relative}
+.st-nl-card[hidden],.st-nl-morewrap[hidden]{display:none}
+.st-nl-card .st-nl-go{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:15.5px;color:var(--purple)}
+.st-nl-card .st-nl-go .ico{width:18px;height:18px}
+.st-nl-latest{border-color:var(--purple);box-shadow:0 14px 34px rgb(86 46 140 / .14)}
+.st-nl-badge{align-self:flex-start;background:var(--yellow);color:var(--yellow-ink);font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px}
+.st-nl-morewrap{margin-top:18px}
+.st-nl-sign{display:grid;gap:28px;margin-top:44px;align-items:start;scroll-margin-top:90px}
+.st-nl-what h3{font-size:24px;font-weight:800;margin-bottom:14px}
+.st-nl-perks{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:12px}
+.st-nl-perks li{position:relative;padding-inline-start:30px;font-size:16.5px;line-height:1.6;color:var(--ink-soft)}
+.st-nl-perks li::before{content:"";position:absolute;inset-inline-start:0;top:.42em;width:16px;height:16px;border-radius:5px;background:var(--teal)}
+.st-nl-perks strong{color:var(--ink)}
+.st-nl-org{font-size:15px;color:var(--ink-soft);line-height:1.65}
+.st-nl-org a{color:var(--purple);font-weight:700}
+#signup .form-ok:focus{outline:none}
+@media (min-width:900px){ .st-nl-sign{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:48px} }
+.nl-modal .nlr-box{position:relative;background:#fff;border-radius:24px;width:min(720px,100%);height:calc(100vh - 24px);height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgb(0 0 0 / .45)}
+.nlr-bar{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 12px;border-bottom:2px solid var(--line);background:#fff}
+.nlr-head{flex:1;min-width:0;padding-inline-start:6px}
+.nlr-head h3{font-size:18px;font-weight:800;line-height:1.3;margin-top:2px;color:var(--ink)}
+.nl-modal .nlr-bar .st-close{position:static;flex-shrink:0;box-shadow:none;background:var(--surface)}
+.nlr-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#eceaf2}
+.nlr-body iframe{display:block;width:100%;height:70vh;border:0;background:#eceaf2}
+.nlr-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 16px;border-top:2px solid var(--line);background:#fff}
+.nlr-foot .nlr-lead{margin-inline-start:auto}
+@media (max-width:719px){
+  .nl-modal{padding:0}
+  .nl-modal .nlr-box{border-radius:0;width:100%;height:100vh;height:100dvh}
+  .nlr-head h3{font-size:16px}
+  .nlr-foot{padding:10px 12px;gap:6px 14px}
+  .nlr-foot .btn{padding:11px 16px;font-size:15px}
+  .nlr-foot .nlr-lead{margin-inline-start:0}
+}
+/* הדמות הקטנה על מגלשי סקי, בדף "הסטטוס שלנו" (mimushim-kid.js מוסיף את המחלקה ski) */
+.kid .k-ski,.kid .k-pole{display:none}
+.kid-wrap.ski .kid .k-ski,.kid-wrap.ski .kid .k-pole{display:inline}
+.kid .k-ski{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.kid .k-ski-f{stroke:#562E8C}
+.kid .k-ski-b{stroke:#9B7DB9}
+.kid .k-pole line{stroke:#3F1F66;stroke-width:1.9;stroke-linecap:round}
+.kid .k-pole circle{fill:none;stroke:#3F1F66;stroke-width:1.5}
+.kid-wrap.ski .kid .k-shadow{transform-box:fill-box;transform-origin:center;transform:scaleX(1.55)}
+.kid-wrap.ski .kid.mail .k-pole,.kid-wrap.ski .kid.read .k-pole{display:none}
+/* בתנועה הוא לא רץ אלא גולש: רגליים ישרות על המגלשיים, ידיים עם המקל לאחור */
+.kid-wrap.ski .kid.run .k-leg-f,.kid-wrap.ski .kid.run .k-leg-b{animation:none;transform:none}
+.kid-wrap.ski .kid.run .k-arm-f,.kid-wrap.ski .kid.run .k-arm-b{animation:none;transform:rotate(40deg)}
+.kid-wrap.ski .kid.run .k-body{rotate:4deg;animation:kGlide .45s ease-in-out infinite alternate}
+@keyframes kGlide{from{translate:0 0}to{translate:0 -2px}}
+/* בעמידה: המקל נשען קדימה, ולא עובר על הגוף */
+.kid-wrap.ski .kid.idle .k-arm-f,.kid-wrap.ski .kid.think .k-arm-f{transform:rotate(-24deg)}
+/* כשחלון של סרטון או של גיליון פתוח, כפתור הנגישות הצף לא מסתיר את הכפתורים שבתחתית החלון */
+body.st-open .a11y-fab{visibility:hidden}

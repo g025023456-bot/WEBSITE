@@ -6,6 +6,7 @@
    גרף, טופס), ובכל עצירה עושה משהו אחר: מנופף, מצביע, שמח.
    · דף הבית של מימושים: נקודות עצירה מוגדרות ידנית (HOME_STOPS).
    · דף הבית של העמותה: ORG_HOME_STOPS, עם בועות בעברית ובאנגלית.
+   · דף "הסטטוס שלנו": STATUS_STOPS, והילד עומד על מגלשי סקי עם מקל (בגלל פינת "סקי למתחילים").
    · שאר הדפים: נקודות עצירה אוטומטיות לפי הכרטיסים בדף.
    · באתר העמותה הוא סגול-טורקיז (הצבעים ב-org.css).
    · נעלם במקטע "איך זה עובד" (המסע של המשפחה), במקטע "ביחד" (הקוביות
@@ -47,6 +48,18 @@
     { sel: '#contact .form-card', at: 'tl', pose: 'mail', say: { he: 'כתבו לנו!', en: 'Write to us!' } }
   ];
 
+  /* דף "הסטטוס שלנו" (mimushim-status.html): הילד גולש על סקי בין הסרטונים, הניוזלטר והטופס */
+  var STATUS_STOPS = [
+    { sel: '.st-hero h1', at: 'bl', pose: 'wave', say: 'שלום!' },
+    { sel: '#rights .st-card', n: 0, at: 'tr', pose: 'point', say: 'זכויות בדקה' },
+    { sel: '#rights .st-card', n: 4, at: 'tl', pose: 'idle' },
+    { sel: '#newsletter .st-nl-card', n: 0, at: 'tl', pose: 'read', say: 'מה חדש?' },
+    { sel: '#signup .form-card', at: 'tl', pose: 'mail', say: 'הירשמו!', sent: 'נרשמתם, תודה!' },
+    { sel: '#ski .st-card', n: 0, at: 'tr', pose: 'cheer', say: 'יוצאים לגלוש!' },
+    { sel: '.st-bridge-box', at: 'tl', pose: 'cheer', say: 'לא מוותרים!' },
+    { sel: 'main .cta-band', at: 'tl', pose: 'wave', say: 'דברו איתנו!' }
+  ];
+
   function autoStops() {
     var stops = [];
     var hero = document.querySelector('.page-hero h1');
@@ -78,7 +91,8 @@
     }).filter(Boolean);
   }
 
-  var stops = resolve(document.querySelector('.hero') ? HOME_STOPS : document.querySelector('.org-hero') ? ORG_HOME_STOPS : autoStops());
+  var skiMode = !!document.querySelector('.st-hero');
+  var stops = resolve(document.querySelector('.hero') ? HOME_STOPS : document.querySelector('.org-hero') ? ORG_HOME_STOPS : skiMode ? STATUS_STOPS : autoStops());
   if (stops.length < 2) return;
 
   var KID = '<svg class="kid" viewBox="-34 -86 68 92" aria-hidden="true" focusable="false">'
@@ -88,7 +102,8 @@
     + '<line class="k-arm k-arm-b" x1="-1" y1="-45" x2="-1" y2="-29"/>'
     + '<rect class="k-torso" x="-10" y="-53" width="20" height="33" rx="10"/>'
     + '<line class="k-leg k-leg-f" x1="3" y1="-24" x2="3" y2="-3"/>'
-    + '<g class="k-arm-f"><line class="k-arm" x1="1" y1="-45" x2="1" y2="-29"/>'
+    + '<path class="k-ski k-ski-b" d="M-16 -2.2 H13 q5 0 7.5 -5.5"/><path class="k-ski k-ski-f" d="M-19 0.6 H15 q5 0 7.5 -5.5"/>'
+    + '<g class="k-arm-f"><g class="k-pole"><line x1="1" y1="-33" x2="1" y2="-3"/><circle cx="1" cy="-7" r="2.4"/></g><line class="k-arm" x1="1" y1="-45" x2="1" y2="-29"/>'
     + '<g class="k-env"><rect x="-6" y="-32" width="15" height="11" rx="2"/><path d="M-6 -32 l7.5 6 l7.5 -6"/></g>'
     + '<g class="k-paper"><rect x="-6" y="-35" width="14" height="17" rx="2"/><path d="M-3 -30h8M-3 -26h8M-3 -22h5"/></g></g>'
     + '<g class="k-head"><circle class="k-face" cx="0" cy="-65" r="12"/>'
@@ -98,7 +113,7 @@
     + '</g></svg>';
 
   var wrap = document.createElement('div');
-  wrap.className = 'kid-wrap';
+  wrap.className = 'kid-wrap' + (skiMode ? ' ski' : '');
   wrap.setAttribute('aria-hidden', 'true');
   wrap.innerHTML = '<div class="kid-say"></div><div class="kid-flip">' + KID + '</div>';
   document.body.appendChild(wrap);
@@ -201,12 +216,14 @@
   function kick() { lastScroll = performance.now(); if (!raf) raf = nextFrame(frame); }
 
   /* אחרי שליחת הטופס הילד שמח ואומר תודה */
-  var rf = document.getElementById('rightsForm') || document.getElementById('orgForm');
-  if (rf) rf.addEventListener('submit', function () {
-    setTimeout(function () {
-      var ok = document.getElementById('formOk');
-      if (ok && getComputedStyle(ok).display !== 'none') { formSent = true; lastPose = ''; kick(); }
-    }, 60);
+  [['rightsForm', 'formOk'], ['orgForm', 'formOk'], ['newsForm', 'newsOk']].forEach(function (f) {
+    var rf = document.getElementById(f[0]);
+    if (rf) rf.addEventListener('submit', function () {
+      setTimeout(function () {
+        var ok = document.getElementById(f[1]);
+        if (ok && getComputedStyle(ok).display !== 'none') { formSent = true; lastPose = ''; kick(); }
+      }, 60);
+    });
   });
   /* החלפת שפה (באתר העמותה): הבועה מתעדכנת מיד */
   if (window.MutationObserver) new MutationObserver(function () { lastPose = ''; kick(); })
