@@ -640,6 +640,16 @@ def drop_from_queue(iid):
             os.remove(p)
 
 
+def source_stamp(row, src):
+    """חתימה של קובצי המקור (גודל ושעת שינוי של הסרטון ושל הקאבר), כדי לדעת אם משהו הוחלף"""
+    out = []
+    for p in (row['path'] if os.path.exists(row['path']) else src['path'], os.path.join(src['dir'], '3 - קאבר.jpg')):
+        if os.path.exists(p):
+            st = os.stat(p)
+            out += [st.st_size, int(st.st_mtime)]
+    return out
+
+
 def fill_item(it, src, row):
     if src['kind'] == 'ski':
         it['series'], it['ep'] = src['series'], src['ep']
@@ -691,8 +701,12 @@ def collect(videos_root, dry):
                 # מוכן מראש: נכנס לתור, והענן מפרסם אותו בשעת הסטטוס
                 it = {'id': iid, 'kind': src['kind'], 'publishAt': when.isoformat(),
                       'date': row['date'].isoformat(), 'time': row['time']}
-                if old_q.get(iid, {}).get('duration'):
-                    it['duration'] = old_q[iid]['duration']
+                # אם הסרטון או הקאבר הוחלפו (גם באותו שם), מכינים אותו מחדש ולא משאירים את הגרסה הישנה
+                it['src'] = source_stamp(row, src)
+                if old_q.get(iid, {}).get('src') == it['src']:
+                    it['duration'] = old_q[iid].get('duration')
+                elif not dry:
+                    drop_from_queue(iid)
                 video_path = fill_item(it, src, row)
                 make_web_files(it, src, video_path, dry, base=QDIR)
                 if not dry:
@@ -710,7 +724,10 @@ def collect(videos_root, dry):
             have[iid] = it
             data['items'].append(it)
             if not dry:
-                move_from_queue(iid)   # אם הוכן מראש, לא מכינים שוב
+                if old_q.get(iid, {}).get('src') == source_stamp(row, src):
+                    move_from_queue(iid)   # הוכן מראש ולא הוחלף: לא מכינים שוב
+                else:
+                    drop_from_queue(iid)
         if not it.get('date') and row['date']:
             it['date'] = row['date'].isoformat()
             it['time'] = row['time']
@@ -721,7 +738,7 @@ def collect(videos_root, dry):
             added.append(f'{iid:6} {it.get("date") or "(בלי תאריך)":11} {it["title"]}   [{how}]')
 
     if not dry:
-        for iid in old_q:
+        for iid in list(old_q) + [i['id'] for i in load_queue().get('held', [])]:
             if iid not in new_q and iid not in have:
                 drop_from_queue(iid)
     queue = {'items': list(new_q.values())}
@@ -746,7 +763,7 @@ def promote_due(data, queue, now):
             keep.append(q)
             continue
         move_from_queue(q['id'])
-        it = {k: v for k, v in q.items() if k != 'publishAt'}
+        it = {k: v for k, v in q.items() if k not in ('publishAt', 'src')}
         it['publishedAt'] = now.isoformat(timespec='minutes')
         data['items'].append(it)
         done.append(it)

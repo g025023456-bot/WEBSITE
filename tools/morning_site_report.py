@@ -76,7 +76,12 @@ def main():
 
     git('fetch', '-q', 'origin', 'main')
     data = items(git('show', 'origin/main:status/status.json'))
-    queue = items(git('show', 'origin/main:status/queue/queue.json'))
+    qtext = git('show', 'origin/main:status/queue/queue.json')
+    queue = items(qtext)
+    try:
+        paused = json.loads(qtext).get('paused', '')
+    except Exception:
+        paused = ''
     try:
         live = {i['id'] for i in items(json.dumps(get_json(f'{SITE}/status/status.json?n={int(now.timestamp())}')))}
     except Exception:
@@ -102,7 +107,10 @@ def main():
         print(f'(מתוכם {len(nl)} של הניוזלטר)')
 
     # 3. התור: מה יעלה בהמשך, ועד מתי מוכן
-    print(f'\n[מוכנים מראש, יעלו לבד בשעת הסטטוס: {len(queue)}]')
+    if paused and not queue:
+        print('\n[ההעלאה האוטומטית עצורה לבקשת יהודה, עד שהסרטונים יסודרו]')
+    else:
+        print(f'\n[מוכנים מראש, יעלו לבד בשעת הסטטוס: {len(queue)}]')
     late = [q for q in queue if when(q['publishAt']) < now - datetime.timedelta(minutes=45)]
     for q in late:
         print(f'- ⚠ היה אמור לעלות ב-{when(q["publishAt"]).strftime("%d.%m %H:%M")} ועוד לא עלה: {short(q)}')
@@ -113,7 +121,7 @@ def main():
         last = max(when(q['publishAt']) for q in queue)
         days = (last.date() - now.date()).days
         print(f'מוכן עד {last.strftime("%d.%m")}' + (' · ⚠ פחות מיומיים קדימה: המחשב צריך להיות דלוק כדי להכין עוד' if days < 2 else ''))
-    else:
+    elif not paused:
         print('⚠ התור ריק: אין סרטון שמוכן לעלות לבד')
 
     # 4. הפרסום בענן: האם רץ בלי תקלות
