@@ -1176,8 +1176,12 @@ def publish_due(msg_file):
         print(f'פורסם: {it["id"]} · {it.get("hook") or it["title"]}')
     if msg_file:
         names = ', '.join((it.get('hook') or it.get('title') or it['id'])[:40] for it in done)
-        title = (f'הסטטוס שלנו: פורסמו {len(done)} סרטונים בשעת הסטטוס ({names})' if done
-                 else 'הסטטוס שלנו: ניקוי התור')
+        if not done:
+            title = 'הסטטוס שלנו: ניקוי התור'
+        elif len(done) == 1:
+            title = f'הסטטוס שלנו: פורסם בשעת הסטטוס: {names}'
+        else:
+            title = f'הסטטוס שלנו: פורסמו {len(done)} סרטונים בשעת הסטטוס ({names})'
         with open(msg_file, 'w', encoding='utf8') as f:
             f.write(title + '\n\nפורסם אוטומטית מהתור (status/queue) על ידי GitHub Actions, status-publish.yml.\n'
                     'באישור יהודה מ-15.12.2026.\n')
