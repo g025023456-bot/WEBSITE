@@ -613,3 +613,99 @@ body.menu-open{overflow:hidden}
 .tag-3{bottom:-1%;inset-inline-start:-2%}
 @media (min-width:1000px){ .hero-media{width:min(390px,100%)} }
 @media (max-width:420px){ .tag-1{inset-inline-start:-4%} .tag-2{inset-inline-end:-4%} }
+
+/* ============================================================
+   הסטטוס שלנו (mimushim-status.html) והקטע "זכויות בדקה" בדף הבית
+   כרטיסים בגובה של סטטוס (9:16), נגן בחלון, ופינת הסקי בנפרד
+   ============================================================ */
+.st-hero h1 .st-l{display:block}
+.st-hero h1{font-size:clamp(32px,8.4vw,60px)}
+.st-hero h1 .st-br{display:none}
+@media (max-width:520px){.st-hero h1 .st-br{display:inline}.st-hero h1{font-size:34px}}
+.st-jump{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
+.st-jump a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:999px;background:rgb(255 255 255 / .12);border:1px solid rgb(255 255 255 / .32);color:#fff;text-decoration:none;font-weight:700;font-size:16px;transition:background .2s}
+.st-jump a:hover{background:rgb(255 255 255 / .22)}
+.st-jump .ico{width:20px;height:20px;color:var(--yellow)}
+.st-grid{--n:2;--g:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:20px var(--g)}
+.st-grid > .st-card{width:calc((100% - var(--g) * (var(--n) - 1)) / var(--n))}
+.st-more{margin-top:18px}
+.st-card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;min-width:0}
+.st-thumb{position:relative;display:block;aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:var(--surface);box-shadow:0 14px 30px rgb(63 31 102 / .16);transition:transform .25s ease,box-shadow .25s ease}
+.st-thumb img{width:100%;height:100%;object-fit:cover}
+.st-card:hover .st-thumb{transform:translateY(-4px);box-shadow:var(--shadow-card)}
+.st-card:focus-visible{outline:none}
+.st-card:focus-visible .st-thumb{outline:3px solid var(--coral);outline-offset:3px}
+.st-play{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:var(--yellow);color:var(--yellow-ink);display:grid;place-items:center;box-shadow:0 10px 24px rgb(20 8 40 / .35);transition:transform .2s}
+.st-play svg{width:24px;height:24px;transform:translateX(2px)}
+.st-card:hover .st-play{transform:scale(1.08)}
+.st-dur{position:absolute;bottom:10px;inset-inline-start:10px;background:rgb(20 8 40 / .75);color:#fff;font-size:13px;font-weight:700;line-height:1.5;padding:2px 9px;border-radius:999px;direction:ltr}
+.st-hook{font-family:var(--font-head);font-weight:800;font-size:16px;line-height:1.35;color:var(--purple);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.st-date{font-size:14px;color:var(--ink-soft);font-weight:600}
+.st-ep{display:inline-block;align-self:flex-start;font-size:14px;font-weight:800;color:var(--teal-dark);background:#D6F0F0;border-radius:999px;padding:2px 10px}
+.st-nl-btns{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 24px;margin-top:26px}
+.st-nl-btns .link-arrow{margin-top:0}
+.st-nl-meta{font-size:14px;font-weight:700;color:var(--teal-ink)}
+.st-nl-sub{color:var(--ink-soft);font-size:16px;line-height:1.55}
+.st-hobby{border:2px dashed #CFE7E7;border-radius:var(--radius);padding:40px 16px 36px;background:linear-gradient(180deg,#F1FAFA,#fff 220px)}
+.st-hobby .section-head{margin-bottom:10px}
+.st-hobby .eyebrow{background:#D6F0F0;color:var(--teal-dark)}
+.st-hobby .eyebrow::before{background:var(--teal)}
+.st-quote{margin:18px auto 0;max-width:560px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+.st-quote p{margin:0;color:var(--ink);font-size:17px;font-weight:600}
+.st-quote cite{display:block;margin-top:4px;font-style:normal;font-size:15px;color:var(--ink-soft)}
+.st-series{font-size:20px;font-weight:900;margin:30px 0 14px;text-align:center}
+/* דף הבית: שורה שנגללת לצד בטלפון */
+.st-row{display:grid;grid-auto-flow:column;grid-auto-columns:44%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.st-row > .st-card{scroll-snap-align:start}
+/* נגן בחלון */
+body.st-open{overflow:hidden}
+body.st-open #eligPop{display:none!important}
+.st-modal{position:fixed;inset:0;z-index:5000;background:rgb(20 8 40 / .84);display:flex;align-items:center;justify-content:center;padding:12px}
+.st-modal[hidden]{display:none}
+.st-box{position:relative;background:#fff;border-radius:24px;width:min(940px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;display:grid;box-shadow:0 30px 80px rgb(0 0 0 / .45)}
+.st-player{background:#120A20;display:flex;justify-content:center;align-items:center}
+.st-player video{display:block;width:100%;aspect-ratio:9/16;max-height:70vh;max-height:70dvh;background:#120A20}
+.st-info{padding:20px 20px 24px;display:flex;flex-direction:column;gap:12px}
+.st-kicker{font-size:15px;font-weight:700;color:var(--teal-ink)}
+.st-info h3{font-size:clamp(22px,3vw,28px);font-weight:900;line-height:1.25}
+.st-text{white-space:pre-line;font-size:17px;line-height:1.7;color:var(--ink)}
+.st-info [hidden]{display:none!important}
+.st-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.st-actions .btn{min-height:48px;padding:12px 20px;font-size:16px}
+.st-bridge{margin:0;font-size:16px;line-height:1.6;color:var(--teal-dark);background:#EAF6F6;border-inline-start:4px solid var(--teal);border-radius:12px;padding:10px 14px;font-weight:600}
+.st-tools{display:flex;flex-wrap:wrap;gap:4px 20px}
+.st-tool{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:15px;font-weight:700;color:var(--purple);background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:underline;text-decoration-color:rgb(86 46 140 / .3);text-underline-offset:4px}
+.st-tool:hover,.st-tool:focus-visible{text-decoration-color:currentColor}
+.st-tool .ico{width:18px;height:18px}
+.st-tool[hidden]{display:none}
+.st-bridge-box{margin:28px auto 0;max-width:760px;background:#fff;border:1px solid #CFE7E7;border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.st-bridge-box p{margin:0;font-size:17px;line-height:1.7;color:var(--ink)}
+.st-bridge-box strong{color:var(--teal-dark)}
+.st-small{font-size:14px;color:var(--ink-soft);line-height:1.55;border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
+.st-close{position:absolute;top:10px;inset-inline-end:10px;width:46px;height:46px;border-radius:50%;border:0;background:rgb(255 255 255 / .94);color:var(--purple);display:grid;place-items:center;cursor:pointer;z-index:2;box-shadow:0 6px 16px rgb(0 0 0 / .25)}
+@media (min-width:720px){
+  .st-grid{--n:3;--g:20px;row-gap:28px}
+  .st-row{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;padding:0}
+  .st-hobby{padding:48px 32px 44px}
+  .st-hook{font-size:17px}
+}
+@media (min-width:860px){
+  .st-modal{padding:24px}
+  .st-box{grid-template-columns:auto minmax(0,1fr);max-height:min(88vh,800px);overflow:hidden}
+  .st-player video{height:min(88vh,800px);width:auto;max-height:none}
+  .st-info{overflow:auto;padding:28px 28px 26px;max-height:min(88vh,800px)}
+  .st-close{inset-inline-end:auto;inset-inline-start:auto;left:14px;top:14px}
+}
+@media (min-width:1000px){
+  .st-grid{--n:5;--g:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .st-thumb,.st-play{transition:none}
+}
+/* התפריט העליון: מאז שנוסף "הסטטוס שלנו" יש 8 קישורים. במסכי מחשב צרים מצמצמים מעט כדי שכל קישור יישאר בשורה אחת */
+.nav-links a{white-space:nowrap}
+@media (min-width:1000px) and (max-width:1279px){
+  .nav-links{gap:1px}
+  .nav-links a{padding:9px 8px;font-size:15px}
+  .nav-pill{gap:8px}
+}
