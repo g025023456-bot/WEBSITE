@@ -20,6 +20,14 @@
    גם אם הקובץ נמחק או הועבר מהתיקייה במחשב.
 6. בונה מחדש את mimushim-status.html, את הקטע בדף הבית ואת מפת האתר.
 
+הכנה מראש (מ-15.12.2026, בקשת יהודה: "בשעה 11:30 בלילה המחשב לא הולך להיות דלוק"):
+סרטון שמתוזמן ל-7 הימים הקרובים ועוד לא עלה מוכן כבר עכשיו, לתוך status/queue
+(הווידאו, הקאבר, תמונת השיתוף, והפרטים ב-status/queue/queue.json עם שעת הפרסום, publishAt).
+התיקייה הזו לא עולה לאתר (.vercelignore). בשעת הסטטוס הענן של GitHub מריץ
+  python tools/build_status.py --publish-due
+שמעביר מהתור לאתר רק את מה שהגיע זמנו, ובונה מחדש את הדפים. בלי ffmpeg ובלי גישה למחשב.
+ההגדרה: .github/workflows/status-publish.yml.
+
 לא נוגעים ידנית ב-mimushim-status.html. התפריט, הכותרת התחתונה והסקריפטים נלקחים מ-mimushim.html.
 הכלי רק קורא מתיקיית הסרטונים. הוא לא משנה, לא מעביר ולא מוחק שם כלום.
 """
@@ -45,6 +53,10 @@ SITE = 'https://www.ho-me.org.il'
 NL_DATA = os.path.join(ROOT, 'newsletter', 'newsletter-data.js')
 NL_SHOW = 6              # כמה גיליונות של הניוזלטר מוצגים לפני הכפתור "לגיליונות הקודמים"
 OGDIR = os.path.join(ROOT, 'status', 'og')
+STDIR = os.path.join(ROOT, 'status')
+QDIR = os.path.join(ROOT, 'status', 'queue')       # מוכן מראש, מחכה לשעת הסטטוס (לא עולה לאתר)
+QDATA = os.path.join(QDIR, 'queue.json')
+HORIZON_DAYS = 7         # כמה ימים קדימה מכינים מראש, כדי שהפרסום ירוץ גם כשהמחשב כבוי
 # הקשר בין הסקי לזכויות: משפט קבוע, ומשפט מיוחד כשמילה מסוימת מופיעה בשם הפרק
 SKI_BRIDGE = 'על השלג, כמו מול ביטוח לאומי: מתחילים מהמסלול הקל, ולא מוותרים אחרי הנפילה הראשונה.'
 SKI_BRIDGES = [
@@ -422,14 +434,16 @@ def read_post_text(src_dir):
 
 
 # ---------------------------------------------------------------- 4. קבצים לאתר
-def make_web_files(item, src, video_path, dry):
-    """הווידאו נלקח מהקובץ שבלוח (מה שעלה בפועל לסטטוס). הקאבר מהתיקייה המקורית."""
-    vout = os.path.join(VDIR, item['id'] + '.mp4')
-    cout = os.path.join(CDIR, item['id'] + '.webp')
+def make_web_files(item, src, video_path, dry, base=STDIR):
+    """הווידאו נלקח מהקובץ שבלוח (מה שעלה בפועל לסטטוס). הקאבר מהתיקייה המקורית.
+    base: status (באתר) או status/queue (מוכן מראש, מחכה לשעת הסטטוס)"""
+    vdir, cdir = os.path.join(base, 'v'), os.path.join(base, 'c')
+    vout = os.path.join(vdir, item['id'] + '.mp4')
+    cout = os.path.join(cdir, item['id'] + '.webp')
     if dry:
         return
-    os.makedirs(VDIR, exist_ok=True)
-    os.makedirs(CDIR, exist_ok=True)
+    os.makedirs(vdir, exist_ok=True)
+    os.makedirs(cdir, exist_ok=True)
     if not os.path.exists(vout):
         tmp = vout + '.part.mp4'
         print(f'  מכין גרסה קלה לאתר: {item["id"]} ...', flush=True)
@@ -467,14 +481,19 @@ def share_title(it):
     return it.get('hook') or it['title']
 
 
-def make_og(it):
+def make_og(it, base=STDIR):
     """תמונת שיתוף 1200x630: תמונת השיתוף של מימושים, עם הקאבר של הסרטון במקום התמונה."""
-    out = os.path.join(OGDIR, it['id'] + '.jpg')
-    cover = os.path.join(ROOT, it['cover'])
+    ogdir = os.path.join(base, 'og')
+    out = os.path.join(ogdir, it['id'] + '.jpg')
+    cover = os.path.join(base, 'c', it['id'] + '.webp')
     if os.path.exists(out) or not os.path.exists(cover):
         return
-    from PIL import Image, ImageDraw, ImageFilter, ImageOps
-    os.makedirs(OGDIR, exist_ok=True)
+    try:
+        from PIL import Image, ImageDraw, ImageFilter, ImageOps
+    except ImportError:
+        print(f'אזהרה: אין Pillow, לא הוכנה תמונת שיתוף ל-{it["id"]}')
+        return
+    os.makedirs(ogdir, exist_ok=True)
     base = Image.open(os.path.join(ROOT, 'og-mimushim.jpg')).convert('RGBA')
     S = 2
     W, H, B, R = 436 * S, 466 * S, 11 * S, 26 * S
@@ -586,25 +605,77 @@ def ski_sorted(items):
     return sorted(s, key=lambda i: (i.get('series') or 1, i.get('ep') if i.get('ep') is not None else 99))
 
 
+def load_queue():
+    if os.path.exists(QDATA):
+        return json.load(open(QDATA, encoding='utf8'))
+    return {'items': []}
+
+
+def save_queue(queue):
+    os.makedirs(QDIR, exist_ok=True)
+    queue['items'].sort(key=lambda i: (i.get('publishAt') or '', i['id']))
+    with open(QDATA, 'w', encoding='utf8') as f:
+        json.dump(queue, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+
+
+QFILES = (('v', '.mp4'), ('c', '.webp'), ('og', '.jpg'))
+
+
+def move_from_queue(iid):
+    """מעביר את הקבצים שהוכנו מראש מ-status/queue לתיקיות של האתר"""
+    for sub, ext in QFILES:
+        src = os.path.join(QDIR, sub, iid + ext)
+        if os.path.exists(src):
+            dst = os.path.join(STDIR, sub, iid + ext)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            os.replace(src, dst)
+
+
+def drop_from_queue(iid):
+    """סרטון שיצא מהלוח או זז מעבר ל-7 הימים: הקבצים שהוכנו לו מראש נמחקים מהתור (רק מהאתר, לא מהמחשב)"""
+    for sub, ext in QFILES:
+        p = os.path.join(QDIR, sub, iid + ext)
+        if os.path.exists(p):
+            os.remove(p)
+
+
+def fill_item(it, src, row):
+    if src['kind'] == 'ski':
+        it['series'], it['ep'] = src['series'], src['ep']
+        it['title'] = 'טריילר' if src['ep'] == 0 else src['topic']
+    else:
+        it['title'] = src['title']
+        text, hook = read_post_text(src['dir'])
+        if text:
+            it['text'], it['hook'] = text, hook
+    it['video'] = f'status/v/{it["id"]}.mp4'
+    it['cover'] = f'status/c/{it["id"]}.webp'
+    video_path = row['path'] if os.path.exists(row['path']) else src['path']
+    if not it.get('duration'):
+        it['duration'] = duration_of(video_path)
+    return video_path
+
+
 def collect(videos_root, dry):
     now = datetime.datetime.now(TZ)
     today = now.date()
+    horizon = now + datetime.timedelta(days=HORIZON_DAYS)
     by_size = index_sources(videos_root)
     sources = all_sources(by_size)
     rows = read_schedule(videos_root, today)
     data = load_data()
     have = {it['id']: it for it in data['items']}
-    added, waiting, problems = [], [], []
+    old_q = {it['id']: it for it in load_queue()['items']}
+    new_q = {}
+    added, queued, waiting, problems = [], [], [], []
 
     for row in sorted(rows, key=lambda r: (r['date'] or datetime.date.min, r['time'] or '')):
-        if row['posted_folder']:
-            posted = True
-        elif row['date']:
+        when = None
+        if row['date']:
             h, m = (row['time'] or '20:00').split(':')
             when = datetime.datetime(row['date'].year, row['date'].month, row['date'].day, int(h), int(m), tzinfo=TZ)
-            posted = when <= now
-        else:
-            posted = False
+        posted = row['posted_folder'] or (when is not None and when <= now)
         src, how = match_source(row, by_size, sources)
         if not src:
             problems.append(f'לא נמצא מקור ל: {row["file"]}')
@@ -614,7 +685,21 @@ def collect(videos_root, dry):
         else:
             iid = f'r{src["num"]}'
         if not posted:
-            if iid not in have:
+            if iid in have or iid in new_q:
+                continue
+            if when is not None and when <= horizon:
+                # מוכן מראש: נכנס לתור, והענן מפרסם אותו בשעת הסטטוס
+                it = {'id': iid, 'kind': src['kind'], 'publishAt': when.isoformat(),
+                      'date': row['date'].isoformat(), 'time': row['time']}
+                if old_q.get(iid, {}).get('duration'):
+                    it['duration'] = old_q[iid]['duration']
+                video_path = fill_item(it, src, row)
+                make_web_files(it, src, video_path, dry, base=QDIR)
+                if not dry:
+                    make_og(it, base=QDIR)
+                new_q[iid] = it
+                queued.append(f'{iid:6} {when.strftime("%d.%m %H:%M")}  {it.get("hook") or it["title"]}   [{how}]')
+            else:
                 waiting.append(f'{row["date"].strftime("%d.%m") if row["date"] else "?"} {row["time"] or ""}  {row["label"]}')
             continue
 
@@ -624,27 +709,50 @@ def collect(videos_root, dry):
             it = {'id': iid, 'kind': src['kind']}
             have[iid] = it
             data['items'].append(it)
+            if not dry:
+                move_from_queue(iid)   # אם הוכן מראש, לא מכינים שוב
         if not it.get('date') and row['date']:
             it['date'] = row['date'].isoformat()
             it['time'] = row['time']
-        if src['kind'] == 'ski':
-            it['series'], it['ep'] = src['series'], src['ep']
-            it['title'] = 'טריילר' if src['ep'] == 0 else src['topic']
-        else:
-            it['title'] = src['title']
-            text, hook = read_post_text(src['dir'])
-            if text:
-                it['text'], it['hook'] = text, hook
-        it['video'] = f'status/v/{iid}.mp4'
-        it['cover'] = f'status/c/{iid}.webp'
-        video_path = row['path'] if os.path.exists(row['path']) else src['path']
-        if not it.get('duration'):
-            it['duration'] = duration_of(video_path)
+        video_path = fill_item(it, src, row)
         make_web_files(it, src, video_path, dry)
         if is_new:
+            it['publishedAt'] = now.isoformat(timespec='minutes')
             added.append(f'{iid:6} {it.get("date") or "(בלי תאריך)":11} {it["title"]}   [{how}]')
 
-    return data, added, waiting, problems
+    if not dry:
+        for iid in old_q:
+            if iid not in new_q and iid not in have:
+                drop_from_queue(iid)
+    queue = {'items': list(new_q.values())}
+    return data, queue, added, queued, waiting, problems
+
+
+def promote_due(data, queue, now):
+    """לענן, בשעת הסטטוס: מעביר מהתור לאתר את מה שהגיע זמנו. בלי ffmpeg ובלי המחשב."""
+    have = {it['id'] for it in data['items']}
+    keep, done, problems = [], [], []
+    for q in queue['items']:
+        at = datetime.datetime.fromisoformat(q['publishAt'])
+        if at > now:
+            keep.append(q)
+            continue
+        if q['id'] in have:          # כבר באתר (למשל נוסף מהמחשב): רק מנקים מהתור
+            drop_from_queue(q['id'])
+            continue
+        qv = os.path.join(QDIR, 'v', q['id'] + '.mp4')
+        if not os.path.exists(qv) and not os.path.exists(os.path.join(ROOT, q['video'])):
+            problems.append(f'{q["id"]}: אין קובץ וידאו בתור, לא פורסם')
+            keep.append(q)
+            continue
+        move_from_queue(q['id'])
+        it = {k: v for k, v in q.items() if k != 'publishAt'}
+        it['publishedAt'] = now.isoformat(timespec='minutes')
+        data['items'].append(it)
+        done.append(it)
+    changed = len(keep) != len(queue['items'])
+    queue['items'] = keep
+    return done, problems, changed
 
 
 # ---------------------------------------------------------------- 6. הדף
@@ -1052,16 +1160,47 @@ def update_sitemap(last):
 
 
 # ---------------------------------------------------------------- הרצה
+def publish_due(msg_file):
+    """מצב הענן (GitHub Actions): בלי תיקיית הסרטונים. מפרסם מהתור רק את מה שהגיע זמנו."""
+    now = datetime.datetime.now(TZ)
+    data, queue = load_data(), load_queue()
+    done, problems, changed = promote_due(data, queue, now)
+    for p in problems:
+        print('אזהרה: ' + p)
+    if not changed:
+        print(f'אין מה לפרסם עכשיו ({now.strftime("%d.%m %H:%M")}). בתור: {len(queue["items"])}.')
+        return
+    save_queue(queue)
+    render(data)
+    for it in done:
+        print(f'פורסם: {it["id"]} · {it.get("hook") or it["title"]}')
+    if msg_file:
+        names = ', '.join((it.get('hook') or it.get('title') or it['id'])[:40] for it in done)
+        title = (f'הסטטוס שלנו: פורסמו {len(done)} סרטונים בשעת הסטטוס ({names})' if done
+                 else 'הסטטוס שלנו: ניקוי התור')
+        with open(msg_file, 'w', encoding='utf8') as f:
+            f.write(title + '\n\nפורסם אוטומטית מהתור (status/queue) על ידי GitHub Actions, status-publish.yml.\n'
+                    'באישור יהודה מ-15.12.2026.\n')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--videos', default=VIDEOS_DEFAULT)
+    ap.add_argument('--publish-due', action='store_true', help='מצב הענן: רק מפרסם מהתור את מה שהגיע זמנו')
+    ap.add_argument('--msg-file', default='', help='לאן לכתוב את תיאור השמירה (במצב הענן)')
     a = ap.parse_args()
-    data, added, waiting, problems = collect(a.videos, a.dry)
+    if a.publish_due:
+        publish_due(a.msg_file)
+        return
+    data, queue, added, queued, waiting, problems = collect(a.videos, a.dry)
     print(f'חדשים שנכנסו לאתר ({len(added)}):')
     for x in added:
         print('  ' + x)
-    print(f'בלוח, ועוד לא עלו לסטטוס ({len(waiting)}):')
+    print(f'מוכנים מראש, יתפרסמו לבד בשעת הסטטוס ({len(queued)}):')
+    for x in queued:
+        print('  ' + x)
+    print(f'בלוח, רחוק יותר או בלי תאריך ({len(waiting)}):')
     for x in waiting[:8]:
         print('  ' + x)
     if len(waiting) > 8:
@@ -1071,6 +1210,14 @@ def main():
     if a.dry:
         print('(בדיקה בלבד, לא נכתב כלום)')
         return
+    missing = [q['id'] for q in queue['items'] if not os.path.exists(os.path.join(QDIR, 'v', q['id'] + '.mp4'))]
+    if missing:
+        print('אזהרה: אין קובץ וידאו בתור עבור: ' + ', '.join(missing))
+    save_queue(queue)
+    render(data)
+
+
+def render(data):
     missing = [it['id'] for it in data['items'] if not os.path.exists(os.path.join(ROOT, it['video']))]
     if missing:
         print('אזהרה: אין קובץ וידאו לאתר עבור: ' + ', '.join(missing))

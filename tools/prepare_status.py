@@ -1,19 +1,28 @@
 # -*- coding: utf-8 -*-
 """
-עדכון לילי של "הסטטוס שלנו" באתר מימושים.
-באישור יהודה (15.12.2026, "כן, כל לילה"): פעם בלילה מוסיפים לאתר החי את הסרטונים שעלו לסטטוס.
+הכנה מראש של "הסטטוס שלנו" באתר מימושים (רץ במחשב, כשהוא דלוק).
+באישור יהודה (15.12.2026): "כן, כל לילה", ואחר כך: "בשעה 11:30 בלילה המחשב לא הולך להיות דלוק...
+להעלות את זה באופן אוטומטי בשעה 8 בערב כשזה עולה גם לסטטוס".
 
-הרצה:  python tools/nightly_status.py          (עדכון מלא, כולל העלאה לאתר החי)
-        python tools/nightly_status.py --dry    (רק מראה מה נמצא, בלי לשמור ובלי להעלות)
+החלוקה:
+- כאן, במחשב: מכינים מראש את הסרטונים של 7 הימים הקרובים (ffmpeg, קאבר, טקסט) לתוך status/queue,
+  ומעלים ל-GitHub. התור לא מופיע באתר.
+- בענן של GitHub (.github/workflows/status-publish.yml), כל רבע שעה: מה שהגיע זמנו עובר מהתור לאתר,
+  בשעת הסטטוס, גם כשהמחשב כבוי.
+אם המחשב דלוק אחרי שעת הסטטוס, גם הריצה כאן מכניסה לאתר את מה שכבר עלה (כמו קודם).
+
+הרצה:  python tools/prepare_status.py          (הכנה מלאה, כולל העלאה ל-GitHub)
+        python tools/prepare_status.py --dry    (רק מראה מה נמצא, בלי לשמור ובלי להעלות)
 
 מה הסקריפט עושה, לפי הסדר:
 1. מכין עותק עבודה נפרד של האתר (git worktree) בתיקייה .claude/nightly, מהגרסה החיה (origin/main).
-   כך העבודה הלילית לא נוגעת בתיקייה הרגילה של האתר, גם אם יש בה עבודה באמצע.
+   כך ההכנה לא נוגעת בתיקייה הרגילה של האתר, גם אם יש בה עבודה באמצע.
 2. מריץ שם את tools/build_status.py (ffmpeg על ליבה אחת ובעדיפות נמוכה).
-3. אם אין סרטון חדש, עוצר.
+3. אם לא השתנה כלום, עוצר.
 4. בודק שהשתנו רק קבצים של הסטטוס. אם השתנה משהו אחר, עוצר בלי לשמור.
 5. שומר (commit) בשם g025023456-bot ודוחף ל-main. Vercel מעלה לבד.
-6. מחכה שהבנייה ב-Vercel תסתיים, ובודק שהסרטונים החדשים מופיעים באתר החי.
+   אם הדחיפה נדחתה (למשל הענן פרסם בדיוק עכשיו), מתחיל מחדש מהגרסה העדכנית, עד 3 פעמים.
+6. מחכה שהבנייה ב-Vercel תסתיים, ובודק שסרטונים שנכנסו עכשיו לאתר מופיעים באתר החי.
 כל הרצה נרשמת ביומן .claude/nightly-log.txt.
 """
 import json, os, subprocess, sys, time, datetime, urllib.request, argparse
@@ -45,7 +54,7 @@ def git(*args, cwd=None, check=True):
 
 
 def get_json(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'nightly-status', 'Cache-Control': 'no-cache'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'prepare-status', 'Cache-Control': 'no-cache'})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read().decode('utf-8'))
 
@@ -54,7 +63,7 @@ def write_log(ok):
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     stamp = datetime.datetime.now().strftime('%d.%m.%Y %H:%M')
     with open(LOG, 'a', encoding='utf-8') as f:
-        f.write(f'\n===== {stamp} · {"הצליח" if ok else "נכשל"} =====\n' + '\n'.join(lines) + '\n')
+        f.write(f'\n===== {stamp} · הכנה מראש · {"הצליח" if ok else "נכשל"} =====\n' + '\n'.join(lines) + '\n')
 
 
 def prepare_worktree():
@@ -62,7 +71,7 @@ def prepare_worktree():
     if not os.path.exists(os.path.join(WT, '.git')):
         git('worktree', 'prune')
         git('worktree', 'add', '--detach', WT, 'origin/main')
-        say('הוכן עותק עבודה לילי חדש.')
+        say('הוכן עותק עבודה חדש.')
     else:
         git('reset', '--hard', 'origin/main', cwd=WT)
         git('clean', '-fd', cwd=WT)
@@ -79,6 +88,11 @@ def items_of(text):
         return {it['id']: it for it in json.loads(text).get('items', [])}
     except Exception:
         return {}
+
+
+def read_wt(rel):
+    p = os.path.join(WT, *rel.split('/'))
+    return open(p, encoding='utf-8').read() if os.path.exists(p) else ''
 
 
 def wait_for_vercel(sha):
@@ -103,63 +117,76 @@ def wait_for_vercel(sha):
     return 'timeout'
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--dry', action='store_true')
-    a = ap.parse_args()
-
+def build_once(dry):
+    """ריצה אחת על עותק נקי מהגרסה החיה. מחזיר (מצב, חדשים באתר, התור אחרי)"""
     base = prepare_worktree()
-    say(f'הגרסה החיה לפני העדכון: {base}')
+    say(f'הגרסה החיה: {base}')
     before = items_of(git('show', 'HEAD:status/status.json', cwd=WT, check=False).stdout)
-
-    cmd = [sys.executable, os.path.join(WT, 'tools', 'build_status.py')] + (['--dry'] if a.dry else [])
+    cmd = [sys.executable, os.path.join(WT, 'tools', 'build_status.py')] + (['--dry'] if dry else [])
     r = subprocess.run(cmd, cwd=WT, capture_output=True, text=True, encoding='utf-8', errors='replace', env=ENV)
     for ln in (r.stdout or '').strip().splitlines():
         say('  ' + ln)
     if r.returncode != 0:
         say('הכלי build_status.py נכשל: ' + (r.stderr or '').strip()[-800:])
-        return False
-    if a.dry:
-        say('בדיקה בלבד: לא נשמר ולא הועלה כלום.')
-        return True
-
+        return 'fail', [], []
+    if dry:
+        return 'dry', [], []
     paths = changed_paths()
     if not paths:
-        say('אין סרטונים חדשים. האתר לא השתנה.')
-        return True
+        return 'same', [], []
     bad = [p for p in paths if p not in ALLOWED_FILES and not p.startswith(ALLOWED_DIRS)]
     if bad:
         say('עצרתי בלי לשמור: השתנו קבצים שלא שייכים לסטטוס: ' + ', '.join(bad[:10]))
-        return False
-
-    after = items_of(open(os.path.join(WT, 'status', 'status.json'), encoding='utf-8').read())
+        return 'fail', [], []
+    after = items_of(read_wt('status/status.json'))
+    queue = list(items_of(read_wt('status/queue/queue.json')).values())
     new = [after[i] for i in after if i not in before]
-    if not new:
-        say('השתנו רק קבצי עיצוב של הדף, בלי סרטון חדש. שומר בכל זאת.')
     names = ', '.join((it.get('hook') or it.get('title') or it['id'])[:40] for it in new)
-    title = f'הסטטוס שלנו: עדכון לילי, {len(new)} סרטונים חדשים' + (f' ({names})' if names else '')
-    msg = title + '\n\nנבנה אוטומטית על ידי tools/nightly_status.py, באישור יהודה מ-15.12.2026.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
+    parts = []
+    if new:
+        parts.append(f'{len(new)} סרטונים חדשים באתר ({names})')
+    parts.append(f'{len(queue)} מוכנים מראש לשעת הסטטוס')
+    title = 'הסטטוס שלנו: ' + ', '.join(parts)
+    msg = (title + '\n\nנבנה אוטומטית על ידי tools/prepare_status.py. הפרסום עצמו בשעת הסטטוס: '
+           '.github/workflows/status-publish.yml.\nבאישור יהודה מ-15.12.2026.\n\n'
+           'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>')
     git(*BOT, 'add', '-A', '--', 'status', 'mimushim-status.html', 'mimushim.html', 'sitemap.xml', cwd=WT)
     git(*BOT, 'commit', '-q', '-m', msg, cwd=WT)
-
     push = git('-c', 'http.postBuffer=157286400', 'push', 'origin', 'HEAD:main', cwd=WT, check=False)
     if push.returncode != 0:
-        say('הדחיפה נדחתה (כנראה מישהו שמר בינתיים). מנסה שוב על הגרסה העדכנית.')
-        git('fetch', 'origin', 'main', cwd=WT)
-        rb = git(*BOT, 'rebase', 'origin/main', cwd=WT, check=False)
-        if rb.returncode != 0:
-            git('rebase', '--abort', cwd=WT, check=False)
-            say('לא הצלחתי לחבר את העדכון לגרסה החדשה. לא הועלה כלום.')
-            return False
-        git('-c', 'http.postBuffer=157286400', 'push', 'origin', 'HEAD:main', cwd=WT)
-    sha = git('rev-parse', 'HEAD', cwd=WT).stdout.strip()
-    say(f'נשמר ונדחף ל-main: {sha[:7]}. {title}')
+        say('הדחיפה נדחתה (כנראה הענן פרסם בדיוק עכשיו). מתחיל מחדש מהגרסה העדכנית.')
+        return 'retry', [], []
+    say('נשמר ונדחף ל-main: ' + git('rev-parse', '--short', 'HEAD', cwd=WT).stdout.strip() + '. ' + title)
+    return 'pushed', new, queue
 
-    state = wait_for_vercel(sha)
-    if state != 'success':
-        say(f'הבנייה ב-Vercel לא הצליחה (מצב: {state}). האתר החי נשאר בגרסה הקודמת.')
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--dry', action='store_true')
+    a = ap.parse_args()
+
+    for _ in range(3):
+        state, new, queue = build_once(a.dry)
+        if state != 'retry':
+            break
+    if state == 'dry':
+        say('בדיקה בלבד: לא נשמר ולא הועלה כלום.')
+        return True
+    if state == 'same':
+        say('לא השתנה כלום: התור כבר מוכן, ואין סרטון חדש.')
+        return True
+    if state != 'pushed':
+        return False
+
+    sha = git('rev-parse', 'HEAD', cwd=WT).stdout.strip()
+    vstate = wait_for_vercel(sha)
+    if vstate != 'success':
+        say(f'הבנייה ב-Vercel לא הצליחה (מצב: {vstate}). האתר החי נשאר בגרסה הקודמת.')
         return False
     say('הבנייה ב-Vercel הצליחה.')
+    if queue:
+        last = max(q['publishAt'] for q in queue)[:16].replace('T', ' ')
+        say(f'התור מוכן עד {last}. מה שבתור יתפרסם לבד בשעת הסטטוס, גם כשהמחשב כבוי.')
 
     live = {}
     for _ in range(8):

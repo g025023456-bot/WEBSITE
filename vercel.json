@@ -29,6 +29,11 @@
   ],
   "redirects": [
     {
+      "source": "/status/queue/:path*",
+      "destination": "/mimushim-status",
+      "permanent": false
+    },
+    {
       "source": "/newsletter",
       "destination": "/mimushim-status?nl=archive",
       "permanent": false,
