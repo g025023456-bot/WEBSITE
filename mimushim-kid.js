@@ -52,12 +52,12 @@
   var STATUS_STOPS = [
     { sel: '.st-hero h1', at: 'bl', pose: 'wave', say: 'שלום!' },
     { sel: '#rights .st-card', n: 0, at: 'tr', pose: 'point', say: 'זכויות בדקה' },
-    { sel: '#rights .st-card', n: 4, at: 'tl', pose: 'idle' },
+    { sel: '#rights .st-card', n: 5, at: 'tl', pose: 'idle' },
     { sel: '#newsletter .st-nl-card', n: 0, at: 'tl', pose: 'read', say: 'מה חדש?' },
     { sel: '#signup .form-card', at: 'tl', pose: 'mail', say: 'הירשמו!', sent: 'נרשמתם, תודה!' },
     { sel: '#ski .st-card', n: 0, at: 'tr', pose: 'cheer', say: 'יוצאים לגלוש!' },
     { sel: '.st-bridge-box', at: 'tl', pose: 'cheer', say: 'לא מוותרים!' },
-    { sel: 'main .cta-band', at: 'tl', pose: 'wave', say: 'דברו איתנו!' }
+    { sel: '.st-duo-b', at: 'tl', pose: 'love', say: 'ביחד!' }
   ];
 
   function autoStops() {
@@ -93,6 +93,10 @@
 
   var skiMode = !!document.querySelector('.st-hero');
   var stops = resolve(document.querySelector('.hero') ? HOME_STOPS : document.querySelector('.org-hero') ? ORG_HOME_STOPS : skiMode ? STATUS_STOPS : autoStops());
+  /* בדף עם לשוניות: רק עצירות שנראות עכשיו. כשמחליפים לשונית הרשימה מתעדכנת (האירוע st:tab) */
+  var allStops = stops;
+  function seen() { return allStops.filter(function (s) { return s.el.offsetParent !== null; }); }
+  if (skiMode) stops = seen();
   if (stops.length < 2) return;
 
   var KID = '<svg class="kid" viewBox="-34 -86 68 92" aria-hidden="true" focusable="false">'
@@ -228,6 +232,7 @@
   /* החלפת שפה (באתר העמותה): הבועה מתעדכנת מיד */
   if (window.MutationObserver) new MutationObserver(function () { lastPose = ''; kick(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  if (skiMode) document.addEventListener('st:tab', function () { stops = seen(); kick(); });
   window.addEventListener('scroll', kick, { passive: true });
   window.addEventListener('resize', kick);
   window.addEventListener('load', kick);

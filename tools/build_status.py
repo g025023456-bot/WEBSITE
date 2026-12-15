@@ -5,6 +5,7 @@
 
 הרצה (מתיקיית האתר):  python tools/build_status.py
   --dry      רק מראה מה נמצא, בלי להכין קבצים ובלי לכתוב דפים
+  --pages    רק בונה מחדש את הדפים, אחרי שינוי עיצוב. לא קורא את תיקיית הסרטונים
   --videos   נתיב אחר לתיקייה "סרטונים לעצלנים"
 
 מה הכלי עושה, לפי הסדר:
@@ -44,14 +45,14 @@ SITEMAP = os.path.join(ROOT, 'sitemap.xml')
 PAGE = 'mimushim-status.html'
 VIDEOS_DEFAULT = r'C:\Users\a0527\Desktop\סרטונים לעצלנים'
 TZ = ZoneInfo('Asia/Jerusalem')
-SHOW_FIRST = 10          # כמה סרטוני זכויות מוצגים לפני הכפתור "לסרטונים הקודמים"
+# כמה סרטוני זכויות מוצגים לפני הכפתור "לכל הסרטונים": 4 בטלפון, 6 בטאבלט, 5 במחשב (.st-fold ב-mimushim.css)
 HOME_COUNT = 4           # כמה סרטונים מופיעים בדף הבית
 
 DISCLAIMER = 'המידע בסרטונים כללי ואינו מהווה ייעוץ משפטי. הזכאות נקבעת על ידי המוסד לביטוח לאומי. המידע נכון למועד שבו הסרטון עלה לסטטוס.'
 SKI_QUOTE = 'זו רק חוויה אישית שאני משתף מהחיים שלי, בלי אחריות.'
 SITE = 'https://www.ho-me.org.il'
 NL_DATA = os.path.join(ROOT, 'newsletter', 'newsletter-data.js')
-NL_SHOW = 6              # כמה גיליונות של הניוזלטר מוצגים לפני הכפתור "לגיליונות הקודמים"
+NL_SHOW = 4              # כמה גיליונות של הניוזלטר מוצגים לפני הכפתור "לגיליונות הקודמים"
 OGDIR = os.path.join(ROOT, 'status', 'og')
 STDIR = os.path.join(ROOT, 'status')
 QDIR = os.path.join(ROOT, 'status', 'queue')       # מוכן מראש, מחכה לשעת הסטטוס (לא עולה לאתר)
@@ -86,6 +87,8 @@ def ico(name, cls='ico'):
 
 DL_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>'
 SEND_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l6.8 2.7 2.7 6.8 7.5-16.6zM10.3 13.3l4.4-4.4"/></svg>'
+SKI_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/><path d="M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19"/></svg>'
+HANDS_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>'
 LINK_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 13.8a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1.1 1.1M13.8 10.2a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1.1-1.1"/></svg>'
 
 # הניוזלטר בתוך דף הסטטוס: רשימת הגיליונות, קורא גיליון בחלון, שיתוף והרשמה.
@@ -148,7 +151,7 @@ NL_JS = r'''
       var m=h.match(/\/newsletter\/(\d{4}-\d{2}-\d{2}|latest)/), to=m&&(m[1]==='latest'?(nl[0]&&nl[0].date):m[1]);
       if(to && byDate[to]){ a.addEventListener('click',function(ev){ ev.preventDefault(); show(to,false,null); }); return; }
       if(/(^|\/)newsletter\/?(index(\.html)?)?([?#].*)?$/.test(h)){
-        a.addEventListener('click',function(ev){ ev.preventDefault(); close(); setTimeout(function(){ var sec=document.getElementById('newsletter'); if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'}); },80); });
+        a.addEventListener('click',function(ev){ ev.preventDefault(); close(); setTimeout(function(){ if(window.stTab) stTab('newsletter',{hash:true}); },80); });
         return;
       }
       var same=/^\/(?!\/)/.test(h) || /^https?:\/\/(www\.)?ho-me\.org\.il/i.test(h);
@@ -169,6 +172,7 @@ NL_JS = r'''
   }
   function show(date,push,from){
     var it=byDate[date]; if(!it) return false;
+    if(window.stTab) stTab('newsletter');
     var wasOpen=!modal.hidden;
     cur=it; if(!wasOpen) opener=from||null;
     kicker.textContent='הניוזלטר · גיליון '+it.n+' · '+fmt(it.date);
@@ -234,7 +238,7 @@ NL_JS = r'''
     var target = q==='latest' ? (nl[0]&&nl[0].date) : (byDate[q]?q:null), h=location.hash;
     history.replaceState(null,'',location.pathname+(target?('#nl-'+target):(h||'#newsletter')));
     if(target) show(target,false,box&&box.querySelector('[data-nl="'+target+'"]'));
-    else { var t=document.getElementById((h||'#newsletter').slice(1))||document.getElementById('newsletter'); if(t) setTimeout(function(){ t.scrollIntoView({behavior:'instant',block:'start'}); },60); }
+    else if(window.stTab) setTimeout(function(){ stTab('newsletter',{target:document.getElementById(h==='#signup'?'signup':'newsletter')}); },60);
   } else if(/^#nl-/.test(location.hash)){
     var d0=location.hash.slice(4); show(d0,false,box&&box.querySelector('[data-nl="'+d0+'"]'));
   }
@@ -264,6 +268,120 @@ NL_JS = r'''
       form.style.display='none'; ok.style.display='block'; ok.focus();
     });
   }
+})();
+'''
+
+# הלשוניות (בקשת יהודה, 15.12.2026: "זה לגלגל המון מלמעלה ללמטה, אולי 3 טאבים"), וחלון "שיתוף פעולה".
+# רץ לפני שאר הסקריפטים של הדף. קישורים ישירים ממשיכים לעבוד: #ski, #newsletter, #signup, #r9, #nl-<תאריך>, #partners.
+TABS_JS = r'''
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.st-tabs [role="tab"]')), bar=document.querySelector('.st-tabs'), anchor=document.getElementById('stTabsTop');
+  var OF={rights:'rights',ski:'ski',newsletter:'newsletter',signup:'newsletter'}, cur='rights';
+  function panel(n){ return document.getElementById(n); }
+  function toTop(target){
+    var off=bar.offsetHeight+(parseInt(getComputedStyle(bar).top,10)||0)+14;
+    var y=(target||anchor).getBoundingClientRect().top+window.scrollY-(target?off:(parseInt(getComputedStyle(bar).top,10)||0));
+    window.scrollTo({top:Math.max(0,y),behavior:'instant'});
+  }
+  function pick(name,o){
+    o=o||{}; if(!panel(name)) return false;
+    var changed=name!==cur; cur=name;
+    tabs.forEach(function(t){
+      var on=t.getAttribute('aria-controls')===name;
+      t.setAttribute('aria-selected',on?'true':'false'); t.tabIndex=on?0:-1;
+      panel(t.getAttribute('aria-controls')).hidden=!on;
+      if(on&&o.focus) t.focus({preventScroll:true});
+    });
+    if(o.hash) history.replaceState(history.state,'','#'+name);
+    if(o.target) toTop(o.target);
+    else if(changed && anchor.getBoundingClientRect().top<0) toTop();
+    if(changed){
+      document.dispatchEvent(new CustomEvent('st:tab',{detail:name}));
+      if(window.gtag && o.hash) gtag('event','status_tab',{tab:name});
+    }
+    return true;
+  }
+  window.stTab=pick;
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(ev){ ev.preventDefault(); pick(t.getAttribute('aria-controls'),{hash:true}); });
+    t.addEventListener('keydown',function(ev){
+      var d={ArrowLeft:1,ArrowRight:-1}[ev.key], to=null;      /* מימין לשמאל: חץ שמאלה = הבאה */
+      if(d) to=tabs[(i+d+tabs.length)%tabs.length];
+      if(ev.key==='Home') to=tabs[0]; if(ev.key==='End') to=tabs[tabs.length-1];
+      if(ev.key===' ') to=t;
+      if(to){ ev.preventDefault(); pick(to.getAttribute('aria-controls'),{hash:true,focus:true}); }
+    });
+  });
+
+  /* כל הסרטונים: נפתח באותה רשימה */
+  var all=document.getElementById('stMoreBtn'), grid=document.getElementById('stGrid');
+  window.stUnfold=function(){ if(grid){ grid.classList.add('open'); if(all) all.parentNode.hidden=true; } };
+  if(all) all.addEventListener('click',function(){
+    var first=[].filter.call(grid.children,function(c){ return c.offsetParent===null; })[0];
+    stUnfold(); if(first){ grid.querySelectorAll('.reveal').forEach(function(x){ x.classList.add('visible'); }); first.focus({preventScroll:true}); }
+    document.dispatchEvent(new CustomEvent('st:tab',{detail:cur}));
+  });
+
+  /* שיתוף פעולה: חלון קצר. נשלח לקובץ "פניות עמותה וניוזלטר" עם סוג הפנייה "שיתוף פעולה" */
+  var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  var GF='https://docs.google.com/forms/d/e/1FAIpQLSe5AwpEtnqMhNBiXautOXTIb-e6URbwYtbZNq361QEqqAWhdQ/formResponse';
+  var GM={type:'entry.1477666269',name:'entry.1196494233',phone:'entry.1480221884',message:'entry.1010706641',consent:'entry.615742920'};
+  var m=document.getElementById('ptModal'), box=document.getElementById('ptBox'), f=document.getElementById('ptForm'), ok=document.getElementById('ptOk'), x=document.getElementById('ptClose'), from=null;
+  function openPt(who,el){
+    from=el||null; f.hidden=false; ok.hidden=true;
+    if(who) f.elements.who.value=who;
+    m.hidden=false; document.body.classList.add('st-open'); box.scrollTop=0; x.focus();
+    if(window.gtag) gtag('event','partner_open',{who:who||''});
+  }
+  function closePt(){
+    if(m.hidden) return; m.hidden=true; document.body.classList.remove('st-open');
+    if(location.hash==='#partners') history.replaceState(null,'',location.pathname+location.search+'#'+cur);
+    if(from&&document.contains(from)) from.focus({preventScroll:true});
+  }
+  document.addEventListener('click',function(ev){
+    var a=ev.target.closest?ev.target.closest('[data-partner]'):null;
+    if(a){ ev.preventDefault(); openPt(a.getAttribute('data-partner'),a); }
+  });
+  x.addEventListener('click',closePt);
+  m.addEventListener('click',function(ev){ if(ev.target===m) closePt(); });
+  document.getElementById('ptDone').addEventListener('click',closePt);
+  document.addEventListener('keydown',function(ev){
+    if(m.hidden) return;
+    if(ev.key==='Escape') closePt();
+    if(ev.key==='Tab'){
+      var l=[].filter.call(m.querySelectorAll('button,a[href],input,textarea'),function(n){ return n.offsetParent!==null && n.tabIndex>=0; }), a=l[0], z=l[l.length-1];
+      if(ev.shiftKey&&document.activeElement===a){ ev.preventDefault(); z.focus(); }
+      else if(!ev.shiftKey&&document.activeElement===z){ ev.preventDefault(); a.focus(); }
+    }
+  });
+  var err=document.getElementById('ptErr');
+  function bad(n,t){ err.textContent=t; err.classList.add('show'); n.classList.add('invalid'); n.focus(); }
+  f.addEventListener('input',function(ev){ err.classList.remove('show'); ev.target.classList.remove('invalid'); });
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var name=f.elements.name.value.trim(), raw=f.elements.phone.value.trim(), phone=raw.replace(/[^\d+]/g,'');
+    if(!name) return bad(f.elements.name,'איך קוראים לכם?');
+    if(phone.replace(/\D/g,'').length<9) return bad(f.elements.phone,'חסר מספר טלפון, כדי שנוכל לחזור אליכם');
+    var what=[].filter.call(f.querySelectorAll('[name="what"]'),function(c){ return c.checked; }).map(function(c){ return c.value; }).join(', ');
+    var msg='עם: '+f.elements.who.value+(what?('\nמה מציעים: '+what):'')+(f.elements.more.value.trim()?('\n'+f.elements.more.value.trim()):'')+'\nנשלח מדף "הסטטוס שלנו"';
+    if(!f.elements.hp_check.value && !/^[A-Za-z]{12,}$/.test(name)){
+      var data={type:'שיתוף פעולה',name:name,phone:raw,message:msg,consent:'לא'}, b=new URLSearchParams();
+      Object.keys(data).forEach(function(k){ b.append(GM[k],data[k]); });
+      if(LOCAL) console.log('בדיקה במחשב, לא נשלח:',JSON.stringify(data));
+      else { try{ fetch(GF,{method:'POST',mode:'no-cors',body:b,keepalive:true}); }catch(e2){} if(window.gtag) gtag('event','partner_lead',{who:f.elements.who.value}); }
+    }
+    f.reset(); f.hidden=true; ok.hidden=false; document.getElementById('ptDone').focus();
+  });
+
+  function fromHash(){
+    var h=(location.hash||'').slice(1);
+    if(h==='partners'){ openPt('',null); return; }
+    if(!OF[h]) return;
+    pick(OF[h],{target:h==='signup'?document.getElementById('signup'):null});
+    if(h!=='signup') toTop();
+  }
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
 })();
 '''
 
@@ -845,40 +963,40 @@ def build_page(data, home):
     nl_more_hidden = '' if len(issues) > NL_SHOW else ' hidden'
     rights = rights_sorted(data['items'])
     ski = ski_sorted(data['items'])
-    first, rest = rights[:SHOW_FIRST], rights[SHOW_FIRST:]
-    rights_cards = '\n'.join(card(i) for i in first)
-    more = ''
-    if rest:
-        more = f'''
-    <div class="st-grid st-more" id="stMore" hidden>
-{chr(10).join(card(i) for i in rest)}
-    </div>
-    <div class="center-cta"><button class="btn btn-ghost" type="button" id="stMoreBtn" aria-controls="stMore" aria-expanded="false">לסרטונים הקודמים ({len(rest)}){ico('i-down')}</button></div>'''
+    rights_cards = '\n'.join(card(i) for i in rights)
+    # הכפתור מוצג רק כשיש מה לפתוח: 4 בטלפון, 5 במחשב, 6 בטאבלט
+    fold_cls = ''.join(f' le{n}' for n in (5, 6) if len(rights) <= n)
+    more = '' if len(rights) <= 4 else f'''
+    <div class="center-cta st-foldwrap{fold_cls}"><button class="btn btn-ghost" type="button" id="stMoreBtn" aria-controls="stGrid" aria-expanded="false">לכל הסרטונים ({len(rights)}){ico('i-down')}</button></div>'''
 
     ski_blocks = ''
-    for sn in sorted({i.get('series') or 1 for i in ski}):
+    series = sorted({i.get('series') or 1 for i in ski}, reverse=True)
+    for sn in series:
         eps = [i for i in ski if (i.get('series') or 1) == sn]
-        ski_blocks += f'''
-      <h3 class="st-series">סדרה {sn}</h3>
-      <div class="st-grid st-grid-ski">
+        grid = f'''<div class="st-grid st-grid-ski">
 {chr(10).join(card(i) for i in eps)}
       </div>'''
+        if sn == series[0]:
+            head3 = f'<h3 class="st-series">סדרה {sn}</h3>' if len(series) > 1 else ''
+            ski_blocks += f'''
+      {head3}
+      {grid}'''
+        else:
+            ski_blocks += f'''
+      <details class="st-old"><summary>סדרה {sn} <span>· {len(eps)} סרטונים</span>{ico('i-down')}</summary>
+      {grid}</details>'''
     ski_section = ''
     if ski:
         ski_section = f'''
-<section class="section" id="ski" aria-labelledby="skiTitle">
+<section class="section st-panel st-panel-ski" id="ski" role="tabpanel" aria-labelledby="tabSki" hidden>
   <div class="wrap">
-    <div class="st-hobby">
-      <div class="section-head reveal">
-        <span class="eyebrow">פינה אישית · מהשלג לביטוח לאומי</span>
-        <h2 class="title" id="skiTitle">סקי <em>למתחילים</em></h2>
-        <p>חוץ מזכויות, יהודה אוהב לגלוש בסקי. בסדרה הקצרה הזו הוא משתף, צעד אחרי צעד, מה שכדאי לדעת לפני הפעם הראשונה על השלג.</p>
-        <blockquote class="st-quote"><p>״{e(SKI_QUOTE)}״</p><cite>יהודה</cite></blockquote>
-      </div>{ski_blocks}
-      <div class="st-bridge-box reveal">
-        <p><strong>מה הקשר לזכויות?</strong> יותר ממה שנדמה. גם על השלג וגם מול ביטוח לאומי מתחילים מהמסלול הקל, מכינים את הציוד מראש, לומדים לקרוא את המפה, ובעיקר לא מוותרים אחרי הנפילה הראשונה. קיבלתם דחייה? כמו בסקי, קמים וממשיכים. ואנחנו כאן כדי לעזור.</p>
-        <a class="btn btn-primary" href="#lead">נבדוק מה מגיע לכם</a>
-      </div>
+    <div class="section-head">
+      <h2 class="title" id="skiTitle">סקי <em>למתחילים</em></h2>
+      <p>הפינה האישית של יהודה: מה כדאי לדעת לפני הפעם הראשונה על השלג.</p>
+    </div>{ski_blocks}
+    <p class="note">״{e(SKI_QUOTE)}״ · יהודה</p>
+    <div class="st-bridge-box">
+      <p><strong>מה הקשר לזכויות?</strong> גם על השלג וגם מול ביטוח לאומי, לא מוותרים אחרי הנפילה הראשונה. קיבלתם דחייה? קמים וממשיכים.</p>
     </div>
   </div>
 </section>
@@ -891,86 +1009,140 @@ def build_page(data, home):
         return d
     payload = json.dumps([row(it) for it in rights + ski], ensure_ascii=False).replace('</', '<\\/')
 
-    jump_ski = f'<a href="#ski">{ico("i-star")}סקי למתחילים</a>' if ski else ''
+    tab_ski = f'''
+    <a role="tab" id="tabSki" href="#ski" aria-controls="ski" aria-selected="false" tabindex="-1">{SKI_SVG}<span>סקי</span></a>''' if ski else ''
     main = f'''
 <section class="page-hero on-dark st-hero">
   <div class="blocks" aria-hidden="true"><span class="glow"></span><span class="blk b1"></span><span class="blk c b2"></span><span class="blk b3"></span><span class="blk c b4"></span></div>
   <div class="wrap">
     <nav class="crumbs" aria-label="מיקום בדף"><a href="mimushim.html">מימושים</a><span aria-hidden="true">·</span><span>הסטטוס שלנו</span></nav>
     <h1><span class="st-l">הסטטוס נמחק<br class="st-br"> אחרי יום.</span> <em>כאן הכל נשאר.</em></h1>
-    <p>אנחנו מעלים לסטטוס בוואטסאפ סרטונים קצרים על זכויות מביטוח לאומי. כאן שמור כל מה שעלה, כדי שתוכלו לחזור לסרטון, לצפות בו שוב, להוריד אותו ולשלוח אותו למי שצריך. וכאן גם כל הגיליונות של הניוזלטר השבועי.</p>
-    <nav class="st-jump" aria-label="חלקי הדף"><a href="#rights">{ico('i-file')}סרטוני זכויות</a><a href="#newsletter">{ico('i-mail')}הניוזלטר</a>{jump_ski}</nav>
+    <p>סרטונים קצרים על זכויות מביטוח לאומי, הניוזלטר השבועי ופינת הסקי. אפשר לצפות, להוריד ולשלוח למי שצריך.</p>
   </div>
 </section>
 
-<section class="section" id="rights" aria-labelledby="rightsTitle">
+<div id="stTabsTop"></div>
+<div class="st-tabs">
+  <div class="st-tabs-in" role="tablist" aria-label="מה מציגים בדף">
+    <a role="tab" id="tabRights" href="#rights" aria-controls="rights" aria-selected="true">{ico('i-play')}<span>זכויות</span></a>
+    <a role="tab" id="tabNews" href="#newsletter" aria-controls="newsletter" aria-selected="false" tabindex="-1">{ico('i-mail')}<span>ניוזלטר</span></a>{tab_ski}
+  </div>
+</div>
+<noscript><style>.st-panel[hidden]{{display:block!important}}.st-fold .st-card{{display:flex!important}}.st-foldwrap{{display:none}}</style></noscript>
+
+<section class="section st-panel" id="rights" role="tabpanel" aria-labelledby="tabRights">
   <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">סרטוני זכויות · {len(rights)} סרטונים</span>
+    <div class="section-head">
       <h2 class="title" id="rightsTitle">זכויות <em>בדקה</em></h2>
-      <p>סרטון קצר על כל זכות. לחצו כדי לצפות, ושלחו למי שזה יכול לעזור לו.</p>
+      <p>סרטון קצר על כל זכות. לוחצים וצופים.</p>
     </div>
-    <div class="st-grid">
+    <div class="st-grid st-fold" id="stGrid">
 {rights_cards}
     </div>{more}
     <p class="note">{e(DISCLAIMER)}</p>
   </div>
 </section>
 
-<section class="section section-alt" id="newsletter" aria-labelledby="nlTitle">
+<section class="section st-panel" id="newsletter" role="tabpanel" aria-labelledby="tabNews" hidden>
   <div class="wrap">
-    <div class="section-head reveal">
-      <span class="eyebrow">הניוזלטר השבועי של עמותת הורה ומיוחד</span>
+    <div class="section-head">
       <h2 class="title" id="nlTitle">זכות אחת <em>בכל שבוע</em></h2>
-      <p>כל הגיליונות נמצאים כאן. לחצו על גיליון כדי לקרוא אותו, או הירשמו ותקבלו אותו ישר למייל, בחינם.</p>
+      <p>הניוזלטר של עמותת הורה ומיוחד. קוראים כאן, או מקבלים למייל בחינם.</p>
     </div>
-    <div class="teaser-list st-nl-list" id="nlList">
+    <div class="st-nl-cols">
+      <div>
+        <div class="st-nl-list" id="nlList">
 {nl_cards}
-    </div>
-    <div class="center-cta st-nl-morewrap" id="nlMoreWrap"{nl_more_hidden}><button class="btn btn-ghost" type="button" id="nlMoreBtn" aria-controls="nlList" aria-expanded="false">לגיליונות הקודמים{ico('i-down')}</button></div>
-    <div class="st-nl-sign" id="signup">
-      <div class="st-nl-what reveal">
-        <h3>מה יש בכל גיליון</h3>
+        </div>
+        <div class="center-cta st-nl-morewrap" id="nlMoreWrap"{nl_more_hidden}><button class="btn btn-ghost" type="button" id="nlMoreBtn" aria-controls="nlList" aria-expanded="false">לכל הגיליונות ({len(issues)}){ico('i-down')}</button></div>
+      </div>
+      <div class="st-nl-side" id="signup">
+        <div class="form-card">
+          <h3>הרשמה לניוזלטר</h3>
+          <p class="fc-sub">בחינם, פעם בשבוע, ישר למייל.</p>
+          <form id="newsForm" novalidate>
+            <label class="field"><span>שם מלא *</span><input type="text" name="news-name" id="newsName" required autocomplete="name"></label>
+            <label class="field"><span>אימייל *</span><input type="email" name="news-email" id="newsEmail" required autocomplete="email" inputmode="email" aria-describedby="newsEmailErr"><span class="err" id="newsEmailErr" role="alert">כתובת מייל לא תקינה</span></label>
+            <input class="hp" type="text" name="hp_check" tabindex="-1" aria-hidden="true" autocomplete="off">
+            <label class="consent"><input type="checkbox" name="news-consent" id="newsConsent" required><span>אני מאשר/ת קבלת הניוזלטר ועדכונים במייל מ"הורה ומיוחד", ומבין/ה שאוכל להסיר את עצמי בכל עת. *</span></label>
+            <button type="submit" class="btn btn-purple btn-block">להרשמה{ico('i-arrow')}</button>
+          </form>
+          <div class="form-ok" id="newsOk" role="status" tabindex="-1">
+            <span class="ico-circle">{ico('i-check')}</span>
+            <h3>נרשמתם, תודה!</h3>
+            <p>נתראה בגיליון הקרוב.</p>
+          </div>
+        </div>
+        <details class="st-old st-nl-what"><summary>מה יש בכל גיליון{ico('i-down')}</summary>
         <ul class="st-nl-perks">
           <li><strong>כתבת השבוע.</strong> נושא אחד בזכויות, מוסבר בעברית פשוטה: למי זה מתאים, מה צריך להכין ואיך מתחילים.</li>
           <li><strong>זכות השבוע.</strong> זכות נוספת שהרבה משפחות לא מכירות, ושכדאי לבדוק.</li>
           <li><strong>לא לפספס.</strong> הדברים הקטנים שעושים את ההבדל: מסמכים, חידושים ומה עושים כשההחלטה לא מתאימה.</li>
           <li><strong>טיפ מהשטח.</strong> עצה מעשית אחת, מהניסיון של משפחות שכבר עברו את הדרך.</li>
-        </ul>
-        <p class="st-nl-org">הניוזלטר נשלח מעמותת הורה ומיוחד, ע״ר 580715282 · <a href="mailto:a@ho-me.org.il">a@ho-me.org.il</a><br>המידע כללי ואינו תחליף לייעוץ אישי. אפשר להסיר את עצמכם מהרשימה בכל רגע.</p>
-      </div>
-      <div class="form-card reveal">
-        <h3>הרשמה לניוזלטר</h3>
-        <p class="fc-sub">בחינם, פעם בשבוע, ישר למייל.</p>
-        <form id="newsForm" novalidate>
-          <label class="field"><span>שם מלא *</span><input type="text" name="news-name" id="newsName" required autocomplete="name"></label>
-          <label class="field"><span>אימייל *</span><input type="email" name="news-email" id="newsEmail" required autocomplete="email" inputmode="email" aria-describedby="newsEmailErr"><span class="err" id="newsEmailErr" role="alert">כתובת מייל לא תקינה</span></label>
-          <input class="hp" type="text" name="hp_check" tabindex="-1" aria-hidden="true" autocomplete="off">
-          <label class="consent"><input type="checkbox" name="news-consent" id="newsConsent" required><span>אני מאשר/ת קבלת הניוזלטר ועדכונים במייל מ"הורה ומיוחד", ומבין/ה שאוכל להסיר את עצמי בכל עת. *</span></label>
-          <button type="submit" class="btn btn-purple btn-block">להרשמה{ico('i-arrow')}</button>
-        </form>
-        <div class="form-ok" id="newsOk" role="status" tabindex="-1">
-          <span class="ico-circle">{ico('i-check')}</span>
-          <h3>נרשמתם, תודה!</h3>
-          <p>נתראה בגיליון הקרוב.</p>
-        </div>
+        </ul></details>
+        <p class="st-nl-org">הניוזלטר נשלח מעמותת הורה ומיוחד, ע״ר 580715282 · <a href="mailto:a@ho-me.org.il">a@ho-me.org.il</a><br>המידע כללי ואינו תחליף לייעוץ אישי.</p>
       </div>
     </div>
   </div>
 </section>
 {ski_section}
-<section class="section" style="padding-top:0">
-  <div class="wrap">
-    <div class="cta-band reveal">
-      <span class="blk c cb1" aria-hidden="true"></span><span class="blk cb2" aria-hidden="true"></span>
-      <div><h2>ראיתם סרטון <em>וחשבתם על עצמכם?</em></h2><p>השאירו פרטים, ונבדוק איתכם מה מגיע לכם.</p></div>
+<section class="st-end" aria-label="דברו איתנו">
+  <div class="wrap st-duo">
+    <div class="cta-band st-duo-a">
+      <span class="blk c cb1" aria-hidden="true"></span>
+      <div><h2>ראיתם סרטון <em>וחשבתם על עצמכם?</em></h2><p>נבדוק איתכם מה מגיע לכם.</p></div>
       <div class="btns">
         <a class="btn btn-primary" href="#lead">השאירו פרטים</a>
-        <a class="btn btn-ghost-dark" href="https://api.whatsapp.com/send?phone=97225023456&text=%D7%94%D7%99%D7%99%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%91%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%91%D7%93%D7%95%D7%A7%20%D7%9E%D7%94%20%D7%9E%D7%92%D7%99%D7%A2%20%D7%9C%D7%A0%D7%95" target="_blank" rel="noopener">{ico('i-wa')}כתבו לנו בוואטסאפ</a>
+        <a class="btn btn-ghost-dark" href="https://api.whatsapp.com/send?phone=97225023456&text=%D7%94%D7%99%D7%99%2C%20%D7%A8%D7%90%D7%99%D7%AA%D7%99%20%D7%A1%D7%A8%D7%98%D7%95%D7%9F%20%D7%91%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%91%D7%93%D7%95%D7%A7%20%D7%9E%D7%94%20%D7%9E%D7%92%D7%99%D7%A2%20%D7%9C%D7%A0%D7%95" target="_blank" rel="noopener">{ico('i-wa')}וואטסאפ</a>
       </div>
+    </div>
+    <div class="st-duo-b">
+      <span class="st-duo-ico">{HANDS_SVG}</span>
+      <h2>בואו נעשה טוב, ביחד</h2>
+      <p>יש לכם חופשה, יום סקי או חסות לתת? להורים לילדים מיוחדים, או לסרטונים של יהודה.</p>
+      <button class="btn btn-purple" type="button" data-partner="">לשיתוף פעולה{ico('i-arrow')}</button>
     </div>
   </div>
 </section>
+
+<div class="st-modal pt-modal" id="ptModal" role="dialog" aria-modal="true" aria-labelledby="ptTitle" hidden>
+  <div class="pt-box" id="ptBox">
+    <button class="st-close" type="button" id="ptClose" aria-label="סגירת החלון">{ico('i-x')}</button>
+    <form id="ptForm" novalidate>
+      <h3 id="ptTitle">שיתוף פעולה</h3>
+      <p class="fc-sub">חצי דקה, ואנחנו חוזרים אליכם.</p>
+      <fieldset><legend>עם מי?</legend>
+        <div class="pt-who">
+          <label><input type="radio" name="who" value="הורה ומיוחד" checked><span>{ico('i-heart')}<strong>הורה ומיוחד</strong><small>חופשה או יום כיף להורים לילדים מיוחדים</small></span></label>
+          <label><input type="radio" name="who" value="יהודה"><span>{SKI_SVG}<strong>יהודה</strong><small>סקי, סרטון משותף או חסות</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>מה תרצו לתת?</legend>
+        <div class="pt-what">
+          <label><input type="checkbox" name="what" value="חופשה או נופש"><span>חופשה</span></label>
+          <label><input type="checkbox" name="what" value="סקי"><span>סקי</span></label>
+          <label><input type="checkbox" name="what" value="חסות או מימון"><span>חסות או מימון</span></label>
+          <label><input type="checkbox" name="what" value="רעיון אחר"><span>רעיון אחר</span></label>
+        </div>
+      </fieldset>
+      <div class="pt-two">
+        <label class="field"><span>שם *</span><input type="text" name="name" required autocomplete="name"></label>
+        <label class="field"><span>טלפון *</span><input type="tel" name="phone" required autocomplete="tel" inputmode="tel"></label>
+      </div>
+      <label class="field"><span>במשפט אחד (לא חובה)</span><input type="text" name="more" maxlength="300" autocomplete="off"></label>
+      <input class="hp" type="text" name="hp_check" tabindex="-1" aria-hidden="true" autocomplete="off">
+      <p class="pt-err" id="ptErr" role="alert"></p>
+      <button type="submit" class="btn btn-purple btn-block">שלחו לנו{ico('i-arrow')}</button>
+      <p class="pt-wa">מעדיפים וואטסאפ? <a href="https://api.whatsapp.com/send?phone=97225023456&text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%94%D7%A6%D7%A2%D7%94%20%D7%9C%D7%A9%D7%99%D7%AA%D7%95%D7%A3%20%D7%A4%D7%A2%D7%95%D7%9C%D7%94" target="_blank" rel="noopener">כתבו לנו</a></p>
+    </form>
+    <div class="pt-ok" id="ptOk" role="status" hidden>
+      <span class="ico-circle">{ico('i-check')}</span>
+      <h3>קיבלנו, תודה!</h3>
+      <p>נחזור אליכם בהקדם.</p>
+      <button class="btn btn-ghost" type="button" id="ptDone">חזרה לדף</button>
+    </div>
+  </div>
+</div>
 
 <div class="st-modal" id="stModal" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
   <div class="st-box">
@@ -1011,6 +1183,7 @@ def build_page(data, home):
 </div>
 
 <script type="application/json" id="stData">{payload}</script>
+<script>{TABS_JS}</script>
 <script src="newsletter/newsletter-data.js"></script>
 <script>
 /* הסטטוס שלנו: נגן בחלון, קישור ישיר לכל סרטון, שיתוף, והגיליונות האחרונים של הניוזלטר */
@@ -1112,18 +1285,12 @@ def build_page(data, home):
     if(navigator.clipboard&&navigator.clipboard.writeText){{ navigator.clipboard.writeText(v.share).then(done,old); }}
     else old();
   }});
-  var mb=document.getElementById('stMoreBtn');
-  if(mb) mb.addEventListener('click',function(){{
-    var m=document.getElementById('stMore'); m.hidden=false; mb.parentNode.hidden=true; mb.setAttribute('aria-expanded','true');
-    m.querySelectorAll('.reveal').forEach(function(x){{ x.classList.add('visible'); }});
-    var f=m.querySelector('a'); if(f) f.focus();
-  }});
   function fromHash(){{
     var id=decodeURIComponent((location.hash||'').slice(1));
     if(!byId[id]) return;
-    var more=document.getElementById('stMore');
-    if(more && more.querySelector('[data-st="'+id+'"]') && mb) mb.click();
     var c=document.querySelector('[data-st="'+id+'"]');
+    if(window.stTab) stTab(byId[id].kind==='ski'?'ski':'rights');
+    if(c && c.offsetParent===null){{ if(window.stUnfold) stUnfold(); var d=c.closest('details'); if(d) d.open=true; }}
     open(id,false,null); opener=c;
   }}
   fromHash();
@@ -1208,11 +1375,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dry', action='store_true')
     ap.add_argument('--videos', default=VIDEOS_DEFAULT)
+    ap.add_argument('--pages', action='store_true', help='רק בונה מחדש את הדפים מהנתונים הקיימים (אחרי שינוי עיצוב)')
     ap.add_argument('--publish-due', action='store_true', help='מצב הענן: רק מפרסם מהתור את מה שהגיע זמנו')
     ap.add_argument('--msg-file', default='', help='לאן לכתוב את תיאור השמירה (במצב הענן)')
     a = ap.parse_args()
     if a.publish_due:
         publish_due(a.msg_file)
+        return
+    if a.pages:
+        render(load_data())
         return
     data, queue, added, queued, waiting, problems = collect(a.videos, a.dry)
     print(f'חדשים שנכנסו לאתר ({len(added)}):')
