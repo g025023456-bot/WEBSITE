@@ -209,7 +209,8 @@ def match_source(row, by_size, sources):
 
 
 # ---------------------------------------------------------------- 3. טקסט לפוסט
-GREETING = re.compile(r'(שמח|שבוע טוב|חג |חודש טוב|שנה טובה|גמר חתימה|מועדים לשמחה)')
+GREETING = re.compile(r'(שמח|שבוע טוב|חג |חודש טוב|שנה טובה|גמר חתימה|מועדים לשמחה|בוקר טוב|ערב טוב|צהריים טובים|לילה טוב|שלום לכולם)')
+CLOSING = re.compile(r'^(עד אז|עד הפעם הבאה|שיהיה לכם|שיהיה לך|המשך יום|יום טוב|ערב טוב|לילה טוב|שבוע טוב|שבת שלום)')
 SIGNATURE = re.compile(r'^(מימושים מבית|טלפון:|אתר:|המידע כללי|המידע בסרטון)')
 CTA = re.compile(r'^(רוצים|רוצה|כתבו לנו|ענו לנו|שלחו לנו|דברו איתנו)')
 
@@ -231,6 +232,8 @@ def read_post_text(src_dir):
         if SIGNATURE.match(s) or CTA.match(s) or '02-5023456' in s or 'ho-me.org.il' in s:
             continue
         keep.append(s)
+    while keep and (not keep[-1] or (len(keep[-1]) <= 60 and CLOSING.match(keep[-1]))):
+        keep.pop()
     text = re.sub(r'\n{3,}', '\n\n', '\n'.join(keep)).strip()
     hook = next((l for l in text.split('\n') if l.strip()), '')
     return text, hook
