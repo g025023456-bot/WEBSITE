@@ -42,6 +42,8 @@ HOME_COUNT = 4           # כמה סרטונים מופיעים בדף הבית
 DISCLAIMER = 'המידע בסרטונים כללי ואינו מהווה ייעוץ משפטי. הזכאות נקבעת על ידי המוסד לביטוח לאומי. המידע נכון למועד שבו הסרטון עלה לסטטוס.'
 SKI_QUOTE = 'זו רק חוויה אישית שאני משתף מהחיים שלי, בלי אחריות.'
 SITE = 'https://www.ho-me.org.il'
+NL_DATA = os.path.join(ROOT, 'newsletter', 'newsletter-data.js')
+NL_SHOW = 6              # כמה גיליונות של הניוזלטר מוצגים לפני הכפתור "לגיליונות הקודמים"
 OGDIR = os.path.join(ROOT, 'status', 'og')
 # הקשר בין הסקי לזכויות: משפט קבוע, ומשפט מיוחד כשמילה מסוימת מופיעה בשם הפרק
 SKI_BRIDGE = 'על השלג, כמו מול ביטוח לאומי: מתחילים מהמסלול הקל, ולא מוותרים אחרי הנפילה הראשונה.'
@@ -73,6 +75,186 @@ def ico(name, cls='ico'):
 DL_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>'
 SEND_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l6.8 2.7 2.7 6.8 7.5-16.6zM10.3 13.3l4.4-4.4"/></svg>'
 LINK_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 13.8a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1.1 1.1M13.8 10.2a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1.1-1.1"/></svg>'
+
+# הניוזלטר בתוך דף הסטטוס: רשימת הגיליונות, קורא גיליון בחלון, שיתוף והרשמה.
+# הכתובות הישנות (/newsletter, /newsletter/latest, /newsletter/<תאריך>) מגיעות לכאן עם ?nl= בהפניה מ-vercel.json.
+# הקורא מציג את קובץ הגיליון עצמו בתוך iframe עם ?embed=1, שלא מופנה.
+NL_JS = r'''
+/* הניוזלטר בתוך הדף: כל הגיליונות, קורא גיליון בחלון, שיתוף והרשמה.
+   הרשימה נטענת מ-newsletter/newsletter-data.js, שהארגונית מעדכנת כשגיליון מתפרסם. */
+(function(){
+  var SITE='__SITE__', SHOW=__SHOW__;
+  var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname); /* בבדיקה במחשב אין כתובות בלי .html */
+  var nl=window.NEWSLETTER_ISSUES||[], byDate={}, box=document.getElementById('nlList');
+  var moreWrap=document.getElementById('nlMoreWrap'), moreBtn=document.getElementById('nlMoreBtn');
+  nl.forEach(function(it){ byDate[it.date]=it; });
+  function fmt(d){ var p=String(d||'').split('-'); return p.length===3?(p[2]+'.'+p[1]+'.'+p[0]):''; }
+  function nlCard(it,i){
+    var a=document.createElement('a'); a.className='teaser st-nl-card'+(i===0?' st-nl-latest':'');
+    a.href='#nl-'+it.date; a.setAttribute('data-nl',it.date); if(i>=SHOW) a.hidden=true;
+    if(i===0){ var b=document.createElement('span'); b.className='st-nl-badge'; b.textContent='הגיליון האחרון'; a.appendChild(b); }
+    var m=document.createElement('span'); m.className='st-nl-meta'; m.textContent='גיליון '+it.n+' · '+fmt(it.date); a.appendChild(m);
+    var h=document.createElement('h3'); h.textContent=it.title; a.appendChild(h);
+    if(it.sub){ var p=document.createElement('p'); p.className='st-nl-sub'; p.textContent=it.sub; a.appendChild(p); }
+    var g=document.createElement('span'); g.className='st-nl-go'; g.innerHTML='לקריאת הגיליון<svg class="ico"><use href="#i-arrow"/></svg>'; a.appendChild(g);
+    return a;
+  }
+  /* הרשימה נבנתה בזמן הבנייה. בונים אותה שוב מהקובץ העדכני, למקרה שבינתיים התפרסם גיליון חדש */
+  if(box && nl.length){
+    box.innerHTML=''; nl.forEach(function(it,i){ box.appendChild(nlCard(it,i)); });
+    if(moreWrap) moreWrap.hidden = nl.length<=SHOW;
+  }
+  if(moreBtn) moreBtn.addEventListener('click',function(){
+    var first=null;
+    [].forEach.call(box.querySelectorAll('[data-nl][hidden]'),function(c){ c.hidden=false; if(!first) first=c; });
+    moreWrap.hidden=true; moreBtn.setAttribute('aria-expanded','true');
+    if(first) first.focus();
+  });
+
+  /* קורא הגיליון: הגיליון עצמו נפתח בחלון בתוך הדף, בלי לצאת מאתר מימושים */
+  var modal=document.getElementById('nlModal'), body=document.getElementById('nlrBody'), kicker=document.getElementById('nlrKicker'),
+      title=document.getElementById('nlrTitle'), closeBtn=document.getElementById('nlrClose'), share=document.getElementById('nlrShare'),
+      copyBtn=document.getElementById('nlrCopy'), lead=document.getElementById('nlrLead');
+  if(!modal) return;
+  var cur=null, opener=null, pushed=false, frame=null;
+  function link(it){ return SITE+'/newsletter/'+it.date; }
+  function setLabel(b,t){ var s=b.querySelector('span'); if(s) s.textContent=t; }
+  function track(name,extra){ if(window.gtag&&cur){ var o={issue:cur.date}; for(var k in extra) o[k]=extra[k]; gtag('event',name,o); } }
+  function fit(){
+    if(!frame) return;
+    try{ var d=frame.contentDocument; if(d&&d.body) frame.style.height=Math.max(d.body.scrollHeight,240)+'px'; }catch(err){}
+  }
+  function prep(fr){
+    var d; try{ d=fr.contentDocument; }catch(err){ return; }
+    if(!d||!d.body||fr!==frame) return;
+    var st=d.createElement('style');
+    st.textContent='.backbar,.a11y-fab,.a11y-panel{display:none!important}html,body{overflow:hidden!important}';
+    (d.head||d.body).appendChild(st);
+    [].forEach.call(d.querySelectorAll('a[href]'),function(a){
+      var h=a.getAttribute('href')||'';
+      if(/^(mailto|tel):/i.test(h)) return;
+      var m=h.match(/\/newsletter\/(\d{4}-\d{2}-\d{2}|latest)/), to=m&&(m[1]==='latest'?(nl[0]&&nl[0].date):m[1]);
+      if(to && byDate[to]){ a.addEventListener('click',function(ev){ ev.preventDefault(); show(to,false,null); }); return; }
+      if(/(^|\/)newsletter\/?(index(\.html)?)?([?#].*)?$/.test(h)){
+        a.addEventListener('click',function(ev){ ev.preventDefault(); close(); setTimeout(function(){ var sec=document.getElementById('newsletter'); if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'}); },80); });
+        return;
+      }
+      var same=/^\/(?!\/)/.test(h) || /^https?:\/\/(www\.)?ho-me\.org\.il/i.test(h);
+      a.target = same ? '_top' : '_blank'; if(!same) a.rel='noopener';
+    });
+    d.addEventListener('keydown',function(ev){ if(ev.key==='Escape') close(); });
+    fit(); setTimeout(fit,300); setTimeout(fit,1200);
+    try{ var RO=fr.contentWindow.ResizeObserver; if(RO) new RO(fit).observe(d.body); }catch(err){}
+    [].forEach.call(d.images,function(img){ if(!img.complete) img.addEventListener('load',fit); });
+  }
+  function load(it){
+    if(frame) frame.remove();
+    var fr=frame=document.createElement('iframe');
+    fr.title='גיליון '+it.n+' של הניוזלטר: '+it.title;
+    fr.addEventListener('load',function(){ prep(fr); });
+    fr.src='newsletter/'+it.date+(LOCAL?'.html':'')+'?embed=1';
+    body.appendChild(fr); body.scrollTop=0;
+  }
+  function show(date,push,from){
+    var it=byDate[date]; if(!it) return false;
+    var wasOpen=!modal.hidden;
+    cur=it; if(!wasOpen) opener=from||null;
+    kicker.textContent='הניוזלטר · גיליון '+it.n+' · '+fmt(it.date);
+    title.textContent=it.title;
+    share.href='https://api.whatsapp.com/send?text='+encodeURIComponent(it.title+'\nהניוזלטר השבועי על זכויות מביטוח לאומי. לקריאה:\n'+link(it));
+    setLabel(copyBtn,'העתקת קישור');
+    load(it);
+    if(wasOpen){ history.replaceState(pushed?{nl:date}:null,'','#nl-'+date); }
+    else {
+      modal.hidden=false; document.body.classList.add('st-open');
+      if(push){ history.pushState({nl:date},'','#nl-'+date); pushed=true; } else { pushed=false; }
+    }
+    closeBtn.focus();
+    track('newsletter_issue_open',{});
+    return true;
+  }
+  function shut(){
+    if(modal.hidden) return;
+    modal.hidden=true; document.body.classList.remove('st-open');
+    if(frame){ frame.remove(); frame=null; }
+    if(opener && document.contains(opener) && !opener.hidden) opener.focus();
+    cur=null;
+  }
+  function close(){
+    if(pushed){ pushed=false; history.back(); }
+    else { shut(); if(location.hash) history.replaceState(null,'',location.pathname+location.search); }
+  }
+  window.addEventListener('popstate',function(){ if(!modal.hidden && !(history.state&&history.state.nl)) shut(); });
+  document.addEventListener('click',function(ev){
+    var a=ev.target.closest?ev.target.closest('[data-nl]'):null;
+    if(a && !modal.contains(a) && show(a.getAttribute('data-nl'),true,a)) ev.preventDefault();
+  });
+  closeBtn.addEventListener('click',close);
+  modal.addEventListener('click',function(ev){ if(ev.target===modal) close(); });
+  lead.addEventListener('click',function(){ track('newsletter_issue_lead',{}); close(); });
+  share.addEventListener('click',function(){ track('newsletter_issue_share',{method:'whatsapp'}); });
+  copyBtn.addEventListener('click',function(){
+    var it=cur; if(!it) return; var url=link(it);
+    function done(){ setLabel(copyBtn,'הקישור הועתק'); track('newsletter_issue_share',{method:'copy'}); setTimeout(function(){ setLabel(copyBtn,'העתקת קישור'); },2500); }
+    function old(){
+      var ta=document.createElement('textarea'); ta.value=url; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(err){} ta.remove();
+      if(ok) done(); else { try{ window.prompt('העתיקו את הקישור:',url); }catch(err){} }
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done,old); else old();
+  });
+  document.addEventListener('keydown',function(ev){
+    if(modal.hidden) return;
+    if(ev.key==='Escape'){ close(); }
+    if(ev.key==='Tab'){
+      var f=[closeBtn,frame,share,copyBtn,lead].filter(function(x){ return x && x.offsetParent!==null; });
+      var a=f[0], z=f[f.length-1];
+      if(ev.shiftKey && document.activeElement===a){ ev.preventDefault(); z.focus(); }
+      else if(!ev.shiftKey && document.activeElement===z){ ev.preventDefault(); a.focus(); }
+    }
+  });
+  window.addEventListener('resize',fit);
+  window.addEventListener('hashchange',function(){ if(modal.hidden && /^#nl-/.test(location.hash)) show(location.hash.slice(4),false,null); });
+
+  /* כתובות הניוזלטר הישנות מגיעות לכאן עם ?nl= : latest, תאריך של גיליון, או archive (דף כל הגיליונות) */
+  var q=null; try{ q=new URLSearchParams(location.search).get('nl'); }catch(err){}
+  if(q!==null){
+    var target = q==='latest' ? (nl[0]&&nl[0].date) : (byDate[q]?q:null), h=location.hash;
+    history.replaceState(null,'',location.pathname+(target?('#nl-'+target):(h||'#newsletter')));
+    if(target) show(target,false,box&&box.querySelector('[data-nl="'+target+'"]'));
+    else { var t=document.getElementById((h||'#newsletter').slice(1))||document.getElementById('newsletter'); if(t) setTimeout(function(){ t.scrollIntoView({behavior:'instant',block:'start'}); },60); }
+  } else if(/^#nl-/.test(location.hash)){
+    var d0=location.hash.slice(4); show(d0,false,box&&box.querySelector('[data-nl="'+d0+'"]'));
+  }
+
+  /* הרשמה לניוזלטר: נשלחת בשקט לקובץ "פניות עמותה וניוזלטר", אותו טופס גוגל כמו בדף הניוזלטר הקודם */
+  var GF='https://docs.google.com/forms/d/e/1FAIpQLSe5AwpEtnqMhNBiXautOXTIb-e6URbwYtbZNq361QEqqAWhdQ/formResponse';
+  var GM={type:'entry.1477666269',name:'entry.1196494233',email:'entry.545485552',consent:'entry.615742920'};
+  var form=document.getElementById('newsForm'), ok=document.getElementById('newsOk');
+  if(form && ok){
+    var nm=document.getElementById('newsName'), em=document.getElementById('newsEmail'), err=document.getElementById('newsEmailErr'), cb=document.getElementById('newsConsent');
+    em.addEventListener('input',function(){ em.classList.remove('invalid'); err.classList.remove('show'); });
+    form.addEventListener('submit',function(ev){
+      ev.preventDefault();
+      var name=nm.value.trim(), email=em.value.trim(), hp=(form.querySelector('[name="hp_check"]')||{}).value||'';
+      if(!name){ nm.focus(); return; }
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ em.classList.add('invalid'); err.classList.add('show'); em.focus(); return; }
+      if(!cb.checked){ cb.focus(); return; }
+      var bot=!!hp || /^[A-Za-z]{12,}$/.test(name);
+      if(!bot){
+        try{
+          var data={type:'הרשמה לניוזלטר',name:name,email:email,consent:'כן'}, b=new URLSearchParams();
+          Object.keys(data).forEach(function(k){ b.append(GM[k],data[k]); });
+          fetch(GF,{method:'POST',mode:'no-cors',body:b,keepalive:true});
+        }catch(err2){}
+        if(window.gtag) gtag('event','newsletter_signup',{source:'mimushim_status'});
+      }
+      form.style.display='none'; ok.style.display='block'; ok.focus();
+    });
+  }
+})();
+'''
+
 PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>'
 
 
@@ -494,7 +676,7 @@ def split_home(home):
 
 def make_head(head):
     title = 'הסטטוס שלנו · סרטונים קצרים על זכויות מביטוח לאומי | מימושים'
-    desc = 'כל הסרטונים שעלו לסטטוס של מימושים בוואטסאפ, במקום אחד: זכויות מביטוח לאומי בדקה, הניוזלטר השבועי, ופינה אישית של סקי למתחילים.'
+    desc = 'כל הסרטונים שעלו לסטטוס של מימושים בוואטסאפ וכל הגיליונות של הניוזלטר השבועי, במקום אחד: זכויות מביטוח לאומי בדקה, ופינה אישית של סקי למתחילים.'
     h = re.sub(r'<script type="application/ld\+json">[\s\S]*?</script>\n*', '', head)
     h = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', h)
     for attr in ['name="description"', 'property="og:description"', 'name="twitter:description"']:
@@ -504,8 +686,38 @@ def make_head(head):
     return h.replace('https://ho-me.org.il/mimushim.html', f'https://ho-me.org.il/{PAGE}')
 
 
+def read_newsletter():
+    """קורא את רשימת הגיליונות מ-newsletter/newsletter-data.js. הארגונית מעדכנת את הקובץ כשגיליון מתפרסם,
+    והדף גם טוען אותו בדפדפן, כך שגיליון חדש מופיע מיד, עוד לפני הבנייה הבאה."""
+    try:
+        s = open(NL_DATA, encoding='utf8').read()
+    except OSError:
+        return []
+    s = s[s.find('NEWSLETTER_ISSUES'):]
+    q = r"'((?:[^'\\]|\\.)*)'"
+    un = lambda x: re.sub(r'\\(.)', r'\1', x or '')
+    out = []
+    for m in re.finditer(r'\{\s*n\s*:\s*(\d+)\s*,\s*date\s*:\s*' + q + r'\s*,\s*title\s*:\s*' + q + r'(?:\s*,\s*sub\s*:\s*' + q + r')?', s):
+        out.append({'n': int(m.group(1)), 'date': un(m.group(2)), 'title': un(m.group(3)), 'sub': un(m.group(4))})
+    return out
+
+
+def nl_card(it, i):
+    """כרטיס של גיליון. אותו מבנה בדיוק נבנה גם ב-JS (nlCard), כשהרשימה מתעדכנת בדפדפן"""
+    hidden = ' hidden' if i >= NL_SHOW else ''
+    latest = ' st-nl-latest' if i == 0 else ''
+    badge = '<span class="st-nl-badge">הגיליון האחרון</span>' if i == 0 else ''
+    sub = f'<p class="st-nl-sub">{e(it["sub"])}</p>' if it.get('sub') else ''
+    return (f'      <a class="teaser st-nl-card{latest}" href="#nl-{e(it["date"])}" data-nl="{e(it["date"])}"{hidden}>{badge}'
+            f'<span class="st-nl-meta">גיליון {it["n"]} · {he_date(it["date"])}</span><h3>{e(it["title"])}</h3>{sub}'
+            f'<span class="st-nl-go">לקריאת הגיליון{ico("i-arrow")}</span></a>')
+
+
 def build_page(data, home):
     head, pre, post = split_home(home)
+    issues = read_newsletter()
+    nl_cards = '\n'.join(nl_card(it, i) for i, it in enumerate(issues))
+    nl_more_hidden = '' if len(issues) > NL_SHOW else ' hidden'
     rights = rights_sorted(data['items'])
     ski = ski_sorted(data['items'])
     first, rest = rights[:SHOW_FIRST], rights[SHOW_FIRST:]
@@ -561,7 +773,7 @@ def build_page(data, home):
   <div class="wrap">
     <nav class="crumbs" aria-label="מיקום בדף"><a href="mimushim.html">מימושים</a><span aria-hidden="true">·</span><span>הסטטוס שלנו</span></nav>
     <h1><span class="st-l">הסטטוס נמחק<br class="st-br"> אחרי יום.</span> <em>כאן הכל נשאר.</em></h1>
-    <p>אנחנו מעלים לסטטוס בוואטסאפ סרטונים קצרים על זכויות מביטוח לאומי. כאן שמור כל מה שעלה, כדי שתוכלו לחזור לסרטון, לצפות בו שוב, להוריד אותו ולשלוח אותו למי שצריך.</p>
+    <p>אנחנו מעלים לסטטוס בוואטסאפ סרטונים קצרים על זכויות מביטוח לאומי. כאן שמור כל מה שעלה, כדי שתוכלו לחזור לסרטון, לצפות בו שוב, להוריד אותו ולשלוח אותו למי שצריך. וכאן גם כל הגיליונות של הניוזלטר השבועי.</p>
     <nav class="st-jump" aria-label="חלקי הדף"><a href="#rights">{ico('i-file')}סרטוני זכויות</a><a href="#newsletter">{ico('i-mail')}הניוזלטר</a>{jump_ski}</nav>
   </div>
 </section>
@@ -583,14 +795,41 @@ def build_page(data, home):
 <section class="section section-alt" id="newsletter" aria-labelledby="nlTitle">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow">הניוזלטר של עמותת הורה ומיוחד</span>
+      <span class="eyebrow">הניוזלטר השבועי של עמותת הורה ומיוחד</span>
       <h2 class="title" id="nlTitle">זכות אחת <em>בכל שבוע</em></h2>
-      <p>זכות אחת, דבר אחד שאסור לפספס וטיפ אחד, ישר למייל. בחינם, ואפשר להסיר את עצמכם בכל רגע.</p>
+      <p>כל הגיליונות נמצאים כאן. לחצו על גיליון כדי לקרוא אותו, או הירשמו ותקבלו אותו ישר למייל, בחינם.</p>
     </div>
-    <div class="teaser-list" id="nlList"><a class="teaser" href="newsletter/"><h3>לכל הגיליונות של הניוזלטר</h3></a></div>
-    <div class="st-nl-btns reveal">
-      <a class="btn btn-purple" href="newsletter/#signup">{ico('i-mail')}להרשמה לניוזלטר</a>
-      <a class="link-arrow" href="newsletter/">לכל הגיליונות{ico('i-arrow')}</a>
+    <div class="teaser-list st-nl-list" id="nlList">
+{nl_cards}
+    </div>
+    <div class="center-cta st-nl-morewrap" id="nlMoreWrap"{nl_more_hidden}><button class="btn btn-ghost" type="button" id="nlMoreBtn" aria-controls="nlList" aria-expanded="false">לגיליונות הקודמים{ico('i-down')}</button></div>
+    <div class="st-nl-sign" id="signup">
+      <div class="st-nl-what reveal">
+        <h3>מה יש בכל גיליון</h3>
+        <ul class="st-nl-perks">
+          <li><strong>כתבת השבוע.</strong> נושא אחד בזכויות, מוסבר בעברית פשוטה: למי זה מתאים, מה צריך להכין ואיך מתחילים.</li>
+          <li><strong>זכות השבוע.</strong> זכות נוספת שהרבה משפחות לא מכירות, ושכדאי לבדוק.</li>
+          <li><strong>לא לפספס.</strong> הדברים הקטנים שעושים את ההבדל: מסמכים, חידושים ומה עושים כשההחלטה לא מתאימה.</li>
+          <li><strong>טיפ מהשטח.</strong> עצה מעשית אחת, מהניסיון של משפחות שכבר עברו את הדרך.</li>
+        </ul>
+        <p class="st-nl-org">הניוזלטר נשלח מעמותת הורה ומיוחד, ע״ר 580715282 · <a href="mailto:a@ho-me.org.il">a@ho-me.org.il</a><br>המידע כללי ואינו תחליף לייעוץ אישי. אפשר להסיר את עצמכם מהרשימה בכל רגע.</p>
+      </div>
+      <div class="form-card reveal">
+        <h3>הרשמה לניוזלטר</h3>
+        <p class="fc-sub">בחינם, פעם בשבוע, ישר למייל.</p>
+        <form id="newsForm" novalidate>
+          <label class="field"><span>שם מלא *</span><input type="text" name="news-name" id="newsName" required autocomplete="name"></label>
+          <label class="field"><span>אימייל *</span><input type="email" name="news-email" id="newsEmail" required autocomplete="email" inputmode="email" aria-describedby="newsEmailErr"><span class="err" id="newsEmailErr" role="alert">כתובת מייל לא תקינה</span></label>
+          <input class="hp" type="text" name="hp_check" tabindex="-1" aria-hidden="true" autocomplete="off">
+          <label class="consent"><input type="checkbox" name="news-consent" id="newsConsent" required><span>אני מאשר/ת קבלת הניוזלטר ועדכונים במייל מ"הורה ומיוחד", ומבין/ה שאוכל להסיר את עצמי בכל עת. *</span></label>
+          <button type="submit" class="btn btn-purple btn-block">להרשמה{ico('i-arrow')}</button>
+        </form>
+        <div class="form-ok" id="newsOk" role="status" tabindex="-1">
+          <span class="ico-circle">{ico('i-check')}</span>
+          <h3>נרשמתם, תודה!</h3>
+          <p>נתראה בגיליון הקרוב.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -627,6 +866,21 @@ def build_page(data, home):
         <button class="st-tool" type="button" id="stCopy">{LINK_SVG}<span>העתקת קישור</span></button>
       </div>
       <p class="st-small" id="stSmall"></p>
+    </div>
+  </div>
+</div>
+
+<div class="st-modal nl-modal" id="nlModal" role="dialog" aria-modal="true" aria-labelledby="nlrTitle" hidden>
+  <div class="nlr-box">
+    <div class="nlr-bar">
+      <div class="nlr-head"><span class="st-kicker" id="nlrKicker"></span><h3 id="nlrTitle"></h3></div>
+      <button class="st-close" type="button" id="nlrClose" aria-label="סגירת הגיליון">{ico('i-x')}</button>
+    </div>
+    <div class="nlr-body" id="nlrBody"></div>
+    <div class="nlr-foot">
+      <a class="btn btn-wa" href="https://api.whatsapp.com/send" target="_blank" rel="noopener" id="nlrShare">{ico('i-wa')}שלחו בוואטסאפ</a>
+      <button class="st-tool" type="button" id="nlrCopy">{LINK_SVG}<span>העתקת קישור</span></button>
+      <a class="btn btn-primary nlr-lead" href="#lead" id="nlrLead">נבדוק מה מגיע לכם</a>
     </div>
   </div>
 </div>
@@ -749,20 +1003,9 @@ def build_page(data, home):
   }}
   fromHash();
   window.addEventListener('hashchange',function(){{ if(modal.hidden) fromHash(); }});
-  /* שלושת הגיליונות האחרונים של הניוזלטר (מתעדכן לבד כשגיליון חדש מתפרסם) */
-  var nl=window.NEWSLETTER_ISSUES||[], box=document.getElementById('nlList');
-  if(nl.length && box){{
-    box.innerHTML='';
-    nl.slice(0,3).forEach(function(it){{
-      var a=document.createElement('a'); a.className='teaser reveal visible'; a.href='newsletter/'+it.date+'.html';
-      var m=document.createElement('div'); m.className='st-nl-meta'; m.textContent='גיליון '+it.n+' · '+fmt(it.date);
-      var h=document.createElement('h3'); h.textContent=it.title;
-      var p=document.createElement('p'); p.className='st-nl-sub'; p.textContent=it.sub||'';
-      a.appendChild(m); a.appendChild(h); if(it.sub) a.appendChild(p); box.appendChild(a);
-    }});
-  }}
 }})();
 </script>
+<script>{NL_JS.replace('__SITE__', SITE).replace('__SHOW__', str(NL_SHOW))}</script>
 '''
     return make_head(head) + '</head>\n' + pre + '\n' + main + '\n' + post
 
