@@ -322,25 +322,21 @@ TABS_JS = r'''
     document.dispatchEvent(new CustomEvent('st:tab',{detail:cur}));
   });
 
-  /* שיתוף פעולה, או הערות והארות: אותו חלון בשני מצבים. נשלח לקובץ "פניות עמותה וניוזלטר", וסוג הפנייה הוא שם המצב */
+  /* שיתוף פעולה, הערות והארות: חלון אחד לכל הלשוניות. הפנייה נשלחת לארגונית (public-lead,
+     action=site_message) ונפתחת שם משימה. אם הארגונית לא קלטה, נרשמת שורה בקובץ "פניות עמותה וניוזלטר".
+     ⚠ השמות contact_name ו-contact_phone בכוונה שונים מאלה של ליד, כדי שלא ייפתח תיק. */
+  var API='https://htbgubnpdkozjdwoppvj.supabase.co/functions/v1/public-lead';
   var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var GF='https://docs.google.com/forms/d/e/1FAIpQLSe5AwpEtnqMhNBiXautOXTIb-e6URbwYtbZNq361QEqqAWhdQ/formResponse';
   var GM={type:'entry.1477666269',name:'entry.1196494233',phone:'entry.1480221884',message:'entry.1010706641',consent:'entry.615742920'};
-  var err=document.getElementById('ptErr'), m=document.getElementById('ptModal'), box=document.getElementById('ptBox'), f=document.getElementById('ptForm'), ok=document.getElementById('ptOk'), x=document.getElementById('ptClose'), from=null, notes=false;
-  function txt(id,t){ document.getElementById(id).textContent=t; }
-  function mode(n){
-    notes=n; box.classList.toggle('is-notes',n); document.getElementById('ptWhat').hidden=n;
-    txt('ptTitle',n?'הערות והארות':'שיתוף פעולה');
-    txt('ptSub',n?'הערה, רעיון או משהו שכדאי לתקן? נשמח לשמוע.':'עם הורה ומיוחד ומימושים. כתבו לנו, ונחזור אליכם.');
-    txt('ptMoreLbl',n?'מה תרצו לכתוב לנו? *':'הערות והארות (לא חובה)');
-    f.elements.more.rows=n?4:2;
-    document.getElementById('ptWa').href='https://api.whatsapp.com/send?phone=97225023456&text='+encodeURIComponent(n?'היי, יש לי הערה על האתר':'היי, יש לי הצעה לשיתוף פעולה');
-    txt('ptOkText',n?'כל הערה עוזרת לנו להשתפר.':'נחזור אליכם בהקדם.');
-  }
-  function openPt(el,n){
-    from=el||null; f.hidden=false; ok.hidden=true; err.classList.remove('show'); mode(!!n);
+  var err=document.getElementById('ptErr'), m=document.getElementById('ptModal'), box=document.getElementById('ptBox'), f=document.getElementById('ptForm'), ok=document.getElementById('ptOk'), x=document.getElementById('ptClose'), from=null;
+  var TAB={rights:'זכויות',newsletter:'ניוזלטר',ski:'סקי'};
+  function share(){ return !!f.querySelector('[name="what"]:checked'); }
+  function need(){ box.classList.toggle('is-share',share()); }
+  function openPt(el){
+    from=el||null; f.hidden=false; ok.hidden=true; clean(); need();
     m.hidden=false; document.body.classList.add('st-open'); box.scrollTop=0; x.focus();
-    if(window.gtag) gtag('event',n?'notes_open':'partner_open');
+    if(window.gtag) gtag('event','partner_open');
   }
   function closePt(){
     if(m.hidden) return; m.hidden=true; document.body.classList.remove('st-open');
@@ -349,7 +345,7 @@ TABS_JS = r'''
   }
   document.addEventListener('click',function(ev){
     var a=ev.target.closest?ev.target.closest('[data-partner]'):null;
-    if(a){ ev.preventDefault(); openPt(a,a.getAttribute('data-partner')==='notes'); }
+    if(a){ ev.preventDefault(); openPt(a); }
   });
   x.addEventListener('click',closePt);
   m.addEventListener('click',function(ev){ if(ev.target===m) closePt(); });
@@ -363,28 +359,40 @@ TABS_JS = r'''
       else if(!ev.shiftKey&&document.activeElement===z){ ev.preventDefault(); a.focus(); }
     }
   });
-  function bad(n,t){ err.textContent=t; err.classList.add('show'); n.classList.add('invalid'); n.focus(); }
-  f.addEventListener('input',function(ev){ err.classList.remove('show'); ev.target.classList.remove('invalid'); });
+  function sheet(d){
+    var v={type:d.kind==='partner'?'שיתוף פעולה':'הערות והארות',name:d.contact_name||'בלי שם',phone:d.contact_phone,consent:'לא',
+      message:[d.offers?'מה מציעים: '+d.offers:'',d.text,'נשלח מדף "הסטטוס שלנו"'+(d.tab?', '+d.tab:''),'לא נקלט בארגונית'].filter(Boolean).join('\n')}, b=new URLSearchParams();
+    Object.keys(v).forEach(function(k){ b.append(GM[k],v[k]); });
+    if(LOCAL){ console.log('בדיקה במחשב, לקובץ:',JSON.stringify(v)); return; }
+    try{ fetch(GF,{method:'POST',mode:'no-cors',body:b,keepalive:true}); }catch(e2){}
+  }
+  function send(d){
+    if(LOCAL){ console.log('בדיקה במחשב, לארגונית:',JSON.stringify(d)); sheet(d); return; }
+    if(window.gtag) gtag('event',d.kind==='partner'?'partner_lead':'notes_sent');
+    try{
+      fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),keepalive:true})
+        .then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ if(!j||j.success!==true) throw 0; })
+        .catch(function(){ sheet(d); });
+    }catch(e3){ sheet(d); }
+  }
+  function clean(){ err.classList.remove('show'); [].forEach.call(f.querySelectorAll('.invalid'),function(n){ n.classList.remove('invalid'); }); }
+  function bad(n,t){ clean(); err.textContent=t; err.classList.add('show'); n.classList.add('invalid'); n.focus(); }
+  f.addEventListener('input',function(){ clean(); need(); });
   f.addEventListener('submit',function(ev){
     ev.preventDefault();
     var name=f.elements.name.value.trim(), raw=f.elements.phone.value.trim(), phone=raw.replace(/[^\d+]/g,''), more=f.elements.more.value.trim();
-    if(notes&&!more) return bad(f.elements.more,'כתבו לנו כמה מילים');
-    if(!notes&&!name) return bad(f.elements.name,'איך קוראים לכם?');
-    if((!notes||raw)&&phone.replace(/\D/g,'').length<9) return bad(f.elements.phone,notes?'מספר הטלפון לא מלא. אפשר גם להשאיר ריק':'חסר מספר טלפון, כדי שנוכל לחזור אליכם');
-    var what=[].filter.call(f.querySelectorAll('[name="what"]'),function(c){ return c.checked; }).map(function(c){ return c.value; }).join(', ');
-    var msg=(notes?more:((what?('מה מציעים: '+what):'לא סימנו מה מציעים')+(more?('\n'+more):'')))+'\nנשלח מדף "הסטטוס שלנו"';
-    if(!f.elements.hp_check.value && !/^[A-Za-z]{12,}$/.test(name)){
-      var data={type:notes?'הערות והארות':'שיתוף פעולה',name:name||'בלי שם',phone:raw,message:msg,consent:'לא'}, b=new URLSearchParams();
-      Object.keys(data).forEach(function(k){ b.append(GM[k],data[k]); });
-      if(LOCAL) console.log('בדיקה במחשב, לא נשלח:',JSON.stringify(data));
-      else { try{ fetch(GF,{method:'POST',mode:'no-cors',body:b,keepalive:true}); }catch(e2){} if(window.gtag) gtag('event',notes?'notes_sent':'partner_lead'); }
-    }
-    f.reset(); f.hidden=true; ok.hidden=false; document.getElementById('ptDone').focus();
+    var sh=share(), what=[].filter.call(f.querySelectorAll('[name="what"]'),function(c){ return c.checked; }).map(function(c){ return c.value; }).join(', ');
+    if(!sh&&!more) return bad(f.elements.more,'סמנו מה תרצו לתת, או כתבו לנו כמה מילים');
+    if(sh&&!name) return bad(f.elements.name,'איך קוראים לכם?');
+    if((sh||raw)&&phone.replace(/\D/g,'').length<9) return bad(f.elements.phone,sh?'חסר מספר טלפון, כדי שנוכל לחזור אליכם':'מספר הטלפון לא מלא. אפשר גם להשאיר ריק');
+    if(!f.elements.hp_check.value && !/^[A-Za-z]{12,}$/.test(name)) send({action:'site_message',kind:sh?'partner':'notes',contact_name:name,contact_phone:raw,offers:what,text:more,tab:TAB[cur]||''});
+    document.getElementById('ptOkText').textContent=sh?'נחזור אליכם בהקדם.':'כל הערה עוזרת לנו להשתפר.';
+    f.reset(); f.hidden=true; ok.hidden=false; need(); document.getElementById('ptDone').focus();
   });
 
   function fromHash(){
     var h=(location.hash||'').slice(1);
-    if(h==='partners'||h==='notes'){ openPt(null,h==='notes'); return; }
+    if(h==='partners'||h==='notes'){ openPt(null); return; }
     if(!OF[h]) return;
     pick(OF[h],{target:h==='signup'?document.getElementById('signup'):null});
     if(h!=='signup') toTop();
@@ -1002,6 +1010,7 @@ def build_page(data, home):
     <div class="section-head">
       <h2 class="title" id="skiTitle">סקי <em>למתחילים</em></h2>
       <p>הפינה האישית של יהודה: מה כדאי לדעת לפני הפעם הראשונה על השלג.</p>
+      <button class="st-pt-link" type="button" data-partner>{HANDS_SVG}<span>שיתוף פעולה, הערות והארות</span></button>
     </div>{ski_blocks}
     <p class="note">״{e(SKI_QUOTE)}״ · יהודה</p>
     <div class="st-bridge-box">
@@ -1044,6 +1053,7 @@ def build_page(data, home):
     <div class="section-head">
       <h2 class="title" id="rightsTitle">זכויות <em>בדקה</em></h2>
       <p>סרטון קצר על כל זכות. לוחצים וצופים.</p>
+      <button class="st-pt-link" type="button" data-partner>{HANDS_SVG}<span>שיתוף פעולה, הערות והארות</span></button>
     </div>
     <div class="st-grid st-fold" id="stGrid">
 {rights_cards}
@@ -1057,6 +1067,7 @@ def build_page(data, home):
     <div class="section-head">
       <h2 class="title" id="nlTitle">זכות אחת <em>בכל שבוע</em></h2>
       <p>הניוזלטר של עמותת הורה ומיוחד. קוראים כאן, או מקבלים למייל בחינם.</p>
+      <button class="st-pt-link" type="button" data-partner>{HANDS_SVG}<span>שיתוף פעולה, הערות והארות</span></button>
     </div>
     <div class="st-nl-cols">
       <div>
@@ -1107,12 +1118,9 @@ def build_page(data, home):
     </div>
     <div class="st-duo-b">
       <span class="st-duo-ico">{HANDS_SVG}</span>
-      <h2>בואו נעשה טוב, ביחד</h2>
-      <p>יש לכם חופשה, יום סקי או חסות לתת להורים לילדים מיוחדים? הורה ומיוחד ומימושים ישמחו לשמוע.</p>
-      <div class="btns">
-        <button class="btn btn-purple" type="button" data-partner="share">לשיתוף פעולה{ico('i-arrow')}</button>
-        <button class="btn btn-ghost" type="button" data-partner="notes">הערות והארות</button>
-      </div>
+      <h2>שיתוף פעולה, הערות והארות</h2>
+      <p>חופשה, יום סקי או חסות להורים לילדים מיוחדים? הערה או רעיון? הורה ומיוחד ומימושים ישמחו לשמוע.</p>
+      <button class="btn btn-purple" type="button" data-partner>כתבו לנו{ico('i-arrow')}</button>
     </div>
   </div>
 </section>
@@ -1121,9 +1129,9 @@ def build_page(data, home):
   <div class="pt-box" id="ptBox">
     <button class="st-close" type="button" id="ptClose" aria-label="סגירת החלון">{ico('i-x')}</button>
     <form id="ptForm" novalidate>
-      <h3 id="ptTitle">שיתוף פעולה</h3>
-      <p class="fc-sub" id="ptSub">עם הורה ומיוחד ומימושים. כתבו לנו, ונחזור אליכם.</p>
-      <fieldset id="ptWhat"><legend>מה תרצו לתת?</legend>
+      <h3 id="ptTitle">שיתוף פעולה, הערות והארות</h3>
+      <p class="fc-sub">עם הורה ומיוחד ומימושים. ממלאים רק מה שמתאים לכם.</p>
+      <fieldset><legend>שיתוף פעולה: מה תרצו לתת?</legend>
         <div class="pt-what">
           <label><input type="checkbox" name="what" value="חופשה או נופש"><span>חופשה</span></label>
           <label><input type="checkbox" name="what" value="סקי"><span>סקי</span></label>
@@ -1131,15 +1139,15 @@ def build_page(data, home):
           <label><input type="checkbox" name="what" value="רעיון אחר"><span>רעיון אחר</span></label>
         </div>
       </fieldset>
-      <label class="field pt-more"><span id="ptMoreLbl">הערות והארות (לא חובה)</span><textarea name="more" rows="2" maxlength="1500"></textarea></label>
+      <label class="field pt-more"><span>הערות והארות</span><textarea name="more" rows="3" maxlength="1500" placeholder="הערה, רעיון או משהו שכדאי לתקן"></textarea></label>
       <div class="pt-two">
-        <label class="field"><span>שם<i> *</i></span><input type="text" name="name" autocomplete="name"></label>
-        <label class="field"><span>טלפון<i> *</i></span><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label>
+        <label class="field"><span>שם</span><input type="text" name="name" autocomplete="name"></label>
+        <label class="field"><span>טלפון</span><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label>
       </div>
       <input class="hp" type="text" name="hp_check" tabindex="-1" aria-hidden="true" autocomplete="off">
       <p class="pt-err" id="ptErr" role="alert"></p>
       <button type="submit" class="btn btn-purple btn-block">שלחו לנו{ico('i-arrow')}</button>
-      <p class="pt-wa">מעדיפים וואטסאפ? <a id="ptWa" href="https://api.whatsapp.com/send?phone=97225023456&text=%D7%94%D7%99%D7%99%2C%20%D7%99%D7%A9%20%D7%9C%D7%99%20%D7%94%D7%A6%D7%A2%D7%94%20%D7%9C%D7%A9%D7%99%D7%AA%D7%95%D7%A3%20%D7%A4%D7%A2%D7%95%D7%9C%D7%94" target="_blank" rel="noopener">כתבו לנו</a></p>
+      <p class="pt-wa">מעדיפים וואטסאפ? <a href="https://api.whatsapp.com/send?phone=97225023456&text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A0%D7%99%20%D7%A4%D7%95%D7%A0%D7%94%20%D7%9E%D7%93%D7%A3%20%D7%94%D7%A1%D7%98%D7%98%D7%95%D7%A1%20%D7%91%D7%90%D7%AA%D7%A8" target="_blank" rel="noopener">כתבו לנו</a></p>
     </form>
     <div class="pt-ok" id="ptOk" role="status" hidden>
       <span class="ico-circle">{ico('i-check')}</span>
