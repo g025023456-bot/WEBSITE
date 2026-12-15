@@ -847,4 +847,5 @@ body.st-open .a11y-fab{visibility:hidden}
 .pt-wa a{color:var(--purple);font-weight:700}
 .pt-ok{text-align:center;padding:34px 10px 14px;display:grid;gap:10px;justify-items:center}
 .pt-ok[hidden],.pt-box form[hidden]{display:none}
+.pt-ok h3{padding:0}
 .pt-ok .btn{margin-top:8px}
