@@ -1,25 +1,6 @@
 {
  "items": [
   {
-   "id": "s1-4",
-   "kind": "ski",
-   "publishAt": "2026-12-16T20:00:00+02:00",
-   "date": "2026-12-16",
-   "time": "20:00",
-   "src": [
-    27725500,
-    1796645628,
-    279522,
-    1796645576
-   ],
-   "duration": 52.2,
-   "series": 1,
-   "ep": 4,
-   "title": "הפתיחה",
-   "video": "status/v/s1-4.mp4",
-   "cover": "status/c/s1-4.webp"
-  },
-  {
    "id": "r11",
    "kind": "rights",
    "publishAt": "2026-12-17T08:00:00+02:00",
