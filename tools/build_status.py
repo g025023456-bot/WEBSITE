@@ -973,6 +973,39 @@ def nl_card(it, i):
             f'<span class="st-nl-go">לקריאת הגיליון{ico("i-arrow")}</span></a>')
 
 
+def upcoming_json(data):
+    """מה הבא בתור (status/queue), בשביל "הסרטון הבא" בראש הדף. השעה מחושבת בדפדפן, כדי ש"מחר" יהיה תמיד נכון."""
+    have = {i['id'] for i in data['items']}
+    out = []
+    for q in sorted(load_queue()['items'], key=lambda i: (i['publishAt'], i['kind'] != 'rights', i['id'])):
+        if q['id'] in have:
+            continue
+        name = f'סקי: {q["title"]}' if q['kind'] == 'ski' else q['title']
+        out.append({'at': q['publishAt'], 'name': name})
+    return json.dumps(out, ensure_ascii=False).replace('</', '<\\/')
+
+
+# "הסרטון הבא": היום / מחר / במוצאי שבת / ביום ראשון, לפי שעון ישראל. בלי תור, או אם הכל עבר, השורה לא מוצגת.
+NEXT_JS = r"""(function(){
+  var box=document.getElementById('stNext'); if(!box) return;
+  var list=JSON.parse(document.getElementById('stNextData').textContent);
+  function day(d){ return d.toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'}); }
+  function show(){
+    var now=window.__stNow?new Date(window.__stNow):new Date(), next=null;
+    for(var i=0;i<list.length;i++){ if(new Date(list[i].at)>now){ next=list[i]; break; } }
+    if(!next){ box.hidden=true; return; }
+    var at=new Date(next.at), diff=Math.round((Date.parse(day(at))-Date.parse(day(now)))/864e5);
+    var wd=new Date(day(at)+'T12:00:00Z').getUTCDay(), time=at.toLocaleTimeString('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});
+    var when=diff===0?'היום':wd===6?'במוצאי שבת':diff===1?'מחר':'ביום '+['ראשון','שני','שלישי','רביעי','חמישי','שישי'][wd];
+    if(diff>6){ var p=day(at).split('-'); when+=', '+(+p[2])+'.'+(+p[1])+','; }
+    document.getElementById('stNextWhen').textContent='הסרטון הבא: '+when+' ב-'+time;
+    document.getElementById('stNextName').textContent=next.name;
+    box.hidden=false;
+  }
+  show(); setInterval(show,60000);
+})();"""
+
+
 def build_page(data, home):
     head, pre, post = split_home(home)
     issues = read_newsletter()
@@ -1036,6 +1069,7 @@ def build_page(data, home):
     <nav class="crumbs" aria-label="מיקום בדף"><a href="mimushim.html">מימושים</a><span aria-hidden="true">·</span><span>הסטטוס שלנו</span></nav>
     <h1><span class="st-l">הסטטוס נמחק<br class="st-br"> אחרי יום.</span> <em>כאן הכל נשאר.</em></h1>
     <p>סרטונים קצרים על זכויות מביטוח לאומי, הניוזלטר השבועי ופינת הסקי. אפשר לצפות, להוריד ולשלוח למי שצריך.</p>
+    <div class="eyebrow eyebrow-dark st-next" id="stNext" hidden><b id="stNextWhen"></b><span id="stNextName"></span></div>
   </div>
 </section>
 
@@ -1197,6 +1231,8 @@ def build_page(data, home):
 </div>
 
 <script type="application/json" id="stData">{payload}</script>
+<script type="application/json" id="stNextData">{upcoming_json(data)}</script>
+<script>{NEXT_JS}</script>
 <script>{TABS_JS}</script>
 <script src="newsletter/newsletter-data.js"></script>
 <script>
