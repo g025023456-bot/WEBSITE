@@ -110,6 +110,7 @@ html[data-lang="en"] body{font-family:'Heebo','Rubik',system-ui,sans-serif}
 .nav-actions.nav-cta{display:flex}
 .nav-cta-btn{display:none}
 @media (min-width:720px){ .nav-cta-btn{display:inline-flex} }
+.mobile-menu a.btn-donate{color:var(--yellow-ink)}
 /* "סרטונים" ליד "מימוש זכויות": במחשב בתוך התפריט, ובטלפון כפתור קטן בשורה העליונה */
 .nav-links .nav-vid{display:inline-flex;align-items:center;gap:6px}
 .nav-vid .ico{width:17px;height:17px;color:var(--coral)}
