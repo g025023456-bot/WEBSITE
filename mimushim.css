@@ -853,4 +853,4 @@ body.st-open .a11y-fab{visibility:hidden}
 .st-next{position:relative;margin:18px 0 0;font-size:16px;font-weight:500;flex-wrap:wrap;justify-content:center;padding:8px 16px;gap:4px 8px}
 .st-next[hidden]{display:none}
 .st-next b{font-weight:800;color:var(--yellow)}
-@media (max-width:719px){.st-hero .b2,.st-hero .b3{display:none}.st-next{border-radius:22px;max-width:100%}}
+@media (max-width:719px){.st-hero .b2,.st-hero .b3,.st-hero .b4{display:none}.st-next{border-radius:22px;max-width:100%}}

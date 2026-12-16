@@ -1067,8 +1067,8 @@ def build_page(data, home):
   <div class="blocks" aria-hidden="true"><span class="glow"></span><span class="blk b1"></span><span class="blk c b2"></span><span class="blk b3"></span><span class="blk c b4"></span></div>
   <div class="wrap">
     <nav class="crumbs" aria-label="מיקום בדף"><a href="mimushim.html">מימושים</a><span aria-hidden="true">·</span><span>הסטטוס שלנו</span></nav>
-    <h1><span class="st-l">הסטטוס נמחק<br class="st-br"> אחרי יום.</span> <em>כאן הכל נשאר.</em></h1>
-    <p>סרטונים קצרים על זכויות מביטוח לאומי, הניוזלטר השבועי ופינת הסקי. אפשר לצפות, להוריד ולשלוח למי שצריך.</p>
+    <h1>סרטוני <em>זכויות וסקי</em></h1>
+    <p>סרטונים קצרים לצפייה, להורדה ולשליחה למי שצריך.</p>
     <div class="eyebrow eyebrow-dark st-next" id="stNext" hidden><b id="stNextWhen"></b><span id="stNextName"></span></div>
   </div>
 </section>

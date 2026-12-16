@@ -50,7 +50,7 @@
 
   /* דף "הסטטוס שלנו" (mimushim-status.html): הילד גולש על סקי בין הסרטונים, הניוזלטר והטופס */
   var STATUS_STOPS = [
-    { sel: '.st-hero h1', at: 'bl', pose: 'wave', say: 'שלום!' },
+    { sel: '.st-hero h1', at: window.innerWidth < 720 ? 'tl' : 'bl', pose: 'wave', say: window.innerWidth < 720 ? '' : 'שלום!' },
     { sel: '#rights .st-card', n: 0, at: 'tr', pose: 'point', say: 'זכויות בדקה' },
     { sel: '#rights .st-card', n: 5, at: 'tl', pose: 'idle' },
     { sel: '#newsletter .st-nl-card', n: 0, at: 'tl', pose: 'read', say: 'מה חדש?' },
@@ -176,7 +176,9 @@
     var i = 0;
     while (i < pts.length - 1 && pts[i + 1].y <= focus) i++;
     var a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)];
-    var t = (b.y === a.y) ? 0 : Math.max(0, Math.min(1, (focus - a.y) / (b.y - a.y)));
+    /* בדף הסטטוס ראש הדף קצר: מתחילים לזוז רק כשגוללים, כדי שהדמות לא תיעצר על הכיתוב */
+    var ay = skiMode && i === 0 ? Math.max(a.y, Math.min(vh * 0.55, b.y - 1)) : a.y;
+    var t = (b.y === a.y) ? 0 : Math.max(0, Math.min(1, (focus - ay) / (b.y - ay)));
     if (focus < pts[0].y) t = 0;
     /* תנועה רכה: עומד בעצירה, ורק באמצע המעבר רץ וקופץ */
     var e = t < 0.2 ? 0 : t > 0.8 ? 1 : (t - 0.2) / 0.6;
