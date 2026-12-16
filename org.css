@@ -110,6 +110,13 @@ html[data-lang="en"] body{font-family:'Heebo','Rubik',system-ui,sans-serif}
 .nav-actions.nav-cta{display:flex}
 .nav-cta-btn{display:none}
 @media (min-width:720px){ .nav-cta-btn{display:inline-flex} }
+/* "סרטונים" ליד "מימוש זכויות": במחשב בתוך התפריט, ובטלפון כפתור קטן בשורה העליונה */
+.nav-links .nav-vid{display:inline-flex;align-items:center;gap:6px}
+.nav-vid .ico{width:17px;height:17px;color:var(--coral)}
+.nav-vid-m{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-radius:999px;background:#EFE7F7;color:var(--purple);font-weight:800;font-size:15.5px;text-decoration:none;white-space:nowrap}
+.nav-vid-m .ico{width:17px;height:17px;color:var(--coral)}
+@media (min-width:1000px){ .nav-vid-m{display:none} }
+@media (max-width:359px){ .nav-vid-m{width:46px;padding:0;justify-content:center} .nav-vid-m span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} }
 .assemble .piece{transition:transform .25s linear,opacity .25s linear}
 .story-text .sign .sign-role{font-weight:500;color:var(--ink-soft);font-size:15px}
 /* באנגלית החצים מצביעים ימינה */
