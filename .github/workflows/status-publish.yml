@@ -4,7 +4,11 @@
 # איך זה עובד:
 # 1. במחשב (tools/prepare_status.py, כשהמחשב דלוק) מכינים מראש את הסרטונים של 7 הימים הקרובים
 #    לתוך status/queue, עם שעת הפרסום של כל אחד (publishAt). התיקייה הזו לא עולה לאתר (.vercelignore).
-# 2. כאן, כל רבע שעה, בודקים אם יש בתור סרטון שהגיע זמנו. אם אין, יוצאים מיד.
+# 2. כאן בודקים מתי הסרטון הבא בתור. אם הוא ב-11 השעות הקרובות, הריצה מחכה לשעה המדויקת ואז מפרסמת.
+#    אם הוא רחוק יותר, יוצאים מיד. ריצה אחת מוגבלת ל-6 שעות, ולכן המתנה ארוכה ממשיכה בריצה נוספת.
+#    למה לא לסמוך על השעון לבד: ב-16.12.2026 ראינו ש-GitHub מריץ את השעון (schedule) פעם ביום בערך,
+#    ולא כל רבע שעה. לכן מספיק שמשהו אחד יעיר את הריצה: ההכנה במחשב (push), השעון, או הריצה הקודמת.
+#    ריצה חדשה מבטלת ריצה שמחכה ומחליפה אותה, כך שתמיד מחכים לפי התור העדכני.
 # 3. אם יש: מעבירים אותו מהתור לאתר, בונים מחדש את הדפים (build_status.py --publish-due),
 #    ושומרים ל-main בשם g025023456-bot. Vercel מעלה לבד.
 # ההרצה כאן לא נוגעת בתיקיית הסרטונים ולא מריצה ffmpeg.
@@ -16,47 +20,69 @@ on:
     - cron: '4,19,34,49 * * * *'
   workflow_dispatch:
   push:
+    branches: [main, 'status-autopublish-test*']
     paths:
       - 'status/queue/queue.json'
       - '.github/workflows/status-publish.yml'
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: status-publish-${{ github.ref_name }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 350
     steps:
-      - name: Anything due?
+      - name: Wait for the next one
         id: due
         env:
           QUEUE_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/status/queue/queue.json
+          MAX_SLEEP: '19200'
+          WINDOW: '39600'
         run: |
           python3 - <<'EOF'
-          import json, os, urllib.request, datetime
-          try:
-              with urllib.request.urlopen(os.environ['QUEUE_URL'], timeout=30) as r:
-                  q = json.load(r)
-          except Exception as ex:
-              print('no queue:', ex)
-              q = {'items': []}
-          now = datetime.datetime.now(datetime.timezone.utc)
-          due = [i['id'] for i in q.get('items', []) if datetime.datetime.fromisoformat(i['publishAt']) <= now]
-          print('queue:', len(q.get('items', [])), 'due:', due or 'nothing')
+          import json, os, time, urllib.request, datetime
+          MAX_SLEEP, WINDOW = int(os.environ['MAX_SLEEP']), int(os.environ['WINDOW'])
+          q = {'items': []}
+          for attempt in range(4):
+              try:
+                  with urllib.request.urlopen(os.environ['QUEUE_URL'], timeout=30) as r:
+                      q = json.load(r)
+                  break
+              except Exception as ex:
+                  print('queue not read:', ex, flush=True)
+                  time.sleep(10)
+          times = sorted(datetime.datetime.fromisoformat(i['publishAt']) for i in q.get('items', []))
+          action = 'none'
+          if times:
+              left = (times[0] - datetime.datetime.now(datetime.timezone.utc)).total_seconds()
+              print('queue:', len(times), '| next:', times[0].isoformat(), '| seconds left:', int(left), flush=True)
+              if left <= 0:
+                  action = 'publish'
+              elif left <= MAX_SLEEP:
+                  time.sleep(left + 5)
+                  action = 'publish'
+              elif left <= WINDOW:
+                  time.sleep(MAX_SLEEP)
+                  action = 'again'
+          print('action:', action)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write('due=' + ('true' if due else 'false') + '\n')
+              f.write('action=' + action + '\n')
           EOF
 
       - uses: actions/checkout@v4
-        if: steps.due.outputs.due == 'true'
+        if: steps.due.outputs.action == 'publish'
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Publish
-        if: steps.due.outputs.due == 'true'
+        id: pub
+        if: steps.due.outputs.action == 'publish'
         env:
           PYTHONIOENCODING: utf-8
           BRANCH: ${{ github.ref_name }}
@@ -68,9 +94,16 @@ jobs:
             git add -A -- status mimushim-status.html mimushim.html sitemap.xml
             if git diff --cached --quiet; then echo "nothing to publish"; exit 0; fi
             git commit -q -F "$RUNNER_TEMP/msg.txt"
-            if git push origin "HEAD:$BRANCH"; then exit 0; fi
+            if git push origin "HEAD:$BRANCH"; then echo "done=true" >> "$GITHUB_OUTPUT"; exit 0; fi
             echo "push rejected, retrying on the latest version"
             git fetch origin "$BRANCH"
             git reset -q --hard "origin/$BRANCH"
           done
           exit 1
+
+      # ממשיכים לריצה הבאה: אחרי פרסום (אולי יש עוד סרטון היום), או כשההמתנה ארוכה מריצה אחת
+      - name: Next run
+        if: steps.due.outputs.action == 'again' || steps.pub.outputs.done == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/status-publish.yml/dispatches" -f ref="${{ github.ref_name }}"
