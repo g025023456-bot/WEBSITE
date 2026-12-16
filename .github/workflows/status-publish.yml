@@ -6,6 +6,7 @@
 #    לתוך status/queue, עם שעת הפרסום של כל אחד (publishAt). התיקייה הזו לא עולה לאתר (.vercelignore).
 # 2. כאן בודקים מתי הסרטון הבא בתור. אם הוא ב-11 השעות הקרובות, הריצה מחכה לשעה המדויקת ואז מפרסמת.
 #    אם הוא רחוק יותר, יוצאים מיד. ריצה אחת מוגבלת ל-6 שעות, ולכן המתנה ארוכה ממשיכה בריצה נוספת.
+#    במוצאי שבת מתחילים לחכות כבר 30 שעות קודם, כי המחשב כבוי מיום שישי.
 #    למה לא לסמוך על השעון לבד: ב-16.12.2026 ראינו ש-GitHub מריץ את השעון (schedule) פעם ביום בערך,
 #    ולא כל רבע שעה. לכן מספיק שמשהו אחד יעיר את הריצה: ההכנה במחשב (push), השעון, או הריצה הקודמת.
 #    ריצה חדשה מבטלת ריצה שמחכה ומחליפה אותה, כך שתמיד מחכים לפי התור העדכני.
@@ -60,6 +61,8 @@ jobs:
           times = sorted(datetime.datetime.fromisoformat(i['publishAt']) for i in q.get('items', []))
           action = 'none'
           if times:
+              if times[0].weekday() == 5:   # Saturday night: the computer is off since Friday
+                  WINDOW = 108000
               left = (times[0] - datetime.datetime.now(datetime.timezone.utc)).total_seconds()
               print('queue:', len(times), '| next:', times[0].isoformat(), '| seconds left:', int(left), flush=True)
               if left <= 0:
