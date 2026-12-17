@@ -208,6 +208,25 @@
    "hook": "אבא שלי. ואני.",
    "video": "status/v/r15.mp4",
    "cover": "status/c/r15.webp"
+  },
+  {
+   "id": "s2-4",
+   "kind": "ski",
+   "publishAt": "2026-12-24T20:00:00+02:00",
+   "date": "2026-12-24",
+   "time": "20:00",
+   "src": [
+    8612468,
+    1796886478,
+    148867,
+    1796886478
+   ],
+   "series": 2,
+   "ep": 4,
+   "title": "הצבעים במפה",
+   "video": "status/v/s2-4.mp4",
+   "cover": "status/c/s2-4.webp",
+   "duration": 43.9
   }
  ]
 }
