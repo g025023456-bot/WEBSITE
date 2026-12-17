@@ -1,25 +1,6 @@
 {
  "items": [
   {
-   "id": "s1-5",
-   "kind": "ski",
-   "publishAt": "2026-12-17T20:00:00+02:00",
-   "date": "2026-12-17",
-   "time": "20:00",
-   "src": [
-    17838883,
-    1797350242,
-    369587,
-    1796646352
-   ],
-   "duration": 55.4,
-   "series": 1,
-   "ep": 5,
-   "title": "ציוד",
-   "video": "status/v/s1-5.mp4",
-   "cover": "status/c/s1-5.webp"
-  },
-  {
    "id": "r2",
    "kind": "rights",
    "publishAt": "2026-12-19T17:50:00+02:00",
