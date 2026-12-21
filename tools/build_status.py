@@ -90,7 +90,6 @@ def ico(name, cls='ico'):
 
 DL_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>'
 SEND_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l6.8 2.7 2.7 6.8 7.5-16.6zM10.3 13.3l4.4-4.4"/></svg>'
-SKI_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/><path d="M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19"/></svg>'
 HANDS_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>'
 LINK_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 13.8a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1.1 1.1M13.8 10.2a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1.1-1.1"/></svg>'
 
@@ -1072,11 +1071,7 @@ def build_page(data, home):
         ski_section = f'''
 <section class="section st-panel st-panel-ski" id="ski" role="tabpanel" aria-labelledby="tabSki" hidden>
   <div class="wrap">
-    <div class="section-head">
-      <h2 class="title" id="skiTitle">סקי <em>למתחילים</em></h2>
-      <p>הפינה האישית של יהודה: מה כדאי לדעת לפני הפעם הראשונה על השלג.</p>
-      <button class="st-pt-link" type="button" data-partner>{HANDS_SVG}<span>שיתוף פעולה, הערות והארות</span></button>
-    </div>{ski_blocks}
+    <h2 class="st-vh" id="skiTitle">סקי למתחילים</h2>{ski_blocks}
     <p class="note">״{e(SKI_QUOTE)}״ · יהודה</p>
     <div class="st-bridge-box">
       <p><strong>מה הקשר לזכויות?</strong> גם על השלג וגם מול ביטוח לאומי, לא מוותרים אחרי הנפילה הראשונה. קיבלתם דחייה? קמים וממשיכים.</p>
@@ -1093,34 +1088,27 @@ def build_page(data, home):
     payload = json.dumps([row(it) for it in rights + ski], ensure_ascii=False).replace('</', '<\\/')
 
     tab_ski = f'''
-    <a role="tab" id="tabSki" href="#ski" aria-controls="ski" aria-selected="false" tabindex="-1">{SKI_SVG}<span>סקי</span></a>''' if ski else ''
+    <a role="tab" id="tabSki" href="#ski" aria-controls="ski" aria-selected="false" tabindex="-1"><span>סקי</span></a>''' if ski else ''
     main = f'''
-<section class="page-hero on-dark st-hero">
-  <div class="blocks" aria-hidden="true"><span class="glow"></span><span class="blk b1"></span><span class="blk c b2"></span><span class="blk b3"></span><span class="blk c b4"></span></div>
+<section class="st-hero">
   <div class="wrap">
-    <nav class="crumbs" aria-label="מיקום בדף"><a href="mimushim.html">מימושים</a><span aria-hidden="true">·</span><span>הסטטוס שלנו</span></nav>
-    <h1>סרטוני <em>זכויות וסקי</em></h1>
-    <p>סרטונים קצרים לצפייה, להורדה ולשליחה למי שצריך.</p>
-    <div class="eyebrow eyebrow-dark st-next" id="stNext" hidden><b id="stNextWhen"></b><span id="stNextName"></span></div>
+    <h1>סרטוני זכויות וסקי</h1>
+    <p class="st-next" id="stNext" hidden><span id="stNextWhen"></span> <span id="stNextName"></span></p>
   </div>
 </section>
 
 <div id="stTabsTop"></div>
 <div class="st-tabs">
-  <div class="st-tabs-in" role="tablist" aria-label="מה מציגים בדף">
-    <a role="tab" id="tabRights" href="#rights" aria-controls="rights" aria-selected="true">{ico('i-play')}<span>זכויות</span></a>
-    <a role="tab" id="tabNews" href="#newsletter" aria-controls="newsletter" aria-selected="false" tabindex="-1">{ico('i-mail')}<span>ניוזלטר</span></a>{tab_ski}
+  <div class="wrap st-tabs-in" role="tablist" aria-label="מה מציגים בדף">
+    <a role="tab" id="tabRights" href="#rights" aria-controls="rights" aria-selected="true"><span>זכויות</span></a>
+    <a role="tab" id="tabNews" href="#newsletter" aria-controls="newsletter" aria-selected="false" tabindex="-1"><span>ניוזלטר</span></a>{tab_ski}
   </div>
 </div>
 <noscript><style>.st-panel[hidden]{{display:block!important}}.st-fold .st-card{{display:flex!important}}.st-foldwrap{{display:none}}</style></noscript>
 
 <section class="section st-panel" id="rights" role="tabpanel" aria-labelledby="tabRights">
   <div class="wrap">
-    <div class="section-head">
-      <h2 class="title" id="rightsTitle">זכויות <em>בדקה</em></h2>
-      <p>סרטון קצר על כל זכות. לוחצים וצופים.</p>
-      <button class="st-pt-link" type="button" data-partner>{HANDS_SVG}<span>שיתוף פעולה, הערות והארות</span></button>
-    </div>
+    <h2 class="st-vh" id="rightsTitle">סרטוני זכויות</h2>
     <div class="st-grid st-fold" id="stGrid">
 {rights_cards}
     </div>{more}
@@ -1130,11 +1118,7 @@ def build_page(data, home):
 
 <section class="section st-panel" id="newsletter" role="tabpanel" aria-labelledby="tabNews" hidden>
   <div class="wrap">
-    <div class="section-head">
-      <h2 class="title" id="nlTitle">זכות אחת <em>בכל שבוע</em></h2>
-      <p>הניוזלטר של עמותת הורה ומיוחד. קוראים כאן, או מקבלים למייל בחינם.</p>
-      <button class="st-pt-link" type="button" data-partner>{HANDS_SVG}<span>שיתוף פעולה, הערות והארות</span></button>
-    </div>
+    <h2 class="st-vh" id="nlTitle">הניוזלטר השבועי</h2>
     <div class="st-nl-cols">
       <div>
         <div class="st-nl-list" id="nlList">

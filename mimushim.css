@@ -618,10 +618,6 @@ body.menu-open{overflow:hidden}
    הסטטוס שלנו (mimushim-status.html) והקטע "זכויות בדקה" בדף הבית
    כרטיסים בגובה של סטטוס (9:16), נגן בחלון, ופינת הסקי בנפרד
    ============================================================ */
-.st-hero h1 .st-l{display:block}
-.st-hero h1{font-size:clamp(32px,8.4vw,60px)}
-.st-hero h1 .st-br{display:none}
-@media (max-width:520px){.st-hero h1 .st-br{display:inline}.st-hero h1{font-size:34px}}
 .st-grid{--n:2;--g:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:20px var(--g)}
 .st-grid > .st-card{width:calc((100% - var(--g) * (var(--n) - 1)) / var(--n))}
 .st-card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;min-width:0}
@@ -752,27 +748,38 @@ body.st-open .a11y-fab{visibility:hidden}
    רק לשונית אחת מוצגת, הסרגל נשאר למעלה כשגוללים, ובכל לשונית
    מוצג קודם החדש ביותר. בתחתית: השארת פרטים ושיתוף פעולה.
    ============================================================ */
-.st-hero{padding:112px 0 62px}
-.st-hero p{font-size:17px;margin-top:14px}
+/* החלק העליון (22.12.2026, בקשת יהודה: "לא מספיק מסודר, מדי ארוך, נראה AI"):
+   פס סגול אחד עם כותרת ולשוניות, ומיד הסרטונים. בלי גלולות, צללים וכותרת שנייה. */
+.st-hero{position:relative;z-index:901;background:var(--purple);color:#fff;padding:102px 0 6px}
+.st-hero .wrap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 28px}
+.st-hero h1{font-weight:900;font-size:clamp(30px,3.6vw,44px);line-height:1.15;color:#fff}
+.st-next{margin:0;font-size:16px;line-height:1.5;color:#EDE6F6}
+.st-next[hidden]{display:none}
+.st-next span{display:inline-block}
+.st-next span:first-child::after{content:" ·";white-space:pre}
+@media (max-width:719px){.st-hero{padding-bottom:12px}.st-next{font-size:15px;text-wrap:wrap}}
 #stTabsTop{height:0}
-.st-tabs{position:sticky;top:84px;z-index:900;margin-top:-33px;pointer-events:none}
-.st-tabs-in{pointer-events:auto;width:min(560px,100% - 24px);margin-inline:auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:6px;background:#fff;border-radius:999px;box-shadow:0 14px 34px rgb(63 31 102 / .22)}
-.st-tabs a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:6px 10px;border-radius:999px;font-family:var(--font-head);font-weight:800;font-size:17px;line-height:1.2;color:var(--purple);text-decoration:none;transition:background .2s,color .2s}
-.st-tabs a .ico{width:21px;height:21px}
-.st-tabs a:hover{background:var(--surface)}
-.st-tabs a[aria-selected="true"]{background:var(--purple);color:#fff}
-.st-tabs a[aria-selected="true"] .ico{color:var(--yellow)}
-.st-tabs a:focus-visible{outline-offset:2px}
-.st-panel{padding:44px 0 34px}
+.st-tabs{position:sticky;top:84px;z-index:900;background:var(--purple)}
+/* כשגוללים, הסגול ממשיך גם מאחורי התפריט הצף, כדי שהסרטונים לא יציצו מעל הלשוניות */
+.st-tabs::before{content:"";position:absolute;inset-inline:0;bottom:calc(100% - 1px);height:86px;background:var(--purple)}
+.st-tabs-in{display:flex;gap:30px}
+.st-tabs a{position:relative;display:flex;align-items:center;min-height:54px;font-family:var(--font-head);font-weight:700;font-size:18px;line-height:1.2;color:#D9CCEB;text-decoration:none}
+.st-tabs a::after{content:"";position:absolute;inset-inline:0;bottom:0;height:4px;background:transparent}
+.st-tabs a:hover{color:#fff}
+.st-tabs a[aria-selected="true"]{color:#fff;font-weight:800}
+.st-tabs a[aria-selected="true"]::after{background:var(--yellow)}
+.st-tabs a:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+.st-vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.st-panel{padding:28px 0 34px}
+.st-panel .wrap{position:relative}
+.st-panel .st-grid{justify-content:flex-start}
+.st-panel .st-thumb{box-shadow:none}
+.st-panel .st-ep{background:none;padding:0;border-radius:0}
+.st-panel .st-series{text-align:start}
+.st-panel .st-nl-latest,.st-panel .form-card{box-shadow:none}
+.st-panel .form-card{border:2px solid var(--line)}
 .st-panel[hidden]{display:none}
-.st-panel .section-head{margin-bottom:26px}
-.st-panel .section-head p{margin-top:12px;font-size:17px}
-.st-panel .title{font-size:clamp(30px,5vw,46px)}
 .st-panel .note{margin-top:22px}
-.st-pt-link{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-top:14px;padding:7px 18px 7px 20px;border:2px solid var(--yellow);border-radius:999px;background:#FFF6DC;color:var(--purple);font:inherit;font-weight:800;font-size:16px;cursor:pointer;transition:background .2s}
-.st-pt-link:hover{background:var(--yellow);color:var(--yellow-ink)}
-.st-pt-link .ico{width:22px;height:22px}
-@media (max-width:520px){.st-pt-link{padding-inline:16px;font-size:15.5px} .st-pt-link .ico{display:none}}
 /* כמה סרטונים רואים לפני "לכל הסרטונים" */
 .st-foldwrap{margin-top:24px}
 .st-foldwrap[hidden]{display:none}
@@ -849,8 +856,3 @@ body.st-open .a11y-fab{visibility:hidden}
 .pt-ok[hidden],.pt-box form[hidden]{display:none}
 .pt-ok h3{padding:0}
 .pt-ok .btn{margin-top:8px}
-/* "הסרטון הבא" בראש דף הסרטונים */
-.st-next{position:relative;margin:18px 0 0;font-size:16px;font-weight:500;flex-wrap:wrap;justify-content:center;padding:8px 16px;gap:4px 8px}
-.st-next[hidden]{display:none}
-.st-next b{font-weight:800;color:var(--yellow)}
-@media (max-width:719px){.st-hero .b2,.st-hero .b3,.st-hero .b4{display:none}.st-next{border-radius:22px;max-width:100%}}
