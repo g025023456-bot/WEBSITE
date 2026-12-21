@@ -19,6 +19,8 @@
    רק למה שעוד אין. ffmpeg רץ על ליבה אחת ובעדיפות נמוכה, כדי לא להעמיס על המחשב.
 5. שומר הכל ב-status/status.json. הקובץ הזה מצטבר: סרטון שנכנס פעם נשאר לתמיד,
    גם אם הקובץ נמחק או הועבר מהתיקייה במחשב.
+   היוצא מן הכלל היחיד: סרטון שיהודה ביקש להוריד. הוא רשום ב-tools/status_removed.json,
+   וכל עוד הוא שם הוא יורד מהאתר ומהתור ולא חוזר, גם כשהקובץ שלו עדיין בלוח.
 6. בונה מחדש את mimushim-status.html, את הקטע בדף הבית ואת מפת האתר.
 
 הכנה מראש (מ-15.12.2026, בקשת יהודה: "בשעה 11:30 בלילה המחשב לא הולך להיות דלוק"):
@@ -37,6 +39,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'status', 'status.json')
+REMOVED = os.path.join(ROOT, 'tools', 'status_removed.json')   # סרטונים שיהודה ביקש להוריד מהאתר, ולא חוזרים
 VDIR = os.path.join(ROOT, 'status', 'v')
 CDIR = os.path.join(ROOT, 'status', 'c')
 HOME = os.path.join(ROOT, 'mimushim.html')
@@ -757,6 +760,25 @@ def save_queue(queue):
 QFILES = (('v', '.mp4'), ('c', '.webp'), ('og', '.jpg'))
 
 
+def load_removed():
+    """הסרטונים שיהודה ביקש להוריד: מזהה -> שם. כדי להחזיר סרטון, מוחקים את השורה שלו מהקובץ."""
+    if not os.path.exists(REMOVED):
+        return {}
+    return {i['id']: i.get('title', '') for i in json.load(open(REMOVED, encoding='utf8'))['items']}
+
+
+def drop_removed(data):
+    """מוריד מהאתר ומהתור את מה שרשום ב-status_removed.json (רק מהאתר, לא מהמחשב)"""
+    removed = load_removed()
+    data['items'] = [i for i in data['items'] if i['id'] not in removed]
+    for iid in removed:
+        drop_from_queue(iid)
+        for p in [os.path.join(STDIR, sub, iid + ext) for sub, ext in QFILES] + [os.path.join(STDIR, iid + '.html')]:
+            if os.path.exists(p):
+                os.remove(p)
+                print(f'  הורד מהאתר: {os.path.relpath(p, ROOT)}')
+
+
 def move_from_queue(iid):
     """מעביר את הקבצים שהוכנו מראש מ-status/queue לתיקיות של האתר"""
     for sub, ext in QFILES:
@@ -813,6 +835,7 @@ def collect(videos_root, dry):
     have = {it['id']: it for it in data['items']}
     old_q = {it['id']: it for it in load_queue()['items']}
     new_q = {}
+    removed = load_removed()
     added, queued, waiting, problems = [], [], [], []
 
     for row in sorted(rows, key=lambda r: (r['date'] or datetime.date.min, r['time'] or '')):
@@ -829,6 +852,11 @@ def collect(videos_root, dry):
             iid = f's{src["series"]}-{src["ep"]}'
         else:
             iid = f'r{src["num"]}'
+        if iid in removed:   # יהודה ביקש להוריד אותו: לא חוזר לאתר ולא נכנס לתור
+            if difflib.SequenceMatcher(None, norm(removed[iid]), norm(src['title'])).ratio() < 0.6:
+                problems.append(f'{iid} חסום בשם "{removed[iid]}", אבל עכשיו זה "{src["title"]}". '
+                                'אם זה סרטון אחר, צריך לתקן את tools/status_removed.json')
+            continue
         if not posted:
             if iid in have or iid in new_q:
                 continue
@@ -883,8 +911,12 @@ def collect(videos_root, dry):
 def promote_due(data, queue, now):
     """לענן, בשעת הסטטוס: מעביר מהתור לאתר את מה שהגיע זמנו. בלי ffmpeg ובלי המחשב."""
     have = {it['id'] for it in data['items']}
+    removed = load_removed()
     keep, done, problems = [], [], []
     for q in queue['items']:
+        if q['id'] in removed:
+            drop_from_queue(q['id'])
+            continue
         at = datetime.datetime.fromisoformat(q['publishAt'])
         if at > now:
             keep.append(q)
@@ -1460,6 +1492,7 @@ def main():
 
 
 def render(data):
+    drop_removed(data)
     missing = [it['id'] for it in data['items'] if not os.path.exists(os.path.join(ROOT, it['video']))]
     if missing:
         print('אזהרה: אין קובץ וידאו לאתר עבור: ' + ', '.join(missing))

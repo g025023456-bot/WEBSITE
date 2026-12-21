@@ -29,6 +29,11 @@
   ],
   "redirects": [
     {
+      "source": "/status/:id(r28|r29)",
+      "destination": "/mimushim-status",
+      "permanent": false
+    },
+    {
       "source": "/status/queue/:path*",
       "destination": "/mimushim-status",
       "permanent": false
