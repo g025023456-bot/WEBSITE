@@ -243,6 +243,19 @@
    "video": "status/v/s1-7.mp4",
    "cover": "status/c/s1-7.webp",
    "publishedAt": "2026-12-20T20:00+02:00"
+  },
+  {
+   "id": "s2-1",
+   "kind": "ski",
+   "date": "2026-12-21",
+   "time": "20:00",
+   "duration": 57.1,
+   "series": 2,
+   "ep": 1,
+   "title": "כושר לפני הנסיעה",
+   "video": "status/v/s2-1.mp4",
+   "cover": "status/c/s2-1.webp",
+   "publishedAt": "2026-12-21T20:00+02:00"
   }
  ]
 }
