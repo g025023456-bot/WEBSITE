@@ -795,7 +795,7 @@ body.st-open .a11y-fab{visibility:hidden}
 .st-foldwrap[hidden]{display:none}
 @media (max-width:719px){.st-fold:not(.open) > .st-card:nth-child(n+5){display:none}}
 @media (min-width:720px) and (max-width:999px){.st-fold:not(.open) > .st-card:nth-child(n+7){display:none} .st-foldwrap.le6{display:none}}
-@media (min-width:1000px){.st-fold:not(.open) > .st-card:nth-child(n+6){display:none} .st-foldwrap.le5{display:none}}
+@media (min-width:1000px){.st-fold:not(.open) > .st-card:nth-child(n+11){display:none} .st-foldwrap.le10{display:none}}
 /* סקי: שלושה בשורה גם בטלפון, כי השמות קצרים */
 @media (max-width:719px){
   .st-grid-ski{--n:3;--g:10px}
@@ -822,6 +822,13 @@ body.st-open .a11y-fab{visibility:hidden}
 .st-nl-latest h3{font-size:22px}
 .st-nl-side{scroll-margin-top:110px;display:grid;gap:14px}
 .st-nl-side .st-old{margin-top:0}
+/* סדרת סקי קודמת במחשב: פתוחה, בלי מסגרת, ועם כותרת באמצע כמו הסדרה החדשה */
+@media (min-width:720px){
+  .st-old-ski{border:0;margin-top:34px}
+  .st-old-ski > summary{justify-content:center;width:fit-content;margin:0 auto 8px;padding:6px 14px;font-size:20px}
+  .st-old-ski > summary .ico{margin-inline-start:0}
+  .st-old-ski > .st-grid{padding:0}
+}
 .st-nl-side .st-nl-org{font-size:14.5px;padding-inline:6px}
 @media (min-width:900px){.st-nl-cols{grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:36px}}
 /* תחתית: שני כרטיסים זה לצד זה */

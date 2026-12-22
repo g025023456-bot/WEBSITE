@@ -51,9 +51,9 @@
   /* דף "הסטטוס שלנו" (mimushim-status.html): הילד גולש על סקי בין הסרטונים, הניוזלטר והטופס */
   /* בראש הדף הוא לא מופיע, כדי לא להסתיר כותרת, עיגול או סרטון (22.12.2026). הוא מחכה למטה */
   var STATUS_STOPS = [
-    window.innerWidth < 900 ? { sel: '#signup .form-card', at: 'tl', pose: 'mail', say: 'הירשמו!', sent: 'נרשמתם, תודה!' } : { sel: '.st-bridge-box', at: 'tl', pose: 'cheer', say: 'לא מוותרים!' },
+  ].concat(window.innerWidth < 900 ? [{ sel: '#signup .form-card', at: 'tl', pose: 'mail', say: 'הירשמו!', sent: 'נרשמתם, תודה!' }] : [], [
     { sel: '.st-duo-b', at: 'tl', pose: 'love', say: 'ביחד!' }
-  ];
+  ]);
 
   function autoStops() {
     var stops = [];

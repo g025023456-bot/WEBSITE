@@ -315,6 +315,9 @@ TABS_JS = r'''
     });
   });
 
+  /* סדרות סקי קודמות: פתוחות במחשב (22.12.2026, בקשת יהודה), ובטלפון סגורות כדי שהדף לא יתארך */
+  if(window.innerWidth<720) [].forEach.call(document.querySelectorAll('.st-old-ski'),function(d){ d.open=false; });
+
   /* כל הסרטונים: נפתח באותה רשימה */
   var all=document.getElementById('stMoreBtn'), grid=document.getElementById('stGrid');
   window.stUnfold=function(){ if(grid){ grid.classList.add('open'); if(all) all.parentNode.hidden=true; } };
@@ -1051,8 +1054,8 @@ def build_page(data, home):
     rights = rights_sorted(data['items'])
     ski = ski_sorted(data['items'])
     rights_cards = '\n'.join(card(i) for i in rights)
-    # הכפתור מוצג רק כשיש מה לפתוח: 4 בטלפון, 5 במחשב, 6 בטאבלט
-    fold_cls = ''.join(f' le{n}' for n in (5, 6) if len(rights) <= n)
+    # הכפתור מוצג רק כשיש מה לפתוח: 4 בטלפון, 6 בטאבלט, 10 במחשב
+    fold_cls = ''.join(f' le{n}' for n in (6, 10) if len(rights) <= n)
     more = '' if len(rights) <= 4 else f'''
     <div class="center-cta st-foldwrap{fold_cls}"><button class="btn btn-ghost" type="button" id="stMoreBtn" aria-controls="stGrid" aria-expanded="false">לכל הסרטונים ({len(rights)}){ico('i-down')}</button></div>'''
 
@@ -1070,7 +1073,7 @@ def build_page(data, home):
       {grid}'''
         else:
             ski_blocks += f'''
-      <details class="st-old"><summary>סדרה {sn} <span>· {len(eps)} סרטונים</span>{ico('i-down')}</summary>
+      <details class="st-old st-old-ski" open><summary>סדרה {sn} <span>· {len(eps)} סרטונים</span>{ico('i-down')}</summary>
       {grid}</details>'''
     ski_section = ''
     if ski:

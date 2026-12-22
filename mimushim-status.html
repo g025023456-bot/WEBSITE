@@ -179,7 +179,7 @@
         <span class="st-hook">כל מה שמגיע לכם בסטטוס</span>
       </a>
     </div>
-    <div class="center-cta st-foldwrap"><button class="btn btn-ghost" type="button" id="stMoreBtn" aria-controls="stGrid" aria-expanded="false">לכל הסרטונים (10)<svg class="ico"><use href="#i-down"/></svg></button></div>
+    <div class="center-cta st-foldwrap le10"><button class="btn btn-ghost" type="button" id="stMoreBtn" aria-controls="stGrid" aria-expanded="false">לכל הסרטונים (10)<svg class="ico"><use href="#i-down"/></svg></button></div>
     <p class="note">המידע בסרטונים כללי ואינו מהווה ייעוץ משפטי. הזכאות נקבעת על ידי המוסד לביטוח לאומי. המידע נכון למועד שבו הסרטון עלה לסטטוס.</p>
   </div>
 </section>
@@ -240,7 +240,7 @@
         <span class="st-ep">פרק 1</span><span class="st-hook">כושר לפני הנסיעה</span>
       </a>
       </div>
-      <details class="st-old"><summary>סדרה 1 <span>· 8 סרטונים</span><svg class="ico"><use href="#i-down"/></svg></summary>
+      <details class="st-old st-old-ski" open><summary>סדרה 1 <span>· 8 סרטונים</span><svg class="ico"><use href="#i-down"/></svg></summary>
       <div class="st-grid st-grid-ski">
       <a class="st-card reveal" href="status/v/s1-0.mp4" data-st="s1-0" aria-label="צפייה: סקי למתחילים, טריילר">
         <span class="st-thumb"><img src="status/c/s1-0.webp" alt="" loading="lazy" width="480" height="853"><span class="st-dur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>0:20</span></span>
@@ -429,6 +429,9 @@
       if(to){ ev.preventDefault(); pick(to.getAttribute('aria-controls'),{hash:true,focus:true}); }
     });
   });
+
+  /* סדרות סקי קודמות: פתוחות במחשב (22.12.2026, בקשת יהודה), ובטלפון סגורות כדי שהדף לא יתארך */
+  if(window.innerWidth<720) [].forEach.call(document.querySelectorAll('.st-old-ski'),function(d){ d.open=false; });
 
   /* כל הסרטונים: נפתח באותה רשימה */
   var all=document.getElementById('stMoreBtn'), grid=document.getElementById('stGrid');
