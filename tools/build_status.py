@@ -90,6 +90,7 @@ def ico(name, cls='ico'):
 
 DL_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>'
 SEND_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l6.8 2.7 2.7 6.8 7.5-16.6zM10.3 13.3l4.4-4.4"/></svg>'
+MAIL_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="9" width="40" height="30" rx="5" fill="currentColor"/><path d="m8 15 16 12 16-12" fill="none" stroke="#FFD455" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 HANDS_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>'
 LINK_SVG = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 13.8a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1.1 1.1M13.8 10.2a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1.1-1.1"/></svg>'
 
@@ -277,12 +278,11 @@ NL_JS = r'''
 # רץ לפני שאר הסקריפטים של הדף. קישורים ישירים ממשיכים לעבוד: #ski, #newsletter, #signup, #r9, #nl-<תאריך>, #partners, #notes.
 TABS_JS = r'''
 (function(){
-  var tabs=[].slice.call(document.querySelectorAll('.st-tabs [role="tab"]')), bar=document.querySelector('.st-tabs'), anchor=document.getElementById('stTabsTop');
+  var tabs=[].slice.call(document.querySelectorAll('.st-tabs [role="tab"]')), anchor=document.getElementById('stTabsTop');
   var OF={rights:'rights',ski:'ski',newsletter:'newsletter',signup:'newsletter'}, cur='rights';
   function panel(n){ return document.getElementById(n); }
   function toTop(target){
-    var off=bar.offsetHeight+(parseInt(getComputedStyle(bar).top,10)||0)+14;
-    var y=(target||anchor).getBoundingClientRect().top+window.scrollY-(target?off:(parseInt(getComputedStyle(bar).top,10)||0));
+    var y=(target||anchor).getBoundingClientRect().top+window.scrollY-100;   /* מקום לתפריט הצף */
     window.scrollTo({top:Math.max(0,y),behavior:'instant'});
   }
   function pick(name,o){
@@ -939,6 +939,10 @@ def promote_due(data, queue, now):
 
 
 # ---------------------------------------------------------------- 6. הדף
+# שם אחר להצגה בדף, כשהשם של התיקייה לא אומר כלום למי שלא ראה את הסרטון
+SHOW_NAMES = {'r3': 'קצבאות שרבים לא מכירים'}
+
+
 def card(it, href_page=''):
     ski = it['kind'] == 'ski'
     if ski:
@@ -946,14 +950,17 @@ def card(it, href_page=''):
         caption = f'<span class="st-ep">{e(label)}</span><span class="st-hook">{e(it["title"]) if it.get("ep") else "על מה הסדרה"}</span>'
         aria = f'צפייה: סקי למתחילים, {label}' + ('' if it.get('ep') == 0 else f', {it["title"]}')
     else:
-        caption = f'<span class="st-hook">{e(it.get("hook") or it["title"])}</span>'
-        if it.get('date'):
+        name = (it.get('hook') or it['title']) if href_page else SHOW_NAMES.get(it['id'], it['title'])
+        caption = f'<span class="st-hook">{e(name)}</span>'
+        if it.get('date') and href_page:
             caption += f'<time class="st-date" datetime="{e(it["date"])}">עלה ב-{he_date(it["date"])}</time>'
-        aria = f'צפייה בסרטון: {it.get("hook") or it["title"]}'
+        aria = f'צפייה בסרטון: {name}'
     href = f'{href_page}#{it["id"]}' if href_page else it['video']
     data_attr = '' if href_page else f' data-st="{e(it["id"])}"'
+    play = (f'<span class="st-play">{PLAY}</span><span class="st-dur">{mmss(it.get("duration"))}</span>' if href_page
+            else f'<span class="st-dur">{PLAY}{mmss(it.get("duration"))}</span>')
     return f'''      <a class="st-card reveal" href="{e(href)}"{data_attr} aria-label="{e(aria)}">
-        <span class="st-thumb"><img src="{e(it['cover'])}" alt="" loading="lazy" width="480" height="853"><span class="st-play">{PLAY}</span><span class="st-dur">{mmss(it.get('duration'))}</span></span>
+        <span class="st-thumb"><img src="{e(it['cover'])}" alt="" loading="lazy" width="480" height="853">{play}</span>
         {caption}
       </a>'''
 
@@ -1005,14 +1012,14 @@ def nl_card(it, i):
 
 
 def upcoming_json(data):
-    """מה הבא בתור (status/queue), בשביל "הסרטון הבא" בראש הדף. השעה מחושבת בדפדפן, כדי ש"מחר" יהיה תמיד נכון."""
+    """מתי עולה הסרטון הבא (status/queue), בשביל השורה שבראש הדף. היום מחושב בדפדפן, כדי ש"מחר" יהיה תמיד נכון.
+    בלי שם הסרטון (22.12.2026, יהודה: "למחוק, זה לא מובן")."""
     have = {i['id'] for i in data['items']}
     out = []
     for q in sorted(load_queue()['items'], key=lambda i: (i['publishAt'], i['kind'] != 'rights', i['id'])):
         if q['id'] in have:
             continue
-        name = f'סקי: {q["title"]}' if q['kind'] == 'ski' else q['title']
-        out.append({'at': q['publishAt'], 'name': name})
+        out.append({'at': q['publishAt']})
     return json.dumps(out, ensure_ascii=False).replace('</', '<\\/')
 
 
@@ -1029,8 +1036,7 @@ NEXT_JS = r"""(function(){
     var wd=new Date(day(at)+'T12:00:00Z').getUTCDay(), time=at.toLocaleTimeString('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit'});
     var when=diff===0?'היום':wd===6?'במוצאי שבת':diff===1?'מחר':'ביום '+['ראשון','שני','שלישי','רביעי','חמישי','שישי'][wd];
     if(diff>6){ var p=day(at).split('-'); when+=', '+(+p[2])+'.'+(+p[1])+','; }
-    document.getElementById('stNextWhen').textContent='הסרטון הבא: '+when+' ב-'+time;
-    document.getElementById('stNextName').textContent=next.name;
+    box.textContent='הסרטון הבא: '+when+' ב-'+time;
     box.hidden=false;
   }
   show(); setInterval(show,60000);
@@ -1088,20 +1094,23 @@ def build_page(data, home):
     payload = json.dumps([row(it) for it in rights + ski], ensure_ascii=False).replace('</', '<\\/')
 
     tab_ski = f'''
-    <a role="tab" id="tabSki" href="#ski" aria-controls="ski" aria-selected="false" tabindex="-1"><span>סקי</span></a>''' if ski else ''
+    <a class="st-ring" role="tab" id="tabSki" href="#ski" aria-controls="ski" aria-selected="false" tabindex="-1"><i><img src="status/ring/ski.webp" alt="" width="240" height="240"></i><span>סקי</span></a>''' if ski else ''
     main = f'''
 <section class="st-hero">
   <div class="wrap">
     <h1>סרטוני זכויות וסקי</h1>
-    <p class="st-next" id="stNext" hidden><span id="stNextWhen"></span> <span id="stNextName"></span></p>
+    <p class="st-next" id="stNext" hidden></p>
   </div>
 </section>
 
 <div id="stTabsTop"></div>
 <div class="st-tabs">
-  <div class="wrap st-tabs-in" role="tablist" aria-label="מה מציגים בדף">
-    <a role="tab" id="tabRights" href="#rights" aria-controls="rights" aria-selected="true"><span>זכויות</span></a>
-    <a role="tab" id="tabNews" href="#newsletter" aria-controls="newsletter" aria-selected="false" tabindex="-1"><span>ניוזלטר</span></a>{tab_ski}
+  <div class="wrap st-tabs-in">
+   <div class="st-rings" role="tablist" aria-label="מה מציגים בדף">
+    <a class="st-ring" role="tab" id="tabRights" href="#rights" aria-controls="rights" aria-selected="true"><i><img src="status/ring/rights.webp" alt="" width="240" height="240"></i><span>זכויות</span></a>
+    <a class="st-ring" role="tab" id="tabNews" href="#newsletter" aria-controls="newsletter" aria-selected="false" tabindex="-1"><i class="st-ring-news">{MAIL_SVG}</i><span>ניוזלטר</span></a>{tab_ski}
+   </div>
+   <button class="st-ring" type="button" data-partner aria-label="שת״פ: שיתוף פעולה, הערות והארות"><i class="st-ring-pt">{HANDS_SVG}</i><span>שת״פ</span></button>
   </div>
 </div>
 <noscript><style>.st-panel[hidden]{{display:block!important}}.st-fold .st-card{{display:flex!important}}.st-foldwrap{{display:none}}</style></noscript>

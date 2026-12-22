@@ -49,17 +49,11 @@
   ];
 
   /* דף "הסטטוס שלנו" (mimushim-status.html): הילד גולש על סקי בין הסרטונים, הניוזלטר והטופס */
-  /* בראש הדף הוא עומד על קצה הפס הסגול, במקום ריק: במחשב באמצע, בטלפון בצד שמאל. כך הוא לא מסתיר כותרת, לשונית או סרטון */
-  var ST_WIDE = window.innerWidth >= 720;
+  /* בראש הדף הוא לא מופיע, כדי לא להסתיר כותרת, עיגול או סרטון (22.12.2026). הוא מחכה למטה */
   var STATUS_STOPS = [
-    { sel: '#rights', at: 'tl', dx: ST_WIDE ? 0.48 : 0, pose: 'wave' },
-    { sel: '#newsletter', at: 'tl', dx: ST_WIDE ? 0.48 : 0, pose: 'wave' },
-    { sel: '#ski', at: 'tl', dx: ST_WIDE ? 0.48 : 0, pose: 'cheer' },
-    { sel: '#rights .st-card', n: 5, at: 'tl', pose: 'idle' }
-  ].concat(window.innerWidth < 900 ? [{ sel: '#signup .form-card', at: 'tl', pose: 'mail', say: 'הירשמו!', sent: 'נרשמתם, תודה!' }] : [], [
-    { sel: '.st-bridge-box', at: 'tl', pose: 'cheer', say: 'לא מוותרים!' },
+    window.innerWidth < 900 ? { sel: '#signup .form-card', at: 'tl', pose: 'mail', say: 'הירשמו!', sent: 'נרשמתם, תודה!' } : { sel: '.st-bridge-box', at: 'tl', pose: 'cheer', say: 'לא מוותרים!' },
     { sel: '.st-duo-b', at: 'tl', pose: 'love', say: 'ביחד!' }
-  ]);
+  ];
 
   function autoStops() {
     var stops = [];
@@ -98,7 +92,7 @@
   var allStops = stops;
   function seen() { return allStops.filter(function (s) { return s.el.offsetParent !== null; }); }
   if (skiMode) stops = seen();
-  if (stops.length < 2) return;
+  if (stops.length < (skiMode ? 1 : 2)) return;
 
   var KID = '<svg class="kid" viewBox="-34 -86 68 92" aria-hidden="true" focusable="false">'
     + '<ellipse class="k-shadow" cx="0" cy="2" rx="15" ry="4"/>'

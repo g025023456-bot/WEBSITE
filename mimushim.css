@@ -745,37 +745,47 @@ body.st-open .a11y-fab{visibility:hidden}
 
 /* ============================================================
    הסטטוס שלנו בלשוניות (15.12.2026): זכויות / ניוזלטר / סקי.
-   רק לשונית אחת מוצגת, הסרגל נשאר למעלה כשגוללים, ובכל לשונית
-   מוצג קודם החדש ביותר. בתחתית: השארת פרטים ושיתוף פעולה.
+   רק לשונית אחת מוצגת, ובכל לשונית מוצג קודם החדש ביותר. בתחתית: השארת פרטים ושיתוף פעולה.
    ============================================================ */
-/* החלק העליון (22.12.2026, בקשת יהודה: "לא מספיק מסודר, מדי ארוך, נראה AI"):
-   פס סגול אחד עם כותרת ולשוניות, ומיד הסרטונים. בלי גלולות, צללים וכותרת שנייה. */
-.st-hero{position:relative;z-index:901;background:var(--purple);color:#fff;padding:102px 0 6px}
-.st-hero .wrap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 28px}
-.st-hero h1{font-weight:900;font-size:clamp(30px,3.6vw,44px);line-height:1.15;color:#fff}
-.st-next{margin:0;font-size:16px;line-height:1.5;color:#EDE6F6}
+/* החלק העליון (22.12.2026, בחירה של יהודה): רקע לבן, כותרת קצרה, ועיגולים כמו בסטטוס.
+   שלושה עיגולים מחליפים לשונית, והרביעי פותח את חלון שיתוף הפעולה. */
+.st-hero{padding:112px 0 0;text-align:center}
+.st-hero h1{font-weight:900;font-size:clamp(28px,3.4vw,44px);line-height:1.15;color:var(--purple)}
+.st-next{margin:4px 0 0;font-size:16px;line-height:1.5;color:var(--ink-soft)}
 .st-next[hidden]{display:none}
-.st-next span{display:inline-block}
-.st-next span:first-child::after{content:" ·";white-space:pre}
-@media (max-width:719px){.st-hero{padding-bottom:12px}.st-next{font-size:15px;text-wrap:wrap}}
 #stTabsTop{height:0}
-.st-tabs{position:sticky;top:84px;z-index:900;background:var(--purple)}
-/* כשגוללים, הסגול ממשיך גם מאחורי התפריט הצף, כדי שהסרטונים לא יציצו מעל הלשוניות */
-.st-tabs::before{content:"";position:absolute;inset-inline:0;bottom:calc(100% - 1px);height:86px;background:var(--purple)}
-.st-tabs-in{display:flex;gap:30px}
-.st-tabs a{position:relative;display:flex;align-items:center;min-height:54px;font-family:var(--font-head);font-weight:700;font-size:18px;line-height:1.2;color:#D9CCEB;text-decoration:none}
-.st-tabs a::after{content:"";position:absolute;inset-inline:0;bottom:0;height:4px;background:transparent}
-.st-tabs a:hover{color:#fff}
-.st-tabs a[aria-selected="true"]{color:#fff;font-weight:800}
-.st-tabs a[aria-selected="true"]::after{background:var(--yellow)}
-.st-tabs a:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+.st-tabs-in,.st-rings{display:flex;justify-content:center;gap:40px}
+.st-tabs-in{padding-top:20px}
+.st-ring{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:none;cursor:pointer;font-family:var(--font-head);font-weight:700;font-size:18px;line-height:1.2;color:var(--ink-soft);text-decoration:none}
+.st-ring i{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;border:4px solid #D8CCE6;background-clip:content-box;padding:5px;transition:border-color .2s}
+.st-ring img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.st-ring svg{width:46%;height:46%}
+.st-ring-news{background-color:var(--yellow);color:var(--purple)}
+.st-ring-pt{background-color:#D6F0F0;color:#0B5F5E}
+.st-ring:hover,.st-ring[aria-selected="true"]{color:var(--purple)}
+.st-ring:hover i{border-color:var(--purple-soft)}
+.st-ring[aria-selected="true"] i{border-color:var(--coral)}
+.st-ring[aria-selected="true"]{font-weight:800}
+.st-ring:focus-visible{outline:none}
+.st-ring:focus-visible i{outline:3px solid var(--purple);outline-offset:3px}
+@media (max-width:719px){
+  .st-hero{padding-top:92px}
+  .st-next{font-size:15px}
+  .st-tabs-in{padding-top:14px}
+  .st-tabs-in,.st-rings{gap:14px}
+  .st-ring{font-size:16px;gap:6px}
+  .st-ring i{width:min(74px,calc((100vw - 74px) / 4));height:min(74px,calc((100vw - 74px) / 4));border-width:3px;padding:3px}
+}
 .st-vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.st-panel{padding:28px 0 34px}
+.st-panel{padding:26px 0 34px}
+/* נגן קטן ליד האורך, כדי שלא יסתיר את הפנים בקאבר */
+.st-panel .st-dur{display:inline-flex;align-items:center;gap:6px;bottom:8px;inset-inline-start:8px;direction:rtl;font-size:14px;padding:3px 9px;border-radius:8px}
+.st-panel .st-dur svg{width:13px;height:13px}
 .st-panel .wrap{position:relative}
 .st-panel .st-grid{justify-content:flex-start}
 .st-panel .st-thumb{box-shadow:none}
 .st-panel .st-ep{background:none;padding:0;border-radius:0}
-.st-panel .st-series{text-align:start}
+.st-panel .st-grid-ski{justify-content:center}
 .st-panel .st-nl-latest,.st-panel .form-card{box-shadow:none}
 .st-panel .form-card{border:2px solid var(--line)}
 .st-panel[hidden]{display:none}
@@ -790,9 +800,7 @@ body.st-open .a11y-fab{visibility:hidden}
 @media (max-width:719px){
   .st-grid-ski{--n:3;--g:10px}
   .st-grid-ski .st-thumb{border-radius:14px}
-  .st-grid-ski .st-play{width:42px;height:42px}
-  .st-grid-ski .st-play svg{width:18px;height:18px}
-  .st-grid-ski .st-dur{bottom:7px;inset-inline-start:7px;padding:1px 7px}
+  .st-grid-ski .st-dur{bottom:6px;inset-inline-start:6px;padding:2px 7px}
   .st-grid-ski .st-hook{font-size:15px}
 }
 .st-series{margin:0 0 16px}
@@ -812,7 +820,7 @@ body.st-open .a11y-fab{visibility:hidden}
 .st-nl-card:not(.st-nl-latest) .st-nl-sub,.st-nl-card:not(.st-nl-latest) .st-nl-go{display:none}
 .st-nl-card:not(.st-nl-latest) h3{font-size:16.5px}
 .st-nl-latest h3{font-size:22px}
-.st-nl-side{scroll-margin-top:170px;display:grid;gap:14px}
+.st-nl-side{scroll-margin-top:110px;display:grid;gap:14px}
 .st-nl-side .st-old{margin-top:0}
 .st-nl-side .st-nl-org{font-size:14.5px;padding-inline:6px}
 @media (min-width:900px){.st-nl-cols{grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:36px}}
