@@ -1,25 +1,6 @@
 {
  "items": [
   {
-   "id": "s2-2",
-   "kind": "ski",
-   "publishAt": "2026-12-22T20:00:00+02:00",
-   "date": "2026-12-22",
-   "time": "20:00",
-   "src": [
-    13742239,
-    1796822961,
-    275974,
-    1796822961
-   ],
-   "duration": 50.1,
-   "series": 2,
-   "ep": 2,
-   "title": "קמים מנפילה",
-   "video": "status/v/s2-2.mp4",
-   "cover": "status/c/s2-2.webp"
-  },
-  {
    "id": "r14",
    "kind": "rights",
    "publishAt": "2026-12-23T08:00:00+02:00",

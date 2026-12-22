@@ -245,6 +245,19 @@
    "video": "status/v/s2-1.mp4",
    "cover": "status/c/s2-1.webp",
    "publishedAt": "2026-12-21T20:00+02:00"
+  },
+  {
+   "id": "s2-2",
+   "kind": "ski",
+   "date": "2026-12-22",
+   "time": "20:00",
+   "duration": 50.1,
+   "series": 2,
+   "ep": 2,
+   "title": "קמים מנפילה",
+   "video": "status/v/s2-2.mp4",
+   "cover": "status/c/s2-2.webp",
+   "publishedAt": "2026-12-22T20:00+02:00"
   }
  ]
 }
