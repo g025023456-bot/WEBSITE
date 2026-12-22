@@ -549,12 +549,18 @@ SIGNATURE = re.compile(r'^(מימושים מבית|טלפון:|אתר:|המיד�
 CTA = re.compile(r'^(רוצים|רוצה|כתבו לנו|ענו לנו|שלחו לנו|דברו איתנו)')
 
 
+# תיקוני נוסח לאתר, כשהסרטון הוחלף והטקסט לפוסט נשאר מהגרסה הקודמת. אם הקובץ בתיקייה יתוקן, התיקון פשוט לא יחול.
+TEXT_FIXES = [('והדביק בחזרה דפים ללוח השנה', 'וספר חודשים אחורה בלוח השנה')]   # r11, מכונת הזמן, 22.12.2026, באישור יהודה
+
+
 def read_post_text(src_dir):
     files = [f for f in os.listdir(src_dir) if f.startswith('4 - טקסט לפוסט') and f.endswith('.txt')]
     if not files:
         return '', ''
     files.sort(key=lambda f: (f != '4 - טקסט לפוסט.txt', f))
     raw = open(os.path.join(src_dir, files[0]), encoding='utf-8-sig', errors='replace').read()
+    for old, new in TEXT_FIXES:
+        raw = raw.replace(old, new)
     lines = [l.rstrip() for l in raw.replace('\r', '').split('\n')]
     while lines and not lines[0].strip():
         lines.pop(0)
