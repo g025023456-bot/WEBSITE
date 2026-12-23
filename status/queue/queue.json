@@ -1,25 +1,6 @@
 {
  "items": [
   {
-   "id": "s2-3",
-   "kind": "ski",
-   "publishAt": "2026-12-23T20:00:00+02:00",
-   "date": "2026-12-23",
-   "time": "20:00",
-   "src": [
-    13810108,
-    1796824820,
-    230803,
-    1796824820
-   ],
-   "duration": 50.3,
-   "series": 2,
-   "ep": 3,
-   "title": "המעלית",
-   "video": "status/v/s2-3.mp4",
-   "cover": "status/c/s2-3.webp"
-  },
-  {
    "id": "r15",
    "kind": "rights",
    "publishAt": "2026-12-24T08:00:00+02:00",

@@ -271,6 +271,19 @@
    "video": "status/v/s2-2.mp4",
    "cover": "status/c/s2-2.webp",
    "publishedAt": "2026-12-22T20:00+02:00"
+  },
+  {
+   "id": "s2-3",
+   "kind": "ski",
+   "date": "2026-12-23",
+   "time": "20:00",
+   "duration": 50.3,
+   "series": 2,
+   "ep": 3,
+   "title": "המעלית",
+   "video": "status/v/s2-3.mp4",
+   "cover": "status/c/s2-3.webp",
+   "publishedAt": "2026-12-23T20:00+02:00"
   }
  ]
 }
