@@ -1,25 +1,6 @@
 {
  "items": [
   {
-   "id": "s2-4",
-   "kind": "ski",
-   "publishAt": "2026-12-24T20:00:00+02:00",
-   "date": "2026-12-24",
-   "time": "20:00",
-   "src": [
-    8612468,
-    1796886478,
-    148867,
-    1796886478
-   ],
-   "duration": 43.9,
-   "series": 2,
-   "ep": 4,
-   "title": "הצבעים במפה",
-   "video": "status/v/s2-4.mp4",
-   "cover": "status/c/s2-4.webp"
-  },
-  {
    "id": "r16",
    "kind": "rights",
    "publishAt": "2026-12-26T17:50:00+02:00",
