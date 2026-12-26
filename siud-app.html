@@ -837,7 +837,7 @@
     const summary = `היי, סיימתי בודק זכאות סיעוד.%0Aגיל: ${a.age}%0Aמגדר: ${a.gender==='male'?'זכר':'נקבה'}%0Aרמת תלות: ${adlLbl[a.adl]||'-'}%0Aזכויות שנמצאו: ${high.length} גבוה / ${medium.length} בינוני.%0Aהערכת שווי כספי: ~${fmt(totalMonthly)} ₪/חודש (≈ ${fmt(totalAnnual)} ₪/שנה).%0Aמבקש/ת ליווי מקצועי.`;
     // סיכום התשובות נכנס לתיק בארגונית (source_details) דרך lead-popup.js
     window.LEAD_CONTEXT = summary.replace(/%0A/g, '\n');
-    const wa = `https://api.whatsapp.com/send?phone=97225023456&text=${summary}`;
+    const wa = 'https://api.whatsapp.com/send?phone=97225023456';
 
     app.innerHTML = `
       <div class="results-header">
@@ -914,7 +914,7 @@
         <h3>רוצים שניקח את זה מכאן?</h3>
         <p>נציג מ-מימושים יחזור אליכם בהקדם עם תוכנית פעולה מותאמת אישית — ללא עלות.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="${wa}" target="_blank" rel="noopener">📱 לקבלת התוצאות בוואטסאפ — ללחוץ כאן</a>
+          <a class="btn btn-primary" id="waBtn" href="${wa}" target="_blank" rel="noopener">📱 לקבלת התוצאות בוואטסאפ — ללחוץ כאן</a>
           <a class="btn btn-primary" href="#lead" target="_blank" rel="noopener">✏️ להשארת פרטים כדי שנחזור אליכם — ליחצו כאן</a>
           <button type="button" class="btn btn-ghost" id="restartBtn">בדוק שוב</button>
         </div>
@@ -928,7 +928,13 @@
         השימוש בכלי <strong>אינו מהווה ייעוץ משפטי, רפואי, סוציאלי או מקצועי</strong>, אינו יוצר יחסי לקוח-נותן שירות, ואינו תחליף לייעוץ פרטני. החברה, בעליה ומפעיליה <strong>לא יישאו באחריות</strong> לכל נזק ישיר או עקיף שייגרם משימוש או הסתמכות על המידע — לרבות אי-קבלת זכאות, פספוס מועד הגשה או החלטות הגופים המוסמכים. אנו ממליצים לאמת מידע מול המוסד לביטוח לאומי (8809*) ו-btl.gov.il, ולהיוועץ עם איש מקצוע.
       </div>`;
 
-    // קישורי #lead נתפסים ע"י lead-popup.js. הוואטסאפ נבנה ישירות עם summary.
+    // קישורי #lead נתפסים ע"י lead-popup.js.
+    // סיכום התשובות מצורף לוואטסאפ רק ברגע הלחיצה ולא נכתב בקישור עצמו:
+    // גוגל אנליטיקס קורא את הקישור, והתשובות הן מידע רפואי.
+    document.getElementById('waBtn').addEventListener('click', e => {
+      e.preventDefault();
+      window.open(`${wa}&text=${summary}`, '_blank', 'noopener');
+    });
     window.showLegal = function(key){ document.getElementById('legalModal').style.display='flex'; document.getElementById('legalTitle').textContent = key==='takanon'?'תקנון':key==='privacy'?'מדיניות פרטיות':'הצהרת נגישות'; document.getElementById('legalBody').innerHTML = window.LEGAL_TEXTS[key]; };
 
     document.getElementById('restartBtn').addEventListener('click', () => {

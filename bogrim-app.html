@@ -878,7 +878,7 @@
     const summary = `היי, סיימתי את בודק הזכאות לבוגרים.%0Aסוג לקות: ${disabilityLabels[a.disability]||'-'}%0Aגיל: ${a.age}%0Aזכויות שנמצאו: ${high.length} גבוהה / ${medium.length} בינונית.%0Aהערכת שווי כספי: ~${fmt(totalMonthly)} ₪/חודש (≈ ${fmt(totalAnnual)} ₪/שנה).%0Aמבקש/ת ליווי מקצועי.`;
     // סיכום התשובות נכנס לתיק בארגונית (source_details) דרך lead-popup.js
     window.LEAD_CONTEXT = summary.replace(/%0A/g, '\n');
-    const wa = `https://api.whatsapp.com/send?phone=97225023456&text=${summary}`;
+    const wa = 'https://api.whatsapp.com/send?phone=97225023456';
 
     app.innerHTML = `
       <div class="results-header">
@@ -964,7 +964,7 @@
         <h3>רוצים שניקח את זה מכאן?</h3>
         <p>נציג של מימושים יחזור אליכם בהקדם עם תוכנית פעולה מותאמת אישית — ללא עלות וללא התחייבות.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="${wa}" target="_blank" rel="noopener">📱 לקבלת התוצאות בוואטסאפ — ללחוץ כאן</a>
+          <a class="btn btn-primary" id="waBtn" href="${wa}" target="_blank" rel="noopener">📱 לקבלת התוצאות בוואטסאפ — ללחוץ כאן</a>
           <a class="btn btn-primary" href="#lead" target="_blank" rel="noopener">✏️ להשארת פרטים כדי שנחזור אליכם — ליחצו כאן</a>
           <button type="button" class="btn btn-ghost" id="restartBtn">בדוק שוב</button>
         </div>
@@ -980,7 +980,13 @@
 
       <p class="disclaimer">🔒 הבדיקה אנונימית · התוצאות לא נשמרו · הסכומים עדכניים ל-1.1.2026</p>`;
 
-    // קישורי #lead נתפסים ע"י lead-popup.js. הוואטסאפ נבנה ישירות עם summary.
+    // קישורי #lead נתפסים ע"י lead-popup.js.
+    // סיכום התשובות מצורף לוואטסאפ רק ברגע הלחיצה ולא נכתב בקישור עצמו:
+    // גוגל אנליטיקס קורא את הקישור, והתשובות הן מידע רפואי.
+    document.getElementById('waBtn').addEventListener('click', e => {
+      e.preventDefault();
+      window.open(`${wa}&text=${summary}`, '_blank', 'noopener');
+    });
     window.showLegal = function(key){ document.getElementById('legalModal').style.display='flex'; document.getElementById('legalTitle').textContent = key==='takanon'?'תקנון':key==='privacy'?'מדיניות פרטיות':'הצהרת נגישות'; document.getElementById('legalBody').innerHTML = window.LEGAL_TEXTS[key]; };
 
     document.getElementById('restartBtn').addEventListener('click', () => {

@@ -10,10 +10,13 @@
      · click_outbound  — יציאה לאתר חיצוני (לאיזה אתר)
      · click_internal  — ניווט פנימי בין דפי האתר
      · click_download  — הורדת קבצים (PDF וכד')
-     · button_click    — לחיצה על כל כפתור (כולל הטקסט שעליו)
+     · button_click    — לחיצה על כפתור (כולל הטקסט שעליו), חוץ מתשובות בבודקי הזכאות
      · form_submission — שליחת טפסים
      · scroll_depth    — עד לאן גללו בדף (25/50/75/90%)
      · js_error        — שגיאות בדף (בריאות האתר)
+
+   פרטיות: לא שולחים לגוגל שום תשובה מבודקי הזכאות (מידע רפואי), ולא את
+   הטקסט שמצורף לקישורי וואטסאפ ומייל (כל מה שאחרי סימן השאלה).
    ============================================================ */
 (function () {
   'use strict';
@@ -58,6 +61,9 @@
     return sec ? (sec.id || sec.tagName.toLowerCase()) : '';
   }
 
+  // תשובות בבודקי הזכאות (router, app, bogrim-app, siud-app): אפשרויות, גיל ומגדר
+  var ANSWER_SEL = '.option, .age-btn, [data-value], [data-age], [data-gender]';
+
   var DOWNLOAD_RE = /\.(pdf|docx?|xlsx?|pptx?|zip|rar|7z|mp3|mp4|mov|ics|csv)([?#]|$)/i;
 
   /* ---------- לחיצות — על כל קישור וכפתור, כולל תוכן שנוצר דינמית ---------- */
@@ -76,7 +82,7 @@
       } else if (href.lastIndexOf('mailto:', 0) === 0) {
         send('click_email', { email_address: href.slice(7).split('?')[0], link_text: label });
       } else if (/wa\.me|api\.whatsapp\.com|^whatsapp:/i.test(href)) {
-        send('click_whatsapp', { link_url: url, link_text: label });
+        send('click_whatsapp', { link_url: url.split('?')[0], link_text: label });
       } else if (el.hasAttribute('download') || DOWNLOAD_RE.test(href)) {
         send('click_download', {
           file_name: (href.split('/').pop() || '').split('?')[0],
@@ -90,6 +96,8 @@
       }
       return;
     }
+
+    if (el.matches(ANSWER_SEL)) return;
 
     send('button_click', {
       button_text: txt(el),
