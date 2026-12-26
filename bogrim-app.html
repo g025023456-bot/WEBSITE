@@ -243,10 +243,10 @@
       help:'בפעולות יומיומיות בסיסיות (לבישה, אכילה, רחצה, ניידות בבית, השגחה).',
       type:'select',
       options:[
-        {v:'full', icon:'🔴', label:'תלות מלאה ברוב היום', desc:'זכאות שר"מ ברמת 235% (7,872 ₪)'},
-        {v:'high', icon:'🟠', label:'תלות מורחבת', desc:'זכאות שר"מ ברמת 188% (6,194 ₪)'},
-        {v:'medium', icon:'🟡', label:'תלות בינונית', desc:'זכאות שר"מ ברמת 112% (3,882 ₪)'},
-        {v:'partial', icon:'🟢', label:'תלות חלקית', desc:'זכאות שר"מ ברמת 50% (1,676 ₪)'},
+        {v:'full', icon:'🔴', label:'תלות מלאה ברוב היום', desc:'זכאות שר"מ ברמת 235% (9,126 ₪)'},
+        {v:'high', icon:'🟠', label:'תלות מורחבת', desc:'זכאות שר"מ ברמת 188% (7,181 ₪)'},
+        {v:'medium', icon:'🟡', label:'תלות בינונית', desc:'זכאות שר"מ ברמת 112% (4,501 ₪)'},
+        {v:'partial', icon:'🟢', label:'תלות חלקית', desc:'זכאות שר"מ ברמת 50% (1,943 ₪)'},
         {v:'minimal', icon:'⚪', label:'בעיקר עצמאי', desc:'בעיקר השגחה והכוונה'},
       ]
     },
@@ -317,7 +317,7 @@
       cat:'disability',
       name:'קצבת נכות כללית',
       icon:'💰',
-      desc:'קצבה חודשית מהב"ל למי שכושר ההשתכרות שלו נפגע. מקסימלי 4,063 ₪ ברמת 75–100%.',
+      desc:'קצבה חודשית מהב"ל למי שכושר ההשתכרות שלו נפגע. מקסימלי 4,711 ₪ ברמת 75–100%.',
       steps:[
         'הגשת תביעה בב"ל עם מסמכים רפואיים מהשנתיים האחרונות',
         'בדיקה אצל רופא הב"ל',
@@ -337,15 +337,15 @@
         return s;
       },
       getAmount: a => {
-        if(a.work==='cannot' || a.work==='never') return 'עד 4,063 ₪ (75–100%)';
-        if(a.work==='partial') return '2,496–2,770 ₪ (65–74%)';
-        if(a.work==='sheltered') return '2,345–4,063 ₪';
+        if(a.work==='cannot' || a.work==='never') return 'עד 4,711 ₪ (75–100%)';
+        if(a.work==='partial') return '2,894–3,211 ₪ (65–74%)';
+        if(a.work==='sheltered') return '2,718–4,711 ₪';
         return 'תלוי בוועדה';
       },
       monthly: a => {
-        if(a.work==='cannot'||a.work==='never') return 4063;
-        if(a.work==='partial') return 2633;
-        if(a.work==='sheltered') return 3200;
+        if(a.work==='cannot'||a.work==='never') return 4711;
+        if(a.work==='partial') return 3053;
+        if(a.work==='sheltered') return 3715;
         if(a.work==='reduced') return 1500;
         return 0;
       }
@@ -355,7 +355,7 @@
       cat:'shamam',
       name:'קצבת שירותים מיוחדים (שר"מ)',
       icon:'🤲',
-      desc:'קצבה למי שזקוק לעזרת אדם אחר בפעולות יומיומיות או להשגחה. מקסימלי 7,872 ₪. תוספת מונשם עד 9,293 ₪.',
+      desc:'קצבה למי שזקוק לעזרת אדם אחר בפעולות יומיומיות או להשגחה. מקסימלי 9,126 ₪. תוספת לנכה מונשם 10,774 ₪.',
       steps:[
         'הגשת תביעת שר"מ בב"ל',
         'בדיקת מבחן תלות (ADL) — ע"י אחות ב"ל בבית',
@@ -374,17 +374,17 @@
         return s;
       },
       getAmount: a => {
-        if(a.severity==='full') return '7,872 ₪ (235%)';
-        if(a.severity==='high') return '6,194 ₪ (188%)';
-        if(a.severity==='medium') return '3,882 ₪ (112%)';
-        if(a.severity==='partial') return '1,676 ₪ (50%)';
+        if(a.severity==='full') return '9,126 ₪ (235%)';
+        if(a.severity==='high') return '7,181 ₪ (188%)';
+        if(a.severity==='medium') return '4,501 ₪ (112%)';
+        if(a.severity==='partial') return '1,943 ₪ (50%)';
         return 'תלוי במבחן תלות';
       },
       monthly: a => {
-        if(a.severity==='full') return 7872;
-        if(a.severity==='high') return 6194;
-        if(a.severity==='medium') return 3882;
-        if(a.severity==='partial') return 1676;
+        if(a.severity==='full') return 9126;
+        if(a.severity==='high') return 7181;
+        if(a.severity==='medium') return 4501;
+        if(a.severity==='partial') return 1943;
         return 0;
       }
     },

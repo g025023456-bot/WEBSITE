@@ -225,9 +225,9 @@
       help:'משפיע על תקרת ההכנסות לזכאות.',
       type:'select',
       options:[
-        {v:'single', icon:'👤', label:'יחיד/ה', desc:'תקרה: 10,551 ₪ ברוטו'},
-        {v:'couple', icon:'👥', label:'נשוי/אה', desc:'תקרה לבני זוג: 15,827 ₪'},
-        {v:'widowed', icon:'🕯️', label:'אלמן/ה', desc:'תקרה: 10,551 ₪'},
+        {v:'single', icon:'👤', label:'יחיד/ה', desc:'קצבה מלאה עד הכנסה של 13,769 ₪ ברוטו'},
+        {v:'couple', icon:'👥', label:'נשוי/אה', desc:'קצבה מלאה עד הכנסה של 20,654 ₪ ברוטו, של שני בני הזוג יחד'},
+        {v:'widowed', icon:'🕯️', label:'אלמן/ה', desc:'קצבה מלאה עד הכנסה של 13,769 ₪ ברוטו'},
       ]
     },
     {
@@ -236,12 +236,16 @@
       title:'הכנסה ברוטו חודשית',
       help:'הכנסה משפיעה על שיעור הקצבה (קצבה מלאה / 50% / לא זכאי).',
       type:'select',
-      options:[
-        {v:'low', icon:'💸', label:'עד 10,551 ₪', desc:'זכאות לקצבה מלאה'},
-        {v:'mid', icon:'💵', label:'10,551 – 15,827 ₪', desc:'זכאות לקצבה חלקית (50%)'},
-        {v:'high', icon:'💰', label:'מעל 15,827 ₪', desc:'בדרך כלל לא זכאי'},
-        {v:'unknown', icon:'❓', label:'לא יודע/ת', desc:'לבדיקה פרטנית'},
-      ]
+      // מדרגות ההכנסה מ-1.4.2026. לבני זוג נבדקת ההכנסה של שניהם יחד.
+      options: a => {
+        const [full, half] = a.marital === 'couple' ? ['20,654', '30,980'] : ['13,769', '20,654'];
+        return [
+          {v:'low', icon:'💸', label:`עד ${full} ₪`, desc:'זכאות לקצבה מלאה'},
+          {v:'mid', icon:'💵', label:`${full} – ${half} ₪`, desc:'זכאות לקצבה חלקית (50%)'},
+          {v:'high', icon:'💰', label:`מעל ${half} ₪`, desc:'בדרך כלל לא זכאי'},
+          {v:'unknown', icon:'❓', label:'לא יודע/ת', desc:'לבדיקה פרטנית'},
+        ];
+      }
     },
     {
       id:'living',
@@ -264,9 +268,9 @@
       options:[
         {v:'level6', icon:'🔴', label:'תלות מלאה — 6 פעולות', desc:'רמה 6 — מקסימום (כ-30 שעות)'},
         {v:'level5', icon:'🟠', label:'תלות חמורה מאוד', desc:'רמה 5 — כ-26 שעות'},
-        {v:'level4', icon:'🟡', label:'תלות חמורה', desc:'רמה 4 — כ-22 שעות'},
-        {v:'level3', icon:'🟢', label:'תלות בינונית-חמורה', desc:'רמה 3 — כ-16 שעות'},
-        {v:'level2', icon:'🔵', label:'תלות בינונית', desc:'רמה 2 — כ-9.75 שעות'},
+        {v:'level4', icon:'🟡', label:'תלות חמורה', desc:'רמה 4 — כ-21 שעות'},
+        {v:'level3', icon:'🟢', label:'תלות בינונית-חמורה', desc:'רמה 3 — כ-17 שעות'},
+        {v:'level2', icon:'🔵', label:'תלות בינונית', desc:'רמה 2 — כ-10 שעות'},
         {v:'level1', icon:'⚪', label:'תלות קלה', desc:'רמה 1 — כ-5.5 שעות'},
         {v:'none', icon:'✅', label:'עצמאי בעיקר', desc:'בדרך כלל לא זכאי'},
       ]
@@ -303,7 +307,7 @@
       help:'מצבים שמקנים תוספות מיוחדות בקצבה.',
       type:'select',
       options:[
-        {v:'vent', icon:'🫁', label:'מונשם', desc:'תוספת קצבת מונשמים'},
+        {v:'vent', icon:'🫁', label:'מונשם', desc:'לבדיקה פרטנית'},
         {v:'dialysis', icon:'💉', label:'דיאליזה', desc:'הסעות מסובסדות'},
         {v:'oxygen', icon:'💨', label:'חמצן ביתי', desc:'מימון ציוד'},
         {v:'feeding', icon:'🍽️', label:'הזנה מלאכותית', desc:'תוספת שעות'},
@@ -311,6 +315,12 @@
       ]
     },
   ];
+
+  // קצבת אזרח ותיק יחד עם השלמת הכנסה, לפי גיל (מ-1.1.2026)
+  function incomeFloor(a){
+    const i = a.age >= 80 ? 2 : (a.age >= 70 ? 1 : 0);
+    return (a.marital === 'couple' ? [6912, 6981, 7048] : [4375, 4418, 4460])[i];
+  }
 
   // מאגר זכויות סיעוד — סכומים מבוססי 2026 (לאימות מול btl.gov.il)
   const RIGHTS = [
@@ -336,48 +346,49 @@
         return s;
       },
       getAmount: a => {
+        // הסכומים מ-1.8.2026, למי שמעסיק מטפל ישראלי. למעסיק עובד זר הסכום ברמות 3 עד 6 נמוך יותר.
         const amounts = {
-          level6: '~7,238 ₪ / 30 שעות',
-          level5: '~5,565 ₪ / 26 שעות',
-          level4: '~4,494 ₪ / 22 שעות',
-          level3: '~3,600 ₪ / 16 שעות',
-          level2: '~2,200 ₪ / 10 שעות',
-          level1: '~1,659 ₪ / 5.5 שעות'
+          level6: 'עד 7,452 ₪ / 30 שעות',
+          level5: 'עד 6,458 ₪ / 26 שעות',
+          level4: 'עד 5,217 ₪ / 21 שעות',
+          level3: 'עד 4,223 ₪ / 17 שעות',
+          level2: 'עד 2,484 ₪ / 10 שעות',
+          level1: 'עד 1,708 ₪ / 5.5 שעות'
         };
         const base = amounts[a.adl] || 'תלוי במבחן תלות';
         if(a.income === 'mid' && base !== amounts.level1) return base + ' (50%)';
         return base;
       },
       monthly: a => {
-        const v = {level6:7238,level5:5565,level4:4494,level3:3600,level2:2200,level1:1659}[a.adl] || 0;
+        const v = {level6:7452,level5:6458,level4:5217,level3:4223,level2:2484,level1:1708}[a.adl] || 0;
         return a.income === 'mid' ? Math.round(v * 0.5) : v;
       }
     },
     {
       id:'vent-supplement',
       cat:'siud',
-      name:'תוספת מונשם',
+      name:'תוספת לנכה מונשם',
       icon:'🫁',
-      desc:'תוספת מיוחדת לקצבת הסיעוד למי שמונשם באופן רציף. סכום עד 100% מקצבת רמה 6.',
-      steps:['אישור רפואי מבית חולים','הגשה דרך תיק הסיעוד','בדיקה נוספת של ב"ל'],
-      score: a => a.special === 'vent' ? 95 : 0,
-      getAmount: () => 'עד 7,238 ₪ נוספים',
-      monthly: a => a.special === 'vent' ? 7238 : 0
+      desc:'תוספת של 10,774 ₪ לחודש למי שמקבל קצבת שירותים מיוחדים של 188% ומחובר למכונת הנשמה ברצף, יום ולילה. היא לא חלק מגמלת הסיעוד, ולכן לא נכנסה לסכום הכולל.',
+      steps:['לבדוק אם משולמת קצבת שירותים מיוחדים','אישור רפואי: אבחנה, סוג המכונה ומועד תחילת ההנשמה','פנייה לביטוח לאומי לבדיקה פרטנית'],
+      score: a => a.special === 'vent' ? 40 : 0,
+      getAmount: () => 'לבדיקה פרטנית',
+      monthly: () => 0
     },
     {
       id:'old-age-pension',
       cat:'pension',
       name:'קצבת זקנה',
       icon:'👴',
-      desc:'קצבה חודשית מהביטוח הלאומי מגיל פרישה ועד 120. סכום בסיס: 1,795 ₪ ליחיד, 2,696 ₪ לזוג. דחיית קצבה מעלה ב-5% לשנה.',
+      desc:'קצבה חודשית מהביטוח הלאומי מגיל פרישה ועד 120. סכום בסיס: 1,838 ₪ ליחיד, 2,762 ₪ לזוג. דחיית קצבה מעלה ב-5% לשנה.',
       steps:[
         'הגשה אוטומטית בגיל פרישה (אם רשום בב"ל)',
         'במידת הצורך — טופס 480',
         'לקבל זקנה בסיוע — אישור דחיית הקצבה',
       ],
       score: a => isRetirementAge(a) ? 95 : 0,
-      getAmount: a => a.marital === 'couple' ? '~2,696 ₪ + ילד' : '~1,795 ₪',
-      monthly: a => a.marital === 'couple' ? 2696 : 1795
+      getAmount: a => a.marital === 'couple' ? '~2,762 ₪ + ילד' : '~1,838 ₪',
+      monthly: a => a.marital === 'couple' ? 2762 : 1838
     },
     {
       id:'income-supplement',
@@ -396,11 +407,10 @@
         if(a.income === 'mid') return 35;
         return 0;
       },
-      getAmount: a => a.marital === 'couple' ? 'עד ~4,200 ₪ סה"כ' : 'עד ~3,300 ₪ סה"כ',
+      getAmount: a => `עד ${incomeFloor(a).toLocaleString('he-IL')} ₪ סה"כ`,
       monthly: a => {
-        const base = a.marital === 'couple' ? 4200 : 3300;
-        const pension = a.marital === 'couple' ? 2696 : 1795;
-        return Math.max(0, base - pension);
+        const pension = a.marital === 'couple' ? 2762 : 1838;
+        return Math.max(0, incomeFloor(a) - pension);
       }
     },
     {
@@ -734,7 +744,7 @@
 
     let optionsHTML = '';
     if(q.type === 'select'){
-      optionsHTML = `<div class="options">${q.options.map(o => `
+      optionsHTML = `<div class="options">${(typeof q.options === 'function' ? q.options(state.answers) : q.options).map(o => `
         <button class="option ${state.answers[q.id]===o.v?'selected':''}" data-value="${o.v}">
           <div class="check"></div>
           ${o.icon?`<div class="opt-icon">${o.icon}</div>`:''}
