@@ -61,7 +61,7 @@
     return sec ? (sec.id || sec.tagName.toLowerCase()) : '';
   }
 
-  // תשובות בבודקי הזכאות (router, app, bogrim-app, siud-app): אפשרויות, גיל ומגדר
+  // תשובות בבודקי הזכאות (router): אפשרויות, גיל ומגדר
   var ANSWER_SEL = '.option, .age-btn, [data-value], [data-age], [data-gender]';
 
   var DOWNLOAD_RE = /\.(pdf|docx?|xlsx?|pptx?|zip|rar|7z|mp3|mp4|mov|ics|csv)([?#]|$)/i;

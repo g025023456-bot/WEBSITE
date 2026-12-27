@@ -33,7 +33,7 @@
 
   function isCalculatorPage(){
     var seg=(location.pathname.split('/').pop()||'').toLowerCase();
-    return /^(app|bogrim-app|siud-app)(\.html)?$/.test(seg);
+    return /^(router)(\.html)?$/.test(seg);
   }
 
   function sheetFallback(payload){

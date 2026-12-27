@@ -29,6 +29,26 @@
   ],
   "redirects": [
     {
+      "source": "/bogrim-app.html",
+      "destination": "/router",
+      "permanent": false
+    },
+    {
+      "source": "/bogrim-app",
+      "destination": "/router",
+      "permanent": false
+    },
+    {
+      "source": "/app.html",
+      "destination": "/router",
+      "permanent": false
+    },
+    {
+      "source": "/app",
+      "destination": "/router",
+      "permanent": false
+    },
+    {
       "source": "/status/:id(r28|r29)",
       "destination": "/mimushim-status",
       "permanent": false
