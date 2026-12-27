@@ -115,6 +115,11 @@ input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 2px var(--p
 .fine .in{padding-block:28px 48px}
 .fine p{font-size:15px;line-height:1.65;color:var(--soft);max-width:46em}
 
+/* הדמות הרצה מהאתר: סרטון הפתיחה העגול */
+.hero-run{width:150px;height:150px;border-radius:50%;overflow:hidden;margin-bottom:20px;box-shadow:0 10px 30px rgb(86 46 140 / .25)}
+.hero-run video{width:100%;height:100%;object-fit:cover;display:block}
+@media(min-width:820px){.hero-run{width:210px;height:210px}}
+
 /* במובייל, אחרי התשובה הראשונה, השאלה עולה לראש המסך */
 @media(max-width:819px){
   .running .hello{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -142,6 +147,7 @@ input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 2px var(--p
 <main>
   <section class="ask" id="ask"><div class="in">
     <div class="hello">
+      <div class="hero-run"><video autoplay muted loop playsinline preload="metadata" poster="https://www.ho-me.org.il/mimushim-hero-video-poster.webp" aria-label="יהודה איינהורן, מייסד מימושים, עם בנו יענקי: רגעים של חיוך ושמחה"><source src="https://www.ho-me.org.il/mimushim-hero.mp4" type="video/mp4"></video></div>
       <h1>בואו נבדוק מה מגיע לכם מביטוח לאומי</h1>
       <p class="hello-meta"><span>חמש שאלות קצרות</span><span>בלי רישום</span><span>בלי התחייבות</span></p>
     </div>
@@ -402,6 +408,7 @@ $('leadForm').onsubmit=async e=>{
    if(!r.ok)$('leadBtn').disabled=false;
  }catch(err){$('leadMsg').textContent='משהו השתבש, אפשר להתקשר 02-5023456.';$('leadBtn').disabled=false}
 };
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.querySelector('.hero-run video');if(v){v.removeAttribute('autoplay');v.pause()}}
 render(false);
 </script>
 </body>
