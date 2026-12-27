@@ -115,10 +115,44 @@ input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 2px var(--p
 .fine .in{padding-block:28px 48px}
 .fine p{font-size:15px;line-height:1.65;color:var(--soft);max-width:46em}
 
-/* הדמות הרצה מהאתר: סרטון הפתיחה העגול */
-.hero-run{width:150px;height:150px;border-radius:50%;overflow:hidden;margin-bottom:20px;box-shadow:0 10px 30px rgb(86 46 140 / .25)}
-.hero-run video{width:100%;height:100%;object-fit:cover;display:block}
-@media(min-width:820px){.hero-run{width:210px;height:210px}}
+/* "הילד מהלוגו" מהאתר (mimushim-kid.js) רץ לאורך פס ההתקדמות */
+.prog{position:relative;padding-top:64px}
+.kid-track{position:absolute;top:0;right:0;left:0;height:62px;pointer-events:none}
+.kid-wrap{position:absolute;top:0;right:0;width:46px;height:62px;transition:right .9s cubic-bezier(.45,.05,.35,1)}
+.kid-flip{width:100%;height:100%}
+.kid{width:100%;height:100%;display:block;overflow:visible}
+.kid .k-shadow{fill:#24163A;opacity:.18}
+.kid .k-torso{fill:#1CA6A6;stroke:#fff;stroke-width:2.5;paint-order:stroke}
+.kid .k-face{fill:#EA6A4C;stroke:#fff;stroke-width:2.5;paint-order:stroke}
+.kid .k-leg,.kid .k-arm{stroke:#3F1F66;stroke-width:6;stroke-linecap:round;fill:none}
+.kid .k-arm{stroke-width:5}
+.kid .k-arm-b,.kid .k-leg-b{stroke:#562E8C}
+.kid .k-eye{fill:#24163A;transform-box:fill-box;transform-origin:center;animation:kBlink 4.2s infinite}
+.kid .k-smile{fill:none;stroke:#3d1405;stroke-width:1.6;stroke-linecap:round}
+.kid .k-cheek{fill:#FFD455;opacity:.8}
+.kid .k-leg,.kid .k-arm{transform-box:fill-box;transform-origin:50% 0;transition:transform .2s}
+.kid .k-body{transform-box:fill-box;transform-origin:50% 100%}
+.kid .k-head{transform-box:fill-box;transform-origin:50% 100%}
+.kid.run .k-leg-f{animation:kLeg .28s ease-in-out infinite alternate}
+.kid.run .k-leg-b{animation:kLeg .28s ease-in-out infinite alternate-reverse}
+.kid.run .k-arm-f{animation:kArm .28s ease-in-out infinite alternate-reverse}
+.kid.run .k-arm-b{animation:kArm .28s ease-in-out infinite alternate}
+.kid.run .k-body{rotate:-9deg;animation:kBob .14s ease-in-out infinite alternate}
+.kid.idle .k-body{animation:kBreath 2.4s ease-in-out infinite}
+.kid.wave .k-arm-f{animation:kWave .45s ease-in-out infinite alternate}
+.kid.wave .k-head{animation:kTilt 1.8s ease-in-out infinite}
+.kid.cheer .k-arm-f{transform:rotate(150deg)}
+.kid.cheer .k-arm-b{transform:rotate(-150deg)}
+.kid.cheer .k-body{animation:kHop .6s ease-in-out infinite}
+@keyframes kLeg{from{transform:rotate(40deg)}to{transform:rotate(-40deg)}}
+@keyframes kArm{from{transform:rotate(50deg)}to{transform:rotate(-50deg)}}
+@keyframes kBob{from{translate:0 0}to{translate:0 -3px}}
+@keyframes kBreath{0%,100%{scale:1 1}50%{scale:1 1.035}}
+@keyframes kWave{from{transform:rotate(-135deg)}to{transform:rotate(-175deg)}}
+@keyframes kTilt{0%,100%{rotate:0deg}50%{rotate:-6deg}}
+@keyframes kHop{0%,100%{translate:0 0}40%{translate:0 -9px}}
+@keyframes kBlink{0%,94%,100%{scale:1 1}96%{scale:1 .1}}
+@media(prefers-reduced-motion:reduce){.kid-wrap{transition:none}.kid *{animation:none!important}}
 
 /* במובייל, אחרי התשובה הראשונה, השאלה עולה לראש המסך */
 @media(max-width:819px){
@@ -147,12 +181,11 @@ input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 2px var(--p
 <main>
   <section class="ask" id="ask"><div class="in">
     <div class="hello">
-      <div class="hero-run"><video autoplay muted loop playsinline preload="metadata" poster="https://www.ho-me.org.il/mimushim-hero-video-poster.webp" aria-label="יהודה איינהורן, מייסד מימושים, עם בנו יענקי: רגעים של חיוך ושמחה"><source src="https://www.ho-me.org.il/mimushim-hero.mp4" type="video/mp4"></video></div>
       <h1>בואו נבדוק מה מגיע לכם מביטוח לאומי</h1>
       <p class="hello-meta"><span>חמש שאלות קצרות</span><span>בלי רישום</span><span>בלי התחייבות</span></p>
     </div>
     <div class="quiz">
-      <div class="prog">
+      <div class="prog"><div class="kid-track" aria-hidden="true"><div class="kid-wrap" id="kidWrap"><div class="kid-flip"><svg class="kid idle" id="kid" viewBox="-34 -86 68 92" focusable="false"><ellipse class="k-shadow" cx="0" cy="2" rx="15" ry="4"/><g class="k-body"><line class="k-leg k-leg-b" x1="-3" y1="-24" x2="-3" y2="-3"/><line class="k-arm k-arm-b" x1="-1" y1="-45" x2="-1" y2="-29"/><rect class="k-torso" x="-10" y="-53" width="20" height="33" rx="10"/><line class="k-leg k-leg-f" x1="3" y1="-24" x2="3" y2="-3"/><g class="k-arm-f"><line class="k-arm" x1="1" y1="-45" x2="1" y2="-29"/></g><g class="k-head"><circle class="k-face" cx="0" cy="-65" r="12"/><ellipse class="k-eye" cx="1.5" cy="-67" rx="1.7" ry="2.1"/><ellipse class="k-eye" cx="6.5" cy="-67" rx="1.7" ry="2.1"/><path class="k-smile" d="M1 -61.5 q3 3 6.5 0"/><circle class="k-cheek" cx="9" cy="-62" r="1.8"/></g></g></svg></div></div></div>
         <div class="pillars" id="pillars" aria-hidden="true"></div>
         <span id="stepLabel"></span>
       </div>
@@ -246,6 +279,16 @@ function choose(btn,next){
  setTimeout(()=>{busy=false;next()},160);
 }
 
+let kidTimer=null;
+function moveKid(cur){
+ const wrap=$('kidWrap'),kid=$('kid');if(!wrap)return;
+ const track=wrap.parentElement.clientWidth-46;
+ wrap.style.right=Math.round(track*(cur-1)/(TOTAL-1))+'px';
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){kid.className.baseVal='kid idle';return}
+ kid.className.baseVal='kid run';
+ clearTimeout(kidTimer);
+ kidTimer=setTimeout(()=>{kid.className.baseVal='kid '+(cur===1?'wave':'idle')},950);
+}
 function render(moveFocus){
  const flow=audience?FLOWS[audience]:null;
  const cur=audience?step+2:1;
@@ -253,6 +296,7 @@ function render(moveFocus){
    p.classList.toggle('on',i<cur);p.classList.toggle('now',i===cur-1);
  });
  $('stepLabel').textContent='שאלה '+cur+' מתוך '+TOTAL;
+ moveKid(cur);
  $('backBtn').hidden=!audience;
  $('ask').classList.toggle('running',!!audience);
  $('question').textContent=audience?flow[step].q:'למי בודקים זכאות?';
@@ -408,7 +452,6 @@ $('leadForm').onsubmit=async e=>{
    if(!r.ok)$('leadBtn').disabled=false;
  }catch(err){$('leadMsg').textContent='משהו השתבש, אפשר להתקשר 02-5023456.';$('leadBtn').disabled=false}
 };
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.querySelector('.hero-run video');if(v){v.removeAttribute('autoplay');v.pause()}}
 render(false);
 </script>
 </body>
