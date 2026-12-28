@@ -119,30 +119,31 @@ input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 2px var(--p
 .prog{position:relative;padding-top:64px}
 .kid-track{position:absolute;top:0;right:0;left:0;height:62px;pointer-events:none}
 .kid-wrap{position:absolute;top:0;right:0;width:46px;height:62px;transition:right .9s cubic-bezier(.45,.05,.35,1)}
-.kid-flip{width:100%;height:100%}
+.kid-flip{width:100%;height:100%;transform:scaleX(-1)}
 .kid{width:100%;height:100%;display:block;overflow:visible}
 .kid .k-shadow{fill:#24163A;opacity:.18}
 .kid .k-torso{fill:#1CA6A6;stroke:#fff;stroke-width:2.5;paint-order:stroke}
 .kid .k-face{fill:#EA6A4C;stroke:#fff;stroke-width:2.5;paint-order:stroke}
 .kid .k-leg,.kid .k-arm{stroke:#3F1F66;stroke-width:6;stroke-linecap:round;fill:none}
 .kid .k-arm{stroke-width:5}
-.kid .k-arm-b,.kid .k-leg-b{stroke:#562E8C}
+.kid .k-arm-b,.kid .k-leg-b{stroke:#A07CCB}
 .kid .k-eye{fill:#24163A;transform-box:fill-box;transform-origin:center;animation:kBlink 4.2s infinite}
 .kid .k-smile{fill:none;stroke:#3d1405;stroke-width:1.6;stroke-linecap:round}
 .kid .k-cheek{fill:#FFD455;opacity:.8}
 .kid .k-leg,.kid .k-arm{transform-box:fill-box;transform-origin:50% 0;transition:transform .2s}
+.kid .k-arm-f{transform-box:fill-box;transform-origin:50% 0;transition:transform .2s}
 .kid .k-body{transform-box:fill-box;transform-origin:50% 100%}
 .kid .k-head{transform-box:fill-box;transform-origin:50% 100%}
 .kid.run .k-leg-f{animation:kLeg .28s ease-in-out infinite alternate}
 .kid.run .k-leg-b{animation:kLeg .28s ease-in-out infinite alternate-reverse}
 .kid.run .k-arm-f{animation:kArm .28s ease-in-out infinite alternate-reverse}
 .kid.run .k-arm-b{animation:kArm .28s ease-in-out infinite alternate}
-.kid.run .k-body{rotate:-9deg;animation:kBob .14s ease-in-out infinite alternate}
+.kid.run .k-body{rotate:9deg;animation:kBob .14s ease-in-out infinite alternate}
 .kid.idle .k-body{animation:kBreath 2.4s ease-in-out infinite}
 .kid.wave .k-arm-f{animation:kWave .45s ease-in-out infinite alternate}
 .kid.wave .k-head{animation:kTilt 1.8s ease-in-out infinite}
-.kid.cheer .k-arm-f{transform:rotate(150deg)}
-.kid.cheer .k-arm-b{transform:rotate(-150deg)}
+.kid.cheer .k-arm-f{transform:rotate(-150deg)}
+.kid.cheer .k-arm-b{transform:rotate(150deg)}
 .kid.cheer .k-body{animation:kHop .6s ease-in-out infinite}
 @keyframes kLeg{from{transform:rotate(40deg)}to{transform:rotate(-40deg)}}
 @keyframes kArm{from{transform:rotate(50deg)}to{transform:rotate(-50deg)}}
