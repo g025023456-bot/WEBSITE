@@ -105,6 +105,26 @@ input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 2px var(--p
 .again{color:var(--purple);margin-top:20px}
 
 /* משפחה מספרת */
+
+/* סיום המסלול: הילד מגיע ליעד */
+.finish{background:#fff;border-radius:20px;box-shadow:0 14px 34px rgb(20 8 40 / .28);padding:14px 18px 10px;margin-bottom:26px;display:flex;align-items:center;gap:14px;overflow:hidden;position:relative}
+.finish .fin-kid{flex:0 0 auto;width:64px;height:76px}
+.finish .fin-kid svg{width:100%;height:100%;overflow:visible}
+.finish h2{font-size:clamp(24px,6vw,34px);line-height:1.15;color:var(--purple);margin:0}
+.finish p{margin:4px 0 0;color:var(--soft);font-size:16px}
+.finish .cols{display:flex;align-items:flex-end;gap:5px;margin-inline-start:auto;flex:0 0 auto}
+.finish .cols i{display:block;width:13px;border-radius:7px 7px 0 0;transform-origin:bottom;animation:colUp .7s cubic-bezier(.2,1.4,.4,1) both}
+.finish .cols i:nth-child(1){height:26px;background:#1CA6A6;animation-delay:.05s}
+.finish .cols i:nth-child(2){height:42px;background:#A07CCB;animation-delay:.15s}
+.finish .cols i:nth-child(3){height:60px;background:#562E8C;animation-delay:.25s}
+.finish .fin-dot{width:15px;height:15px;border-radius:50%;background:#EA6A4C;align-self:flex-start;margin-top:2px;animation:dotPop .5s .4s cubic-bezier(.2,1.6,.4,1) both}
+.finish .fin-check{position:absolute;inset-inline-start:52px;top:8px;width:26px;height:26px;border-radius:50%;background:#FFD455;display:grid;place-items:center;animation:dotPop .45s .55s cubic-bezier(.2,1.6,.4,1) both}
+.finish .fin-check svg{width:15px;height:15px}
+.finish .fin-check path{fill:none;stroke:#3d2a06;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes colUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes dotPop{from{transform:scale(0)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.finish *{animation:none!important}}
+
 .quote{background:var(--yellow)}
 .quote .in{padding-block:40px}
 .quote p{font-size:clamp(22px,5.8vw,32px);font-weight:500;line-height:1.4;max-width:26em}
@@ -214,6 +234,7 @@ input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 2px var(--p
 
   <section class="result" id="result" hidden><div class="in">
     <div>
+      <div class="finish" role="status"><span class="fin-kid" aria-hidden="true"><svg viewBox="-24 -84 48 88" focusable="false"><g transform="scale(-1 1)"><g class="kid cheer"><ellipse class="k-shadow" cx="0" cy="2" rx="15" ry="4"/><g class="k-body"><line class="k-leg k-leg-b" x1="-3" y1="-24" x2="-3" y2="-3"/><line class="k-arm k-arm-b" x1="-1" y1="-45" x2="-1" y2="-29"/><rect class="k-torso" x="-10" y="-53" width="20" height="33" rx="10"/><line class="k-leg k-leg-f" x1="3" y1="-24" x2="3" y2="-3"/><g class="k-arm-f"><line class="k-arm" x1="1" y1="-45" x2="1" y2="-29"/></g><g class="k-head"><circle class="k-face" cx="0" cy="-65" r="12"/><ellipse class="k-eye" cx="1.5" cy="-67" rx="1.7" ry="2.1"/><ellipse class="k-eye" cx="6.5" cy="-67" rx="1.7" ry="2.1"/><path class="k-smile" d="M1 -61.5 q3 3 6.5 0"/><circle class="k-cheek" cx="9" cy="-62" r="1.8"/></g></g></g></g></svg></span><span class="fin-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7-8"/></svg></span><div><h2>הגעתם ליעד!</h2><p>סיימתם את חמש השאלות. הנה מה שמצאנו לכם.</p></div><span class="cols" aria-hidden="true"><i></i><i></i><i></i></span><span class="fin-dot" aria-hidden="true"></span></div>
       <h2 class="say" id="say" tabindex="-1"></h2>
       <div class="sum" id="total"></div>
       <p class="per" id="per"></p>
