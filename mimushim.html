@@ -907,6 +907,10 @@ window.LEGAL_TEXTS = {
 })();
 </script>
 <script src="i18n.js"></script>
+<script>
+/* קישור ישיר למסמך, למשל mimushim#legal-privacy, פותח אותו */
+(function(){var m=/^#legal-(takanon|privacy|a11y)$/.exec(location.hash);if(m&&window.openLegal)openLegal(m[1]);})();
+</script>
 <script src="lead-popup.js"></script>
 <script src="mimushim-kid.js" defer></script>
 </body>

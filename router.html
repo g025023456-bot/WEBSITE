@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#562E8C">
 <title>בודק הזכאות · מימושים</title>
-<meta name="description" content="כמה שאלות קצרות, ותדעו מה כדאי לבדוק מול ביטוח לאומי. סכומים לפי חוברת הזכויות 2027.">
+<meta name="description" content="כמה שאלות קצרות, ותדעו מה כדאי לבדוק מול ביטוח לאומי. הסכומים נכונים לדצמבר 2026.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@ a{color:var(--purple)}
 
 /* ראש הדף */
 .top{position:sticky;top:0;z-index:50;background:#fff;box-shadow:0 1px 0 var(--line)}
-.top .in{display:flex;justify-content:space-between;align-items:center;padding-block:10px}
+.top .in{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-block:10px}
 .logo-link{display:block;line-height:0}
 .top img{display:block;width:104px;height:auto}
 .phone{display:block;padding:6px 0;text-decoration:none;font-weight:700;font-size:20px;line-height:1.2;text-align:end}
@@ -196,12 +196,55 @@ input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 2px var(--p
   .quote .in{padding-block:64px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* תפריט נגישות. ההגדרות נשמרות באותו מקום כמו בשאר דפי האתר */
+.a11y-open{flex:none;display:grid;place-items:center;width:46px;height:46px;margin-inline-start:auto;padding:0;border:0;border-radius:50%;background:#1559a8;color:#fff}
+.a11y-open svg{width:28px;height:28px}
+.a11y-open:hover{background:#0F4685}
+.a11y{width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:18px;background:#fff;color:var(--ink);overflow:auto;box-shadow:0 24px 70px rgb(20 8 40 / .45)}
+.a11y::backdrop{background:rgb(20 8 40 / .55)}
+.a11y-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;background:#1559a8;color:#fff}
+.a11y-head h2{font-size:21px}
+.a11y-head button{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#fff;font-size:30px;line-height:1}
+.a11y-head :focus-visible{outline-color:var(--yellow)}
+.a11y-in{padding:4px 18px 20px}
+.a11y-in h3{margin:16px 0 8px;font-size:17px;font-weight:700}
+.a11y-set{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.a11y-set.three{grid-template-columns:1fr 1fr 1fr}
+.a11y-set button{min-height:48px;padding:8px 6px;border:2px solid #8E80A3;border-radius:12px;background:#fff;font-size:16px;font-weight:500;line-height:1.25}
+.a11y-set button[aria-pressed=true]{border-color:#1559a8;background:#1559a8;color:#fff}
+.a11y-reset{width:100%;min-height:48px;margin-top:18px;border:0;border-radius:12px;background:#EFEAF5;font-size:16px;font-weight:700}
+.a11y-in p{margin-top:14px;font-size:16px}
+.fine a{color:inherit;font-weight:500}
+.fine .legal{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:8px}
+.fine .legal a{display:inline-block;padding:10px 0;font-size:16px}
+html.a11y-font-lg :is(main,.fine,.a11y-in){zoom:1.15}
+html.a11y-font-xl :is(main,.fine,.a11y-in){zoom:1.3}
+html.a11y-font-lg .phone small,html.a11y-font-xl .phone small{font-size:17px}
+html.a11y-font-xl .sum{font-size:clamp(46px,14vw,104px)}
+html.a11y-font-xl .cards{grid-template-columns:1fr}
+body:is(.a11y-contrast,.a11y-dark,.a11y-mono)>:not(dialog){filter:var(--f-contrast,) var(--f-dark,) var(--f-mono,)}
+body.a11y-contrast{--f-contrast:contrast(1.4)}
+body.a11y-dark{--f-dark:invert(1) hue-rotate(180deg);background:#000}
+body.a11y-dark>:is(main,.fine){background:#fff}
+/* הצבעים מתהפכים במצב כהה, ולכן השאלון מקבל כאן צבעים בהירים שיוצאים כהים */
+body.a11y-dark :is(.ask,.hello p,.back){color:var(--ink)}
+body.a11y-dark .ask{background:#fff}
+body.a11y-dark :is(.opt,.track-card,.finish){background:#E3D8F1;box-shadow:none}
+body.a11y-dark .opt:is(.sel,:active,:hover){background:var(--yellow)}
+body.a11y-mono{--f-mono:grayscale(1)}
+body.a11y-links a{text-decoration:underline!important;outline:1px dashed currentColor;outline-offset:2px}
+body.a11y-readable,body.a11y-readable *{font-family:Arial,sans-serif!important;letter-spacing:.02em}
+body.a11y-spacing :is(p,li,h1,h2,h3,button,label,a,b,span){line-height:1.9!important;word-spacing:.15em}
+body.a11y-noanim *,body.a11y-noanim{animation:none!important;transition:none!important}
+body.a11y-bigcursor,body.a11y-bigcursor *{cursor:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path d="M2 2l14 36 6-16 16-6z" fill="black" stroke="white" stroke-width="3"/></svg>') 4 4,auto!important}
 </style>
 </head>
 <body>
 
 <header class="top"><div class="in">
   <a class="logo-link" href="https://www.ho-me.org.il/mimushim" aria-label="מימושים, חזרה לאתר"><img src="data:image/png;base64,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" width="260" height="174" alt="מימושים, כל מה שמגיע לך"></a>
+  <button class="a11y-open" id="a11yOpen" type="button" aria-label="תפריט נגישות" title="תפריט נגישות" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.2" r="1.7" fill="currentColor" stroke="none"/><path d="M4.5 8.2 12 9.6l7.5-1.4M12 9.6v4.9M12 14.5l-3.4 6.3M12 14.5l3.4 6.3"/></svg></button>
   <a class="phone" href="tel:025023456"><small>שיחת ייעוץ חינם</small><bdi dir="ltr">02-5023456</bdi></a>
 </div></header>
 
@@ -273,10 +316,31 @@ input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 2px var(--p
 
 <footer class="fine"><div class="in">
   <p><strong>הבהרה משפטית · ט.ל.ח</strong> המידע כאן כללי בלבד ואינו ייעוץ משפטי או תחליף לבדיקה פרטנית. ההחלטה הסופית בידי ביטוח לאומי. הסכומים נכונים לדצמבר 2026.</p>
+  <p class="legal"><a href="/mimushim#legal-a11y" target="_blank" rel="noopener">הצהרת נגישות</a><a href="/mimushim#legal-privacy" target="_blank" rel="noopener">מדיניות פרטיות</a></p>
 </div></footer>
 
+<dialog class="a11y" id="a11y" aria-labelledby="a11yTitle">
+  <div class="a11y-head"><h2 id="a11yTitle">הגדרות נגישות</h2><button id="a11yClose" type="button" aria-label="סגירה">×</button></div>
+  <div class="a11y-in">
+    <h3 id="a11yT1">גודל הטקסט</h3>
+    <div class="a11y-set three" role="group" aria-labelledby="a11yT1">
+      <button type="button" data-set="font" data-val="normal">רגיל</button><button type="button" data-set="font" data-val="lg">גדול</button><button type="button" data-set="font" data-val="xl">ענק</button>
+    </div>
+    <h3 id="a11yT2">צבע וניגודיות</h3>
+    <div class="a11y-set" role="group" aria-labelledby="a11yT2">
+      <button type="button" data-set="contrast">ניגודיות גבוהה</button><button type="button" data-set="dark">מצב כהה</button><button type="button" data-set="mono">שחור-לבן</button><button type="button" data-set="links">הדגשת קישורים</button>
+    </div>
+    <h3 id="a11yT3">קריאה ותנועה</h3>
+    <div class="a11y-set" role="group" aria-labelledby="a11yT3">
+      <button type="button" data-set="readable">גופן קריא</button><button type="button" data-set="spacing">ריווח שורות</button><button type="button" data-set="noanim">עצירת אנימציות</button><button type="button" data-set="bigcursor">סמן גדול</button>
+    </div>
+    <button class="a11y-reset" id="a11yReset" type="button">איפוס כל ההגדרות</button>
+    <p><a href="/mimushim#legal-a11y" target="_blank" rel="noopener">הצהרת הנגישות המלאה</a></p>
+  </div>
+</dialog>
+
 <script>
-// סכומים מחוברת הזכויות 2027 (ילד נכה / נכות כללית ושירותים מיוחדים)
+// סכומי 2026 (ילד נכה / נכות כללית ושירותים מיוחדים). לעדכן כשביטוח לאומי יפרסם את סכומי 2027, יחד עם השנה בתיאור, בתוצאה ובתחתית הדף
 const CHILD={50:1943,100:3820,112:4501,188:7181,235:9126};
 const ADULT={60:2718,65:2894,74:3211,full:4711,spouse:1518,child:1214};
 const SHARAM={50:1943,112:4501,188:7181,235:9126};
@@ -333,7 +397,7 @@ function moveKid(cur){
    st.classList.toggle('done',i<cur-1);
    st.classList.toggle('now',i===cur-1);
  });
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('a11y-noanim');
  cancelAnimationFrame(kidAnim);clearTimeout(kidTimer);
  if(reduce||kidFrac===target){kidFrac=target;placeKid(target);kid.className.baseVal='kid '+(cur===1?'wave':'idle');return}
  kid.className.baseVal='kid run';
@@ -452,7 +516,7 @@ function showResult(){
  $('say').textContent=total?'לפי מה שסיפרתם, האומדן הראשוני הוא עד':'לפי התשובות האלה לא מצאנו קצבה חודשית שאפשר להעריך כאן';
  $('total').hidden=!total;
  $('total').innerHTML='<bdi>'+fmt(total)+'</bdi>';
- $('per').textContent=total?'בחודש, לפני ההטבות שמתחת. זה אומדן ראשוני לפי חוברת הזכויות 2027, לא הבטחה. המידע כאן כללי בלבד, אינו ייעוץ משפטי ואינו תחליף לבדיקה פרטנית. ההחלטה הסופית היא של ביטוח לאומי והגופים המוסמכים.':'חמש שאלות לא תופסות כל מצב. אם משהו מקשה עליכם ביום־יום, שווה לבדוק איתנו בשיחה. המידע כאן כללי בלבד ואינו ייעוץ משפטי.';
+ $('per').textContent=total?'בחודש, לפני ההטבות שמתחת. זה אומדן ראשוני לפי הסכומים של 2026, לא הבטחה. המידע כאן כללי בלבד, אינו ייעוץ משפטי ואינו תחליף לבדיקה פרטנית. ההחלטה הסופית היא של ביטוח לאומי והגופים המוסמכים.':'חמש שאלות לא תופסות כל מצב. אם משהו מקשה עליכם ביום־יום, שווה לבדוק איתנו בשיחה. המידע כאן כללי בלבד ואינו ייעוץ משפטי.';
 
  const extra=audience==='child'&&answers.existing==='no'?'חשוב לדעת: הקצבה משולמת עד 12 חודשים אחורה מיום ההגשה, אז לא כדאי לחכות לאבחון המושלם.':audience==='child'?{
    yes:'הסכום כולל את הקצבה שאתם כבר מקבלים, ולא רק את התוספת. שווה לבדוק גם את ההטבות שמתחת, הרבה משפחות מפספסות אותן.',
@@ -507,6 +571,28 @@ $('leadForm').onsubmit=async e=>{
  }catch(err){$('leadMsg').textContent='משהו השתבש, אפשר להתקשר 02-5023456.';$('leadBtn').disabled=false}
 };
 render(false);
+
+// תפריט הנגישות. נשמר במפתח a11y, כמו בשאר דפי האתר, כדי שההגדרות יעברו בין הדפים
+(()=>{
+ const box=$('a11y'),btns=[...box.querySelectorAll('[data-set]')];
+ let s={};
+ try{s=JSON.parse(localStorage.getItem('a11y'))||{}}catch(e){}
+ const apply=()=>{
+   btns.forEach(b=>{
+     const k=b.dataset.set,v=b.dataset.val,on=v?(s.font||'normal')===v:!!s[k];
+     b.setAttribute('aria-pressed',on);
+     if(v)document.documentElement.classList.toggle('a11y-font-'+v,on);
+     else document.body.classList.toggle('a11y-'+k,on);
+   });
+ };
+ const save=()=>{try{localStorage.setItem('a11y',JSON.stringify(s))}catch(e){}apply()};
+ btns.forEach(b=>b.onclick=()=>{const k=b.dataset.set,v=b.dataset.val;s[k]=v||!s[k];save()});
+ $('a11yReset').onclick=()=>{s={};save()};
+ $('a11yOpen').onclick=()=>box.showModal();
+ $('a11yClose').onclick=()=>box.close();
+ box.onclick=e=>{if(e.target===box)box.close()};
+ apply();
+})();
 </script>
 </body>
 </html>

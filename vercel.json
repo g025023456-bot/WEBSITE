@@ -49,6 +49,16 @@
       "permanent": false
     },
     {
+      "source": "/siud-app.html",
+      "destination": "/router",
+      "permanent": false
+    },
+    {
+      "source": "/siud-app",
+      "destination": "/router",
+      "permanent": false
+    },
+    {
       "source": "/status/:id(r28|r29)",
       "destination": "/mimushim-status",
       "permanent": false
