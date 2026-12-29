@@ -59,7 +59,7 @@
       "permanent": false
     },
     {
-      "source": "/status/:id(r28|r29)",
+      "source": "/status/:id(r28|r29|r18)",
       "destination": "/mimushim-status",
       "permanent": false
     },
