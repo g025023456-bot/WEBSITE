@@ -57,6 +57,7 @@ a{color:var(--purple)}
 .who svg{display:block;height:108px;width:auto;margin-bottom:14px}
 .who b{display:block;font-weight:700;font-size:20px}
 .who span{display:block;font-weight:400;font-size:16px}
+.wide-only{display:none}
 .link{background:none;border:0;padding:12px 0;min-height:44px;font-size:17px;text-decoration:underline;text-underline-offset:4px}
 .back{margin-top:10px;color:#fff}
 
@@ -186,15 +187,6 @@ input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 2px var(--p
   .running .hello{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .running .quiz{margin-top:0}
 }
-@media(min-width:820px){
-  .top img{width:126px}
-  .ask .in{display:grid;grid-template-columns:1fr 1fr;gap:72px;padding-block:64px;min-height:620px;align-items:start}
-  .quiz{margin-top:0}
-  .hello p{font-size:20px}
-  .result .in{display:grid;grid-template-columns:1.15fr 1fr;gap:72px;padding-block:56px 80px}
-  .talk{margin-top:0}
-  .quote .in{padding-block:64px}
-}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* תפריט נגישות. ההגדרות נשמרות באותו מקום כמו בשאר דפי האתר */
@@ -238,6 +230,112 @@ body.a11y-readable,body.a11y-readable *{font-family:Arial,sans-serif!important;l
 body.a11y-spacing :is(p,li,h1,h2,h3,button,label,a,b,span){line-height:1.9!important;word-spacing:.15em}
 body.a11y-noanim *,body.a11y-noanim{animation:none!important;transition:none!important}
 body.a11y-bigcursor,body.a11y-bigcursor *{cursor:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><path d="M2 2l14 36 6-16 16-6z" fill="black" stroke="white" stroke-width="3"/></svg>') 4 4,auto!important}
+
+/* ===== מסך רחב: מחשב וטאבלט שוכב. הנייד לא מושפע מכאן ===== */
+@media(min-width:820px){
+  .in{max-width:1280px;padding-inline:40px}
+  .top img{width:104px}
+  .wide-only{display:inline}
+  .narrow-only{display:none}
+
+  /* פתיחה ושאלות: כותרת, מסלול לכל הרוחב, ומתחתיו השאלה והתשובות */
+  .ask .in{padding-block:34px 52px}
+  .hello{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 40px}
+  .hello h1{font-size:clamp(32px,3.35vw,46px)}
+  .hello p{margin:0;font-size:20px}
+  .quiz{margin-top:22px}
+  .track-card{position:relative;margin:0;padding:12px 18px 6px;border-radius:24px}
+  .track-head{position:absolute;inset:14px 24px auto;padding:0;font-size:17px}
+  .q{font-size:clamp(28px,2.6vw,36px);margin:26px 0 18px}
+  .opts{grid-template-columns:1fr 1fr;gap:14px}
+  .opt{min-height:84px;padding:18px 24px;border-radius:18px;font-size:20px;transition:background .15s,transform .15s}
+  .opt:hover{transform:translateY(-3px)}
+  .opts:not(.who) .opt:last-child:nth-child(odd){grid-column:1/-1}
+  .opts.who{gap:18px}
+  .who .opt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:32px;min-height:176px;padding:0;overflow:hidden}
+  .who svg{grid-row:1/-1;width:190px;height:176px;margin:0;padding-top:24px;background:#DDF1F2}
+  .who .opt:nth-child(2) svg{background:#EAE0F6}
+  .who b{grid-row:2;font-size:30px}
+  .who span{grid-row:3;font-size:19px}
+  .back{margin-top:12px}
+
+  /* תוצאה: הסכום ליד יצירת הקשר, והזכויות הנוספות לכל הרוחב */
+  .result .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;padding-block:32px 64px}
+  .found{display:contents}
+  .finish{grid-area:1/1/2/-1;margin:0;padding:12px 28px 8px;border-radius:24px;box-shadow:0 8px 30px rgb(20 8 40 / .14)}
+  .finish .fin-check{inset-inline-start:64px}
+  .answer,.talk{border-radius:24px;padding:34px clamp(24px,2.7vw,40px) 36px}
+  .call bdi{white-space:nowrap}
+  .answer{grid-area:2/1;display:flex;flex-direction:column;justify-content:center;background:var(--purple);color:#fff}
+  .answer .sum{color:var(--yellow);font-size:clamp(66px,8vw,112px)}
+  .answer .per{max-width:none;color:#E9E0F5;font-size:17px}
+  .answer .extra{max-width:none}
+  /* קצבה אחת בלי גרף, או בלי סכום: הטקסט גדל וממלא את הכרטיס */
+  .answer:has(.chart[hidden]) .sum{font-size:clamp(76px,10vw,148px)}
+  .answer:has(.chart[hidden]) .per{margin-top:8px;font-size:18px}
+  .answer:has(.chart[hidden]) .extra{font-size:19px}
+  .answer:has(.sum[hidden]) .say{font-size:clamp(28px,2.7vw,38px);font-weight:700}
+  .answer:has(.sum[hidden]) .per{margin-top:18px;font-size:20px}
+  .answer :is(.chart,.rows){--purple:#fff}
+  .answer .chart{border-color:#fff}
+  .answer .col{flex-basis:110px;font-size:16px}
+  .answer .rows small{color:#E9E0F5}
+  .talk{grid-area:2/2;margin:0;border:2px solid var(--line)}
+  .talk h2{font-size:32px}
+  .talk form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:30px;padding-top:26px;border-top:2px solid var(--line)}
+  .talk form>:is(h3,p,.send){grid-column:1/-1}
+  .talk label[for=leadName]{grid-area:3/1}
+  .talk #leadName{grid-area:4/1}
+  .talk label[for=leadPhone]{grid-area:3/2}
+  .talk #leadPhone{grid-area:4/2}
+  .also{grid-area:3/1/4/-1;margin-top:20px}
+  .also h3{font-size:28px}
+  .cards{grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{grid-column:span 4}
+  /* השורה האחרונה תמיד מלאה */
+  .card:last-child:nth-child(3n+1){grid-column:1/-1}
+  .card:last-child:nth-child(3n+2),.card:nth-last-child(2):nth-child(3n+1){grid-column:span 6}
+  .card{padding:20px 22px 22px;border-radius:20px}
+  .card .tag{font-size:26px}
+  .card b{margin-top:6px;font-size:18px}
+  .card p{font-size:16px}
+  /* "לתקן את התשובות" יושב בשורה של "הגעתם ליעד" */
+  .again{grid-area:1/1/2/-1;position:relative;justify-self:end;align-self:center;margin-block:0;margin-inline:0 170px}
+
+  /* המלצה ותחתית הדף */
+  .quote .in{padding-block:52px}
+  .quote p{max-width:none;font-size:clamp(26px,2.5vw,34px)}
+  .fine .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 40px;padding-block:24px 32px}
+  .fine .legal{margin:0}
+
+  /* תפריט הנגישות בפריסה הרחבה */
+  html.a11y-font-xl .cards{grid-template-columns:repeat(12,1fr)}
+  html.a11y-font-xl .card.card{grid-column:span 6}
+  html.a11y-font-xl .card.card:last-child:nth-child(odd){grid-column:1/-1}
+  html.a11y-font-xl .answer .sum{font-size:clamp(50px,5.2vw,88px)}
+  html.a11y-font-xl .result .in{grid-template-columns:minmax(0,1fr)}
+  html.a11y-font-xl .talk{grid-area:4/1}
+  html.a11y-font-xl .again{margin-inline:0;grid-area:5/1;justify-self:start}
+  html.a11y-font-lg .answer .sum{font-size:clamp(60px,6.6vw,104px)}
+  body.a11y-dark .answer{background:#E3D8F1;color:var(--ink)}
+  body.a11y-dark .answer .sum{color:var(--purple)}
+  body.a11y-dark .answer :is(.per,.rows small){color:var(--soft)}
+  body.a11y-dark .answer :is(.chart,.rows){--purple:#562E8C}
+  body.a11y-dark .answer .chart{border-color:var(--ink)}
+}
+@media(min-width:1100px){
+  html:not(.a11y-font-lg,.a11y-font-xl) .card{grid-column:span 3}
+  html:not(.a11y-font-lg,.a11y-font-xl) .card:last-child:nth-child(4n+1){grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 28px}
+  html:not(.a11y-font-lg,.a11y-font-xl) .card:last-child:nth-child(4n+1)>*{margin:0}
+  html:not(.a11y-font-lg,.a11y-font-xl) :is(.card:last-child:nth-child(4n+2),.card:nth-last-child(2):nth-child(4n+1)){grid-column:span 6}
+  html:not(.a11y-font-lg,.a11y-font-xl) :is(.card:last-child:nth-child(4n+3),.card:nth-last-child(2):nth-child(4n+2),.card:nth-last-child(3):nth-child(4n+1)){grid-column:span 4}
+  /* כל התשובות בשורה אחת, מהמעט אל ההרבה */
+  html:not(.a11y-font-lg,.a11y-font-xl) .opts:not(.who){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+  html:not(.a11y-font-lg,.a11y-font-xl) .opts:not(.who) .opt{grid-column:auto!important;min-height:124px}
+}
+@media(min-width:1600px){
+  .in{max-width:1480px}
+}
 </style>
 </head>
 <body>
@@ -258,14 +356,19 @@ body.a11y-bigcursor,body.a11y-bigcursor *{cursor:url('data:image/svg+xml;utf8,<s
       <div class="prog">
         <div class="track-card" aria-hidden="true">
           <div class="track-head"><span>המסלול שלכם</span><span id="stepLabel"></span></div>
-          <svg viewBox="0 0 360 116" focusable="false">
-            <rect x="14" y="14" width="52" height="18" rx="9" fill="#E2F5F5"/>
+          <svg id="track" viewBox="0 0 360 116" focusable="false">
+            <g class="narrow-only"><rect x="14" y="14" width="52" height="18" rx="9" fill="#E2F5F5"/>
             <circle cx="330" cy="24" r="10" fill="#FFF3CC"/>
-            <circle cx="180" cy="16" r="7" fill="#FBE4DE"/>
+            <circle cx="180" cy="16" r="7" fill="#FBE4DE"/></g>
+            <g class="wide-only">
+              <rect x="780" y="106" width="16" height="24" rx="8" fill="#E2F5F5"/><rect x="801" y="101" width="16" height="29" rx="8" fill="#FFF3CC"/><rect x="822" y="106" width="16" height="24" rx="8" fill="#FBE4DE"/>
+              <rect x="330" y="106" width="16" height="24" rx="8" fill="#E2F5F5"/><rect x="351" y="101" width="16" height="29" rx="8" fill="#FFF3CC"/><rect x="372" y="106" width="16" height="24" rx="8" fill="#FBE4DE"/>
+              <rect x="62" y="92" width="17" height="38" rx="8.5" fill="#1CA6A6"/><rect x="42" y="72" width="17" height="58" rx="8.5" fill="#A07CCB"/><rect x="22" y="50" width="17" height="80" rx="8.5" fill="#562E8C"/><circle cx="70.5" cy="76" r="9" fill="#EA6A4C"/>
+            </g>
             <path id="road" d="M332 92 C 282 92, 272 54, 218 54 S 152 92, 102 92 S 46 56, 28 56" fill="none" stroke="#D9CCEB" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 12"/>
             <path id="trail" d="M332 92 C 282 92, 272 54, 218 54 S 152 92, 102 92 S 46 56, 28 56" fill="none" stroke="#FFD455" stroke-width="6" stroke-linecap="round"/>
             <g class="station" data-i="0"><circle r="13"/><text y="4">1</text><g class="tick" transform="translate(10 -10)"><circle r="7"/><path d="M-3 0l2.2 2.2 4-4.4"/></g></g><g class="station" data-i="1"><circle r="13"/><text y="4">2</text><g class="tick" transform="translate(10 -10)"><circle r="7"/><path d="M-3 0l2.2 2.2 4-4.4"/></g></g><g class="station" data-i="2"><circle r="13"/><text y="4">3</text><g class="tick" transform="translate(10 -10)"><circle r="7"/><path d="M-3 0l2.2 2.2 4-4.4"/></g></g><g class="station" data-i="3"><circle r="13"/><text y="4">4</text><g class="tick" transform="translate(10 -10)"><circle r="7"/><path d="M-3 0l2.2 2.2 4-4.4"/></g></g><g class="station" data-i="4"><circle r="13"/><text y="4">5</text><g class="tick" transform="translate(10 -10)"><circle r="7"/><path d="M-3 0l2.2 2.2 4-4.4"/></g></g>
-            <g id="kidPos"><g transform="scale(-0.62 0.62)"><g class="kid idle" id="kid"><ellipse class="k-shadow" cx="0" cy="2" rx="15" ry="4"/><g class="k-body"><line class="k-leg k-leg-b" x1="-3" y1="-24" x2="-3" y2="-3"/><line class="k-arm k-arm-b" x1="-1" y1="-45" x2="-1" y2="-29"/><rect class="k-torso" x="-10" y="-53" width="20" height="33" rx="10"/><line class="k-leg k-leg-f" x1="3" y1="-24" x2="3" y2="-3"/><g class="k-arm-f"><line class="k-arm" x1="1" y1="-45" x2="1" y2="-29"/></g><g class="k-head"><circle class="k-face" cx="0" cy="-65" r="12"/><ellipse class="k-eye" cx="1.5" cy="-67" rx="1.7" ry="2.1"/><ellipse class="k-eye" cx="6.5" cy="-67" rx="1.7" ry="2.1"/><path class="k-smile" d="M1 -61.5 q3 3 6.5 0"/><circle class="k-cheek" cx="9" cy="-62" r="1.8"/></g></g></g></g></g>
+            <g id="kidPos"><g id="kidSize" transform="scale(-0.62 0.62)"><g class="kid idle" id="kid"><ellipse class="k-shadow" cx="0" cy="2" rx="15" ry="4"/><g class="k-body"><line class="k-leg k-leg-b" x1="-3" y1="-24" x2="-3" y2="-3"/><line class="k-arm k-arm-b" x1="-1" y1="-45" x2="-1" y2="-29"/><rect class="k-torso" x="-10" y="-53" width="20" height="33" rx="10"/><line class="k-leg k-leg-f" x1="3" y1="-24" x2="3" y2="-3"/><g class="k-arm-f"><line class="k-arm" x1="1" y1="-45" x2="1" y2="-29"/></g><g class="k-head"><circle class="k-face" cx="0" cy="-65" r="12"/><ellipse class="k-eye" cx="1.5" cy="-67" rx="1.7" ry="2.1"/><ellipse class="k-eye" cx="6.5" cy="-67" rx="1.7" ry="2.1"/><path class="k-smile" d="M1 -61.5 q3 3 6.5 0"/><circle class="k-cheek" cx="9" cy="-62" r="1.8"/></g></g></g></g></g>
           </svg>
         </div>
       </div>
@@ -276,14 +379,16 @@ body.a11y-bigcursor,body.a11y-bigcursor *{cursor:url('data:image/svg+xml;utf8,<s
   </div></section>
 
   <section class="result" id="result" hidden><div class="in">
-    <div>
+    <div class="found">
       <div class="finish" role="status"><span class="fin-kid" aria-hidden="true"><svg viewBox="-24 -84 48 88" focusable="false"><g transform="scale(-1 1)"><g class="kid cheer"><ellipse class="k-shadow" cx="0" cy="2" rx="15" ry="4"/><g class="k-body"><line class="k-leg k-leg-b" x1="-3" y1="-24" x2="-3" y2="-3"/><line class="k-arm k-arm-b" x1="-1" y1="-45" x2="-1" y2="-29"/><rect class="k-torso" x="-10" y="-53" width="20" height="33" rx="10"/><line class="k-leg k-leg-f" x1="3" y1="-24" x2="3" y2="-3"/><g class="k-arm-f"><line class="k-arm" x1="1" y1="-45" x2="1" y2="-29"/></g><g class="k-head"><circle class="k-face" cx="0" cy="-65" r="12"/><ellipse class="k-eye" cx="1.5" cy="-67" rx="1.7" ry="2.1"/><ellipse class="k-eye" cx="6.5" cy="-67" rx="1.7" ry="2.1"/><path class="k-smile" d="M1 -61.5 q3 3 6.5 0"/><circle class="k-cheek" cx="9" cy="-62" r="1.8"/></g></g></g></g></svg></span><span class="fin-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8.5l3.5 3.5 7-8"/></svg></span><div><h2>הגעתם ליעד!</h2><p>סיימתם את חמש השאלות. הנה מה שמצאנו לכם.</p></div><span class="cols" aria-hidden="true"><i></i><i></i><i></i></span><span class="fin-dot" aria-hidden="true"></span></div>
+      <div class="answer">
       <h2 class="say" id="say" tabindex="-1"></h2>
       <div class="sum" id="total"></div>
       <p class="per" id="per"></p>
       <p class="extra" id="extra" hidden></p>
       <div class="chart" id="chart" aria-hidden="true"></div>
       <ul class="rows" id="rights"></ul>
+      </div>
       <div class="also" id="also"></div>
       <button class="link again" id="editBtn" type="button">לתקן את התשובות</button>
     </div>
@@ -381,9 +486,24 @@ function choose(btn,next){
 }
 
 let kidTimer=null,kidFrac=0,kidAnim=null;
-const road=$('road'),trail=$('trail'),roadLen=road.getTotalLength(),MARKS=[0,.25,.5,.75,1];
-trail.style.strokeDasharray=roadLen;trail.style.strokeDashoffset=roadLen;
-document.querySelectorAll('.station').forEach((st,i)=>{const pt=road.getPointAtLength(roadLen*MARKS[i]);st.setAttribute('transform','translate('+pt.x+' '+pt.y+')')});
+const road=$('road'),trail=$('trail'),MARKS=[0,.25,.5,.75,1];
+let roadLen=0;
+// במסך רחב המסלול ארוך ושטוח, ובנייד קצר. אותן תחנות ואותו ילד
+const WIDE=matchMedia('(min-width:820px)'),SHAPE={
+ narrow:{box:'0 0 360 116',d:road.getAttribute('d'),kid:.62,dot:1},
+ wide:{box:'0 0 1080 140',d:'M1034 114 C 959 114, 884 78, 809 78 S 659 114, 584 114 S 434 78, 359 78 S 209 114, 134 114',kid:.8,dot:1.25}
+};
+function layTrack(){
+ const t=WIDE.matches?SHAPE.wide:SHAPE.narrow;
+ $('track').setAttribute('viewBox',t.box);
+ road.setAttribute('d',t.d);trail.setAttribute('d',t.d);
+ roadLen=road.getTotalLength();
+ trail.style.strokeDasharray=roadLen;trail.style.strokeDashoffset=roadLen;
+ $('kidSize').setAttribute('transform','scale('+-t.kid+' '+t.kid+')');
+ document.querySelectorAll('.station').forEach((st,i)=>{const pt=road.getPointAtLength(roadLen*MARKS[i]);st.setAttribute('transform','translate('+pt.x+' '+pt.y+')'+(t.dot===1?'':' scale('+t.dot+')'))});
+}
+layTrack();
+WIDE.addEventListener('change',()=>{layTrack();placeKid(kidFrac)});
 function placeKid(frac){
  const pt=road.getPointAtLength(roadLen*frac);
  $('kidPos').setAttribute('transform','translate('+pt.x.toFixed(1)+' '+(pt.y-2).toFixed(1)+')');
