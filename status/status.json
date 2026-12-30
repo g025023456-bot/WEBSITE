@@ -414,6 +414,19 @@
    "video": "status/v/s2-7.mp4",
    "cover": "status/c/s2-7.webp",
    "publishedAt": "2026-12-29T20:00+02:00"
+  },
+  {
+   "id": "s2-8",
+   "kind": "ski",
+   "date": "2026-12-30",
+   "time": "20:00",
+   "duration": 49.5,
+   "series": 2,
+   "ep": 8,
+   "title": "לומדים מהר",
+   "video": "status/v/s2-8.mp4",
+   "cover": "status/c/s2-8.webp",
+   "publishedAt": "2026-12-30T20:00+02:00"
   }
  ]
 }

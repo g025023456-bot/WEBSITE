@@ -1,25 +1,6 @@
 {
  "items": [
   {
-   "id": "s2-8",
-   "kind": "ski",
-   "publishAt": "2026-12-30T20:00:00+02:00",
-   "date": "2026-12-30",
-   "time": "20:00",
-   "src": [
-    10928910,
-    1797411282,
-    221632,
-    1796901843
-   ],
-   "duration": 49.5,
-   "series": 2,
-   "ep": 8,
-   "title": "לומדים מהר",
-   "video": "status/v/s2-8.mp4",
-   "cover": "status/c/s2-8.webp"
-  },
-  {
    "id": "r20",
    "kind": "rights",
    "publishAt": "2026-12-31T08:00:00+02:00",
