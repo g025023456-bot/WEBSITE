@@ -164,12 +164,12 @@
     195749,
     1797431340
    ],
+   "duration": 51.8,
    "series": 4,
    "ep": 1,
    "title": "מתי נוסעים",
    "video": "status/v/s4-1.mp4",
-   "cover": "status/c/s4-1.webp",
-   "duration": 51.8
+   "cover": "status/c/s4-1.webp"
   }
  ]
 }
