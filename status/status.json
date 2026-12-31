@@ -440,6 +440,19 @@
    "video": "status/v/s2-8.mp4",
    "cover": "status/c/s2-8.webp",
    "publishedAt": "2026-12-30T20:00+02:00"
+  },
+  {
+   "id": "s4-0",
+   "kind": "ski",
+   "date": "2026-12-31",
+   "time": "20:00",
+   "series": 4,
+   "ep": 0,
+   "title": "טריילר",
+   "video": "status/v/s4-0.mp4",
+   "cover": "status/c/s4-0.webp",
+   "duration": 14.7,
+   "publishedAt": "2026-12-31T20:00+02:00"
   }
  ]
 }
